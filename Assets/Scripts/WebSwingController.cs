@@ -34,6 +34,19 @@ public class WebSwingController : MonoBehaviour
     private Vector3 leftAnchor, rightAnchor;
     private bool leftAttached, rightAttached;
 
+    void Awake()
+    {
+        // Add the shadow-braided visual to the actual gameplay tethers.
+        AttachShadowWeb(leftLine);
+        AttachShadowWeb(rightLine);
+    }
+
+    static void AttachShadowWeb(LineRenderer line)
+    {
+        if (line && !line.GetComponent<BraidedWebRenderer>())
+            line.gameObject.AddComponent<BraidedWebRenderer>();
+    }
+
     void OnEnable()
     {
         Enable(leftFire); Enable(rightFire); Enable(leftHold); Enable(rightHold);
