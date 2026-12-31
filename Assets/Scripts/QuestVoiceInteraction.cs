@@ -134,12 +134,14 @@ public sealed class QuestVoiceInteraction : MonoBehaviour
 
     void OnGUI()
     {
-        if (Time.time > statusUntil || string.IsNullOrEmpty(status)) return;
-        GUIStyle style = new GUIStyle(GUI.skin.box);
-        style.fontSize = 18;
-        style.alignment = TextAnchor.MiddleCenter;
-        style.wordWrap = true;
-        GUI.Box(new Rect(Screen.width * .16f, Screen.height * .68f, Screen.width * .68f, 54f), status, style);
+        if (Time.time <= statusUntil && !string.IsNullOrEmpty(status))
+        {
+            GUIStyle style = new GUIStyle(GUI.skin.box);
+            style.fontSize = 18;
+            style.alignment = TextAnchor.MiddleCenter;
+            style.wordWrap = true;
+            GUI.Box(new Rect(Screen.width * .16f, Screen.height * .68f, Screen.width * .68f, 54f), status, style);
+        }
         if (!string.IsNullOrEmpty(nearbyPrompt))
         {
             GUIStyle promptStyle = new GUIStyle(GUI.skin.box);
