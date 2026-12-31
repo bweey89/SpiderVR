@@ -81,6 +81,14 @@ public class BossDialogueCue : MonoBehaviour
             voice.volume = voiceVolume;
             voice.Play();
         }
+#if UNITY_ANDROID && !UNITY_EDITOR
+        else
+        {
+            // Bosses without recorded dialogue use the headset's available system TTS voice.
+            try { using (var bridge = new AndroidJavaClass("com.spidervr.voice.VoiceRecognizerBridge")) bridge.CallStatic("speak", bossName + ". " + line); }
+            catch (System.Exception ex) { Debug.LogWarning("Boss text-to-speech unavailable: " + ex.Message); }
+        }
+#endif
     }
 
     string DefaultLine(string clipKey)
