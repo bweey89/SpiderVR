@@ -12,7 +12,7 @@ public sealed class RiggedCharacterVisual : MonoBehaviour
     GameObject visual;
     Transform detailRoot;
 
-    void Start() { if (buildOnStart) BuildNow(resourcesPath, outfitTint, trimTint, modelScale, addSpiderInsignia); }
+    void Awake() { if (buildOnStart) BuildNow(resourcesPath, outfitTint, trimTint, modelScale, addSpiderInsignia); }
 
     public bool BuildNow(string path, Color main, Color trim, float scale, bool spiderInsignia)
     {
