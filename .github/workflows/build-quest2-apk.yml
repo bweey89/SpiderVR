@@ -1,0 +1,69 @@
+name: Build SpiderVR Quest 2 APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'Assets/**'
+      - 'Packages/**'
+      - 'ProjectSettings/**'
+      - '.github/workflows/build-quest2-apk.yml'
+
+concurrency:
+  group: spider-vr-quest2-apk
+  cancel-in-progress: true
+
+jobs:
+  build-quest2:
+    name: Build Android ARM64 APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Decode stored Unity license
+        shell: bash
+        env:
+          UNITY_LICENSE_B64: ${{ secrets.UNITY_LICENSE }}
+        run: |
+          set -euo pipefail
+          if [ -z "${UNITY_LICENSE_B64}" ]; then
+            echo "UNITY_LICENSE secret is empty."
+            exit 1
+          fi
+          printf '%s' "${UNITY_LICENSE_B64}" | base64 --decode > "${RUNNER_TEMP}/Unity_lic.ulf"
+          test -s "${RUNNER_TEMP}/Unity_lic.ulf"
+          # Mask each decoded license line before exposing it to later build steps.
+          while IFS= read -r line || [ -n "$line" ]; do
+            [ -z "$line" ] || echo "::add-mask::$line"
+          done < "${RUNNER_TEMP}/Unity_lic.ulf"
+          {
+            echo 'UNITY_LICENSE<<UNITY_LICENSE_EOF'
+            cat "${RUNNER_TEMP}/Unity_lic.ulf"
+            echo
+            echo 'UNITY_LICENSE_EOF'
+          } >> "${GITHUB_ENV}"
+          rm -f "${RUNNER_TEMP}/Unity_lic.ulf"
+
+      - name: Build with Unity 2022.3.62f3
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: .
+          unityVersion: 2022.3.62f3
+          targetPlatform: Android
+          buildMethod: Quest2BuildSetup.BuildApk
+          customParameters: -quit
+
+      - name: Upload Quest 2 APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SpiderVR-Quest2-APK
+          path: Builds/SpiderVR_Quest2.apk
+          if-no-files-found: error
+          retention-days: 14

@@ -34,6 +34,10 @@ public class PlayableCityEnvironment : MonoBehaviour
     public bool generateOnStart = false;
     public bool clearPreviousGenerated = true;
     public Transform playerSpawn;
+    [Header("Quest-friendly city atmosphere")]
+    public bool configureAtmosphere = true;
+    public Color daylightFog = new Color(.58f,.69f,.79f);
+    [Range(0f,0.02f)] public float fogDensity = .0028f;
 
     readonly List<GameObject> generated = new List<GameObject>();
 
@@ -41,6 +45,7 @@ public class PlayableCityEnvironment : MonoBehaviour
     public void Generate()
     {
         if (clearPreviousGenerated) ClearGenerated();
+        if (configureAtmosphere) ConfigureDaylightAtmosphere();
         Random.InitState(randomSeed);
         int anchorLayer = LayerMask.NameToLayer("WebAnchor");
 
@@ -118,6 +123,36 @@ public class PlayableCityEnvironment : MonoBehaviour
             playerSpawn.position = new Vector3(0f, 0f, 0f);
     }
 
+    void ConfigureDaylightAtmosphere()
+    {
+        // Soft blue distance haze gives the skyline depth while remaining inexpensive on Quest.
+        RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+        RenderSettings.ambientSkyColor = new Color(.48f,.62f,.82f);
+        RenderSettings.ambientEquatorColor = new Color(.68f,.70f,.72f);
+        RenderSettings.ambientGroundColor = new Color(.28f,.30f,.34f);
+        RenderSettings.ambientLight = new Color(.62f,.68f,.76f);
+        Light sun = RenderSettings.sun;
+        if (!sun)
+        {
+            GameObject sunObject = GameObject.Find("SpiderVR_Daylight");
+            if (!sunObject) sunObject = new GameObject("SpiderVR_Daylight");
+            sun = sunObject.GetComponent<Light>();
+            if (!sun) sun = sunObject.AddComponent<Light>();
+            sun.type = LightType.Directional;
+            sunObject.transform.rotation = Quaternion.Euler(42f,-32f,0f);
+            sunObject.transform.position = new Vector3(0f,80f,0f);
+            sun.shadows = LightShadows.Soft;
+            sun.shadowStrength = .72f;
+            sun.intensity = 1.05f;
+            sun.color = new Color(1f,.93f,.82f);
+            RenderSettings.sun = sun;
+        }
+        RenderSettings.fog = true;
+        RenderSettings.fogMode = FogMode.Exponential;
+        RenderSettings.fogColor = daylightFog;
+        RenderSettings.fogDensity = fogDensity;
+    }
+
     void AddFacade(Transform parent, float width, float height, float depth, Material shell)
     {
         if (windowMaterial == null) return;
@@ -134,32 +169,79 @@ public class PlayableCityEnvironment : MonoBehaviour
         int rows = Mathf.Max(2, Mathf.FloorToInt(height / stepY));
         float winW = Mathf.Min(1.8f, width / (cols + 1) * 0.65f);
         float winH = 2.2f;
-        float frontZ = depth * 0.501f;
+        // One combined mesh gives every side of each building visible windows.
+        for (int side = 0; side < 4; side++)
         for (int row = 0; row < rows; row++)
         for (int col = 0; col < cols; col++)
         {
             float x = -width * 0.5f + (col + 1) * width / (cols + 1);
+            float z = -depth * 0.5f + (col + 1) * depth / (cols + 1);
             float y = -height * 0.5f + 2.2f + row * stepY;
-            AddQuad(verts, tris, new Vector3(x - winW/2, y - winH/2, frontZ),
-                new Vector3(x + winW/2, y - winH/2, frontZ),
-                new Vector3(x + winW/2, y + winH/2, frontZ),
-                new Vector3(x - winW/2, y + winH/2, frontZ));
+            float front = depth * 0.501f, sideX = width * 0.501f;
+            if (side == 0)
+                AddQuad(verts,tris,new Vector3(x-winW/2,y-winH/2,front),new Vector3(x+winW/2,y-winH/2,front),new Vector3(x+winW/2,y+winH/2,front),new Vector3(x-winW/2,y+winH/2,front));
+            else if (side == 1)
+                AddQuad(verts,tris,new Vector3(x+winW/2,y-winH/2,-front),new Vector3(x-winW/2,y-winH/2,-front),new Vector3(x-winW/2,y+winH/2,-front),new Vector3(x+winW/2,y+winH/2,-front));
+            else if (side == 2)
+                AddQuad(verts,tris,new Vector3(sideX,y-winH/2,z+winW/2),new Vector3(sideX,y-winH/2,z-winW/2),new Vector3(sideX,y+winH/2,z-winW/2),new Vector3(sideX,y+winH/2,z+winW/2));
+            else
+                AddQuad(verts,tris,new Vector3(-sideX,y-winH/2,z-winW/2),new Vector3(-sideX,y-winH/2,z+winW/2),new Vector3(-sideX,y+winH/2,z+winW/2),new Vector3(-sideX,y+winH/2,z-winW/2));
         }
         Mesh mesh = new Mesh();
+        mesh.name = "FourSidedWindowFacade";
         mesh.indexFormat = verts.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16;
         mesh.SetVertices(verts); mesh.SetTriangles(tris, 0); mesh.RecalculateNormals();
         mf.sharedMesh = mesh;
+
+        // Add a readable skyline edge and rooftop parapets with lightweight geometry.
+        Material trim = shell != null ? shell : concrete;
+        for (int side = -1; side <= 1; side += 2)
+        {
+            MakeChildCube(parent,"FacadeCornerPier",new Vector3(side*(width*.5f-.28f),0,depth*.505f),new Vector3(.42f,height,.12f),trim);
+            MakeChildCube(parent,"FacadeSidePier",new Vector3(width*.505f,0,side*(depth*.5f-.28f)),new Vector3(.12f,height,.42f),trim);
+        }
+        MakeChildCube(parent,"RoofParapetFront",new Vector3(0,height*.5f+.32f,depth*.48f),new Vector3(width,.64f,.42f),trim);
+        MakeChildCube(parent,"RoofParapetSide",new Vector3(width*.48f,height*.5f+.32f,0),new Vector3(.42f,.64f,depth),trim);
     }
 
     void AddRoofDetails(Transform building, float w, float h, float d)
     {
         float y = h * 0.5f + 0.8f;
         if (Random.value > 0.35f)
+        {
             MakeChildCube(building, "RooftopUtility", new Vector3(0, y, 0),
                 new Vector3(w * 0.25f, 1.6f, d * 0.22f), concrete);
+            MakeChildCube(building, "RooftopHVAC_A", new Vector3(-w * .22f, y + .35f, d * .2f),
+                new Vector3(1.8f, .8f, 1.4f), propMaterial != null ? propMaterial : concrete);
+            MakeChildCube(building, "RooftopHVAC_B", new Vector3(w * .2f, y + .25f, -d * .18f),
+                new Vector3(1.25f, .6f, 1.1f), concrete);
+        }
         if (Random.value > 0.55f)
             MakeChildCube(building, "WaterTank", new Vector3(w * 0.22f, y + 1.4f, d * 0.2f),
                 new Vector3(2.2f, 2.8f, 2.2f), propMaterial);
+
+        if (Random.value > .62f)
+        {
+            GameObject mast = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            mast.name = "RooftopAntenna";
+            mast.transform.SetParent(building, false);
+            mast.transform.localPosition = new Vector3(-w * .28f, h * .5f + 2.1f, -d * .24f);
+            mast.transform.localScale = new Vector3(.055f, 2.1f, .055f);
+            if (concrete) mast.GetComponent<Renderer>().sharedMaterial = concrete;
+            Collider mastCollider = mast.GetComponent<Collider>();
+            if (mastCollider) Destroy(mastCollider);
+        }
+
+        if (Random.value > .48f && h > 18f)
+        {
+            Material awning = propMaterial != null ? propMaterial : brick;
+            MakeChildCube(building, "StorefrontAwning", new Vector3(0, -h * .5f + 3.5f, d * .515f),
+                new Vector3(w * .72f, .28f, 1.15f), awning);
+            MakeChildCube(building, "StorefrontCanopySupport_L", new Vector3(-w * .32f, -h * .5f + 2.65f, d * .49f),
+                new Vector3(.09f, 1.5f, .09f), concrete);
+            MakeChildCube(building, "StorefrontCanopySupport_R", new Vector3(w * .32f, -h * .5f + 2.65f, d * .49f),
+                new Vector3(.09f, 1.5f, .09f), concrete);
+        }
     }
 
     void AddTree(Vector3 p)

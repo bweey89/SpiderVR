@@ -63,6 +63,41 @@ public class FirstPersonArmsBuilder : MonoBehaviour
             AddWebLine(root.transform, p0, p1);
         }
 
+        // Andrew Garfield-era inspired mechanical web-shooter wrist assembly.
+        Material gunmetal = MakeMaterial(new Color(.075f,.09f,.11f));
+        Material steel = MakeMaterial(new Color(.42f,.47f,.50f));
+        Material darkGlass = MakeMaterial(new Color(.025f,.055f,.07f));
+        Material signalRed = MakeMaterial(new Color(.85f,.035f,.025f));
+        Make(root.transform, "WebShooterWristMount", PrimitiveType.Cube,
+            new Vector3(0,.075f,.105f), new Vector3(.105f,.045f,.19f), gunmetal);
+        Make(root.transform, "WebShooterTopShell", PrimitiveType.Cube,
+            new Vector3(0,.105f,.105f), new Vector3(.085f,.035f,.145f), steel);
+        Make(root.transform, "WebShooterCenterRail", PrimitiveType.Cube,
+            new Vector3(0,.128f,.105f), new Vector3(.022f,.012f,.12f), gunmetal);
+        // Twin launch barrels and dark muzzle openings.
+        MakeRot(root.transform, "WebShooterLeftNozzle", PrimitiveType.Cylinder,
+            new Vector3(-.027f,.125f,.185f), new Vector3(.014f,.012f,.014f), steel, new Vector3(90,0,0));
+        MakeRot(root.transform, "WebShooterRightNozzle", PrimitiveType.Cylinder,
+            new Vector3(.027f,.125f,.185f), new Vector3(.014f,.012f,.014f), steel, new Vector3(90,0,0));
+        Make(root.transform, "WebShooterLeftMuzzle", PrimitiveType.Sphere,
+            new Vector3(-.027f,.125f,.197f), new Vector3(.012f,.012f,.006f), darkGlass);
+        Make(root.transform, "WebShooterRightMuzzle", PrimitiveType.Sphere,
+            new Vector3(.027f,.125f,.197f), new Vector3(.012f,.012f,.006f), darkGlass);
+        // Slim replaceable web-fluid capsules, status lamp and mounting screws.
+        Make(root.transform, "WebFluidCartridgeLeft", PrimitiveType.Cylinder,
+            new Vector3(-.052f,.105f,.105f), new Vector3(.012f,.052f,.012f), darkGlass);
+        Make(root.transform, "WebFluidCartridgeRight", PrimitiveType.Cylinder,
+            new Vector3(.052f,.105f,.105f), new Vector3(.012f,.052f,.012f), darkGlass);
+        Make(root.transform, "WebShooterIndicator", PrimitiveType.Sphere,
+            new Vector3(0,.128f,.055f), new Vector3(.012f,.008f,.012f), signalRed);
+        for (int screw = -1; screw <= 1; screw += 2)
+        {
+            Make(root.transform, "WebShooterMountScrew", PrimitiveType.Sphere,
+                new Vector3(screw*.038f,.13f,.045f), new Vector3(.008f,.006f,.008f), gunmetal);
+            Make(root.transform, "WebShooterSideBand", PrimitiveType.Cube,
+                new Vector3(screw*.057f,.075f,.105f), new Vector3(.008f,.035f,.15f), gunmetal);
+        }
+
         // Small raised spider mark on the back of the glove.
         Make(root.transform, "SpiderBody", PrimitiveType.Sphere,
             new Vector3(0, .105f, -.13f), new Vector3(.025f, .045f, .018f), emblemMaterial);
@@ -74,6 +109,19 @@ public class FirstPersonArmsBuilder : MonoBehaviour
             Vector3 end = new Vector3(side * (.045f + leg * .008f), y + (leg - 1) * .018f, -.14f);
             AddWebLine(root.transform, start, end, emblemMaterial);
         }
+    }
+
+    void MakeRot(Transform parent, string name, PrimitiveType type, Vector3 pos, Vector3 scale, Material mat, Vector3 euler)
+    {
+        GameObject go = GameObject.CreatePrimitive(type);
+        go.name = name;
+        go.transform.SetParent(parent, false);
+        go.transform.localPosition = pos;
+        go.transform.localScale = scale;
+        go.transform.localEulerAngles = euler;
+        Collider c = go.GetComponent<Collider>();
+        if (c) Destroy(c);
+        if (mat) go.GetComponent<Renderer>().sharedMaterial = mat;
     }
 
     void AddRing(Transform parent, float y, float radius)

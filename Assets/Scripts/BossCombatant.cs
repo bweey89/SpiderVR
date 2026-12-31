@@ -98,7 +98,7 @@ public class BossCombatant : MonoBehaviour
         switch (bossType)
         {
             case SpiderBossType.GreenGoblin: case SpiderBossType.Hobgoblin: case SpiderBossType.Electro: case SpiderBossType.Mysterio: case SpiderBossType.Vulture: case SpiderBossType.Shocker: case SpiderBossType.Beetle: case SpiderBossType.Swarm: case SpiderBossType.TheSpot: case SpiderBossType.Morbius: case SpiderBossType.JackOLantern: case SpiderBossType.Overdrive: return rangedRange;
-            case SpiderBossType.DoctorOctopus: case SpiderBossType.Carnage: case SpiderBossType.Sandman: case SpiderBossType.HydroMan: case SpiderBossType.MoltenMan: case SpiderBossType.TheSpot: return attackRange + 4f;
+            case SpiderBossType.DoctorOctopus: case SpiderBossType.Carnage: case SpiderBossType.Sandman: case SpiderBossType.HydroMan: case SpiderBossType.MoltenMan: return attackRange + 4f;
             case SpiderBossType.Venom: case SpiderBossType.Rhino: case SpiderBossType.Scorpion: case SpiderBossType.Kingpin: case SpiderBossType.Tombstone: case SpiderBossType.Morlun: case SpiderBossType.Tarantula: return attackRange + 1.5f;
             default: return attackRange;
         }
@@ -116,7 +116,9 @@ public class BossCombatant : MonoBehaviour
         yield return new WaitForSeconds(Mathf.Max(.1f, attackWindup * (Phase == 3 ? .8f : 1f)));
         if (!Defeated && target && Vector3.Distance(transform.position, target.position) <= GetPreferredRange() + 1.5f)
         {
-            ApplyAttack(aim); onAttack?.Invoke();
+            ApplyAttack(aim);
+            if (Random.value < (bossType==SpiderBossType.Rhino || bossType==SpiderBossType.Sandman || bossType==SpiderBossType.Venom || bossType==SpiderBossType.Kingpin ? .65f : .3f)) ThrowNearbyVehicle();
+            onAttack?.Invoke();
         }
         attacking = false;
     }
@@ -203,6 +205,23 @@ public class BossCombatant : MonoBehaviour
         }
     }
 
+    void ThrowNearbyVehicle()
+    {
+        AmbientTrafficVehicle[] vehicles=FindObjectsOfType<AmbientTrafficVehicle>();
+        AmbientTrafficVehicle nearest=null;float best=14f;
+        foreach(AmbientTrafficVehicle vehicle in vehicles)
+        {
+            if(!vehicle || vehicle.IsThrown || vehicle.IsBurning)continue;
+            float d=Vector3.Distance(transform.position,vehicle.transform.position);
+            if(d<best){best=d;nearest=vehicle;}
+        }
+        if(nearest)
+        {
+            Vector3 direction=target ? (target.position-nearest.transform.position) : transform.forward;
+            nearest.TryBossThrow(direction,Random.Range(13f,18f));
+        }
+    }
+
     bool IsRangedType()
     {
         switch(bossType)
@@ -251,6 +270,13 @@ public class BossCombatant : MonoBehaviour
     {
         if (Defeated || amount <= 0) return;
         CurrentHealth = Mathf.Max(0, CurrentHealth - amount); onDamaged?.Invoke();
+        Vector3 hitPoint = transform.position + Vector3.up * 1.35f;
+        ProceduralCombatVFX.Burst(hitPoint, new Color(1f,.72f,.38f), Mathf.Clamp(.35f + amount / 90f, .35f, .9f));
+        if (body && !body.isKinematic)
+        {
+            float recoil = Mathf.Clamp(amount * .035f, .4f, 2.2f);
+            body.AddForce((Vector3.up * .35f - transform.forward * .25f) * recoil, ForceMode.Impulse);
+        }
         if (animator) animator.SetTrigger("Hit"); if(proceduralAnimator)proceduralAnimator.PlayHit();
         float ratio = Health01;
         int newPhase = ratio <= phaseThreeAt ? 3 : ratio <= phaseTwoAt ? 2 : 1;

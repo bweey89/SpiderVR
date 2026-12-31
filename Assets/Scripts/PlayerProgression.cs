@@ -28,6 +28,13 @@ public class PlayerProgression : MonoBehaviour
         OnProgressChanged?.Invoke();
     }
 
+    public void RemoveExperience(int amount)
+    {
+        experience = Mathf.Max(0, experience - Mathf.Max(0, amount));
+        level = 1 + experience / 250;
+        OnProgressChanged?.Invoke();
+    }
+
     public bool IsSuitUnlocked(string id)
     {
         Suit suit = suits.Find(s => s.id == id);

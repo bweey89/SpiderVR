@@ -111,6 +111,21 @@ public class StoryCampaignDirector : MonoBehaviour
             list.Add(Street("chapter_"+(i+1)+"_setup", streetTitles[(i+4)%streetTitles.Length], villainBrief[i], 180+i*8, points[p]));
             list.Add(Boss("chapter_"+(i+1)+"_boss", "Confrontation: "+villains[i], "The investigation has led to a direct confrontation. Defeat the enemy and survive their escalating attack phases.", villains[i], 350+i*18));
         }
+        // Original extended epilogue using recurring Spider-Man themes: rescue, street crime, public trust, science, stealth and difficult choices.
+        list.Add(Street("epilogue_01_photo", "The City's Other Side", "A local news desk needs proof of the damage caused by the recent attacks. Reach three rooftops and capture evidence while keeping civilians safe.", 260, points[1]));
+        list.Add(Street("epilogue_02_bridge", "The Long Way Down", "A damaged elevated crossing is giving way. Swing between support points, reach stranded commuters and guide them to safety.", 300, points[4]));
+        list.Add(Street("epilogue_03_convoy", "No One Left Behind", "A stolen armored vehicle races through crowded streets. Keep pace from the rooftops, clear civilians from its route and stop the getaway crew.", 320, points[2]));
+        list.Add(Street("epilogue_04_stealth", "Eyes in the Shadows", "A hidden criminal relay is tracking your movements. Infiltrate the rooftop hideout, avoid its lookouts and disable the transmitters.", 330, points[6]));
+        list.Add(Street("epilogue_05_science", "A Brilliant Mistake", "A prototype experiment has destabilized a research lab. Solve the power-routing problem, secure the samples and help the researchers escape.", 350, points[0]));
+        list.Add(Street("epilogue_06_blackout", "City Without a Signal", "A coordinated blackout has cut power to several blocks. Restore emergency relays, rescue people trapped in dark buildings and bring the district back online.", 375, points[7]));
+        list.Add(Street("epilogue_07_trust", "A Friendly Neighborhood", "Not everyone trusts Spider-Man after the recent destruction. Respond to emergency calls, stop street crimes without endangering bystanders and earn back the neighborhood's confidence.", 390, points[3]));
+        list.Add(Street("epilogue_08_chase", "Above the Traffic", "A crew is moving stolen experimental tech across the city. Follow their route from the rooftops, web up road hazards and recover the cargo.", 410, points[5]));
+        list.Add(Street("epilogue_09_rescue", "The Weight of the City", "A construction accident has left workers stranded high above the street. Use careful web lines and fast traversal to reach every worker and secure the site.", 430, points[4]));
+        list.Add(Street("epilogue_10_symbiote", "A Voice in the Suit", "The strange suit reacts whenever danger rises. Investigate the signal drawing it toward an abandoned facility, protect the staff and decide whether power is worth the risk.", 460, points[0]));
+        list.Add(Boss("epilogue_11_electro", "Rematch: Living Current", "The blackout was only a test. Face the returning energy threat at the power station and prevent another citywide outage.", SpiderBossType.Electro, 600));
+        list.Add(Street("epilogue_12_aftermath", "Small Acts, Big City", "With the power restored, patrol the neighborhood, help residents, stop opportunistic crimes and collect evidence against the people funding the attacks.", 500, points[2]));
+        list.Add(Street("epilogue_13_final_signal", "One More Call", "A new emergency signal appears beyond the district. Check the rooftops, secure the last clues and prepare the city for whatever comes next.", 550, points[7]));
+        list.Add(Street("epilogue_14_train", "The Last Stop", "A runaway train is racing toward a crowded station. Get close and rapidly pull either controller trigger to fire web lines and slow it before it reaches the platform!", 700, points[4]));
         return list.ToArray();
     }
 
@@ -186,6 +201,22 @@ public class StoryCampaignDirector : MonoBehaviour
             PlayerPrefs.SetInt(SaveKey,CurrentIndex); PlayerPrefs.Save();
         }
     }
+    void OnGUI()
+    {
+        if (!MissionActive || CurrentMission == null) return;
+
+        const float panelWidth = 430f;
+        const float panelHeight = 76f;
+        GUIStyle panel = new GUIStyle(GUI.skin.box);
+        panel.fontSize = 22;
+        panel.alignment = TextAnchor.MiddleCenter;
+        panel.wordWrap = true;
+        panel.normal.textColor = Color.white;
+
+        GUI.Box(new Rect(Screen.width - panelWidth - 20f, 20f, panelWidth, panelHeight),
+            "CURRENT MISSION\n" + CurrentMission.title, panel);
+    }
+
     public void ResetCampaign()
     { CurrentIndex=0; MissionActive=false; ActiveMission=null; activeMissionIsOptional=false; activeBoss=null; PlayerPrefs.SetInt(SaveKey,0); PlayerPrefs.Save(); }
 }
