@@ -76,7 +76,8 @@ public sealed class SpiderVRHumanoidModelImporter : AssetPostprocessor
         Animator animator = root.AddComponent<Animator>();
         animator.avatar = avatar;
         animator.applyRootMotion = false;
-        animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;\n        root.AddComponent<HumanoidMotionDriver>();
+        animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+        root.AddComponent<HumanoidMotionDriver>();
 
         string prefabPath = PrefabFolder + prefabName + ".prefab";
         PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
