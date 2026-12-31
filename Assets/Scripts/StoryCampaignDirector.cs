@@ -125,6 +125,7 @@ public class StoryCampaignDirector : MonoBehaviour
         list.Add(Boss("epilogue_11_electro", "Rematch: Living Current", "The blackout was only a test. Face the returning energy threat at the power station and prevent another citywide outage.", SpiderBossType.Electro, 600));
         list.Add(Street("epilogue_12_aftermath", "Small Acts, Big City", "With the power restored, patrol the neighborhood, help residents, stop opportunistic crimes and collect evidence against the people funding the attacks.", 500, points[2]));
         list.Add(Street("epilogue_13_final_signal", "One More Call", "A new emergency signal appears beyond the district. Check the rooftops, secure the last clues and prepare the city for whatever comes next.", 550, points[7]));
+        list.Add(Street("epilogue_14_train", "The Last Stop", "A runaway train is racing toward a crowded station. Get close and rapidly pull either controller trigger to fire web lines and slow it before it reaches the platform!", 700, points[4]));
         return list.ToArray();
     }
 
