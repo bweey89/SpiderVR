@@ -8,6 +8,9 @@ public class ProceduralBossAnimator : MonoBehaviour
     public float attackPoseDegrees = 48f, hitShakeDegrees = 12f;
     Transform torso, head, leftArm, rightArm, leftLeg, rightLeg, glider, cape, vultureWingLeft, vultureWingRight, scorpionTail;
     Transform[] tentacles;
+    Transform[] signatureDetails;
+    Vector3[] signatureDetailPositions;
+    Quaternion[] signatureDetailRotations;
     Vector3 torsoBase, headBase;
     Quaternion leftBase, rightBase, leftLegBase, rightLegBase, torsoRotationBase;
     float attackUntil, hitUntil;
@@ -30,6 +33,25 @@ public class ProceduralBossAnimator : MonoBehaviour
         foreach (Transform t in GetComponentsInChildren<Transform>())
             if (t.name.StartsWith("TentacleSegment_")) found.Add(t);
         tentacles = found.ToArray();
+
+        // Cache signature silhouette pieces so gear animates with the boss.
+        List<Transform> details = new List<Transform>();
+        foreach (Transform t in GetComponentsInChildren<Transform>())
+        {
+            if (t == transform) continue;
+            if (t.name.StartsWith("VultureFeather_") || t.name.StartsWith("ScorpionTailArmor_") ||
+                t.name.StartsWith("ArcNode_") || t.name.StartsWith("GliderThruster_") ||
+                t.name.StartsWith("OckShoulderArmor_") || t.name.StartsWith("MysterioCollarStud_"))
+                details.Add(t);
+        }
+        signatureDetails = details.ToArray();
+        signatureDetailPositions = new Vector3[signatureDetails.Length];
+        signatureDetailRotations = new Quaternion[signatureDetails.Length];
+        for (int i = 0; i < signatureDetails.Length; i++)
+        {
+            signatureDetailPositions[i] = signatureDetails[i].localPosition;
+            signatureDetailRotations[i] = signatureDetails[i].localRotation;
+        }
     }
 
     void Update()
@@ -52,6 +74,21 @@ public class ProceduralBossAnimator : MonoBehaviour
         {
             float phase = t * 1.8f + i * 1.25f;
             tentacles[i].localRotation = Quaternion.Euler(Mathf.Sin(phase) * 18f, Mathf.Cos(phase) * 20f, Mathf.Sin(phase * .8f) * 24f);
+        }
+        for (int i = 0; i < signatureDetails.Length; i++)
+        {
+            Transform detail = signatureDetails[i];
+            if (!detail) continue;
+            float phase = t * 2.1f + i * .83f;
+            detail.localPosition = signatureDetailPositions[i] + Vector3.up * Mathf.Sin(phase) * .025f;
+            if (detail.name.StartsWith("ArcNode_"))
+                detail.localScale = Vector3.one * (.12f + (Mathf.Sin(phase * 2f) + 1f) * .035f);
+            else if (detail.name.StartsWith("VultureFeather_"))
+                detail.localRotation = signatureDetailRotations[i] * Quaternion.Euler(0, Mathf.Sin(phase) * 5f, Mathf.Sin(phase) * 3f);
+            else if (detail.name.StartsWith("ScorpionTailArmor_"))
+                detail.localRotation = signatureDetailRotations[i] * Quaternion.Euler(Mathf.Sin(phase) * 7f, 0, Mathf.Cos(phase) * 5f);
+            else
+                detail.localRotation = signatureDetailRotations[i] * Quaternion.Euler(0, Mathf.Sin(phase) * 4f, 0);
         }
         if (t < attackUntil)
         {
