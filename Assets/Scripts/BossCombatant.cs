@@ -270,6 +270,13 @@ public class BossCombatant : MonoBehaviour
     {
         if (Defeated || amount <= 0) return;
         CurrentHealth = Mathf.Max(0, CurrentHealth - amount); onDamaged?.Invoke();
+        Vector3 hitPoint = transform.position + Vector3.up * 1.35f;
+        ProceduralCombatVFX.Burst(hitPoint, new Color(1f,.72f,.38f), Mathf.Clamp(.35f + amount / 90f, .35f, .9f));
+        if (body && !body.isKinematic)
+        {
+            float recoil = Mathf.Clamp(amount * .035f, .4f, 2.2f);
+            body.AddForce((Vector3.up * .35f - transform.forward * .25f) * recoil, ForceMode.Impulse);
+        }
         if (animator) animator.SetTrigger("Hit"); if(proceduralAnimator)proceduralAnimator.PlayHit();
         float ratio = Health01;
         int newPhase = ratio <= phaseThreeAt ? 3 : ratio <= phaseTwoAt ? 2 : 1;
