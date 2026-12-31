@@ -1,0 +1,42 @@
+name: Build SpiderVR Quest 2 APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'Assets/**'
+      - 'Packages/**'
+      - 'ProjectSettings/**'
+      - '.github/workflows/build-quest2-apk.yml'
+
+jobs:
+  build-quest2:
+    name: Build Android ARM64 APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Build with Unity 2022.3.62f3
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        with:
+          projectPath: .
+          unityVersion: 2022.3.62f3
+          targetPlatform: Android
+          buildMethod: Quest2BuildSetup.BuildApk
+          buildPath: Builds
+          buildsPath: Builds
+          customParameters: -quit
+
+      - name: Upload Quest 2 APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SpiderVR-Quest2-APK
+          path: Builds/SpiderVR_Quest2.apk
+          if-no-files-found: error
+          retention-days: 14
