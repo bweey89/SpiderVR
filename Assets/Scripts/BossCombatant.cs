@@ -116,7 +116,7 @@ public class BossCombatant : MonoBehaviour
         yield return new WaitForSeconds(Mathf.Max(.1f, attackWindup * (Phase == 3 ? .8f : 1f)));
         if (!Defeated && target && Vector3.Distance(transform.position, target.position) <= GetPreferredRange() + 1.5f)
         {
-            ApplyAttack(aim); onAttack?.Invoke();
+            ApplyAttack(aim);\n            if (Random.value < (bossType==SpiderBossType.Rhino || bossType==SpiderBossType.Sandman || bossType==SpiderBossType.Venom || bossType==SpiderBossType.Kingpin ? .65f : .3f)) ThrowNearbyVehicle();\n            onAttack?.Invoke();
         }
         attacking = false;
     }
@@ -200,6 +200,23 @@ public class BossCombatant : MonoBehaviour
         {
             PlayerCombatHealth health = c.GetComponentInParent<PlayerCombatHealth>();
             if (health && damaged.Add(health)) health.TakeDamage(attackDamage * damageScale * (Phase == 3 ? 1.25f : 1f), transform.position);
+        }
+    }
+
+    void ThrowNearbyVehicle()
+    {
+        AmbientTrafficVehicle[] vehicles=FindObjectsOfType<AmbientTrafficVehicle>();
+        AmbientTrafficVehicle nearest=null;float best=14f;
+        foreach(AmbientTrafficVehicle vehicle in vehicles)
+        {
+            if(!vehicle || vehicle.IsThrown || vehicle.IsBurning)continue;
+            float d=Vector3.Distance(transform.position,vehicle.transform.position);
+            if(d<best){best=d;nearest=vehicle;}
+        }
+        if(nearest)
+        {
+            Vector3 direction=target ? (target.position-nearest.transform.position) : transform.forward;
+            nearest.TryBossThrow(direction,Random.Range(13f,18f));
         }
     }
 
