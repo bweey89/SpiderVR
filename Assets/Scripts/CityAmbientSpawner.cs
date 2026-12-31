@@ -23,7 +23,13 @@ public class CityAmbientSpawner : MonoBehaviour
             if(model){GameObject visual=Instantiate(model,npc.transform);visual.name="RiggedCivilianVisual";visual.transform.localPosition=Vector3.zero;visual.transform.localRotation=Quaternion.identity;visual.transform.localScale=Vector3.one;TintOutfit(visual,OutfitColors[Random.Range(0,OutfitColors.Length)]);}
             else{var visual=npc.AddComponent<ProceduralHumanoidBuilder>();visual.clothing=Color.HSVToRGB(Random.value,.58f,.72f);visual.accent=Color.HSVToRGB(Random.value,.72f,.92f);visual.trousers=Color.HSVToRGB(Random.value,.35f,.28f);visual.skin=Color.HSVToRGB(Random.Range(.04f,.12f),.35f,Random.Range(.55f,.82f));visual.animationScale=Random.Range(.7f,1.15f);}
             var bodyCollider=npc.AddComponent<CapsuleCollider>();bodyCollider.height=1.85f;bodyCollider.radius=.28f;bodyCollider.center=new Vector3(0,.92f,0);
-            var actor=npc.AddComponent<CityAmbientActor>();actor.route=route;actor.StartAt((i+1)%route.Length);actor.residentName="Resident "+(i+1);
+            // Imported humanoid civilians receive lightweight bone-driven walk cycles.
+            // The procedural fallback keeps its own generated motion.
+            if (npc.GetComponentInChildren<Animator>() != null)
+                npc.AddComponent<HumanoidMotionDriver>();
+            var actor=npc.AddComponent<CityAmbientActor>();actor.route=route;actor.StartAt((i+1)%route.Length);
+            actor.walkSpeed=Random.Range(1.05f,1.65f);actor.runSpeed=Random.Range(3.1f,4.2f);
+            actor.residentName="Resident "+(i+1);
         }
         for(int i=0;i<vehicleCount;i++)
         {
