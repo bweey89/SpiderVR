@@ -9,7 +9,8 @@ public sealed class HumanoidMotionDriver : MonoBehaviour
     public float turnLean = 4f;
     Animator animator;
     Transform hips, spine, chest, head, leftUpperArm, rightUpperArm, leftUpperLeg, rightUpperLeg;
-    Quaternion hipsBase, spineBase, chestBase, headBase, leftArmBase, rightArmBase, leftLegBase, rightLegBase;\n    Vector3 hipsBasePosition;
+    Quaternion hipsBase, spineBase, chestBase, headBase, leftArmBase, rightArmBase, leftLegBase, rightLegBase;
+    Vector3 hipsBasePosition;
     Vector3 lastPosition;
     float phase, smoothedSpeed;
     void Awake()
