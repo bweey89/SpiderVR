@@ -37,7 +37,7 @@ public class CityAmbientSpawner : MonoBehaviour
             car.transform.localScale=style==3?new Vector3(1.12f,1.12f,1.18f):style==4?new Vector3(1.05f,1.22f,1.35f):style==5?new Vector3(1.12f,1f,1.3f):style==1?new Vector3(.92f,.82f,.9f):Vector3.one;
             var box=car.AddComponent<BoxCollider>();box.size=new Vector3(1.85f,.9f,3.65f);
             var rb=car.AddComponent<Rigidbody>();rb.isKinematic=true;rb.useGravity=false;rb.mass=1100f;
-            var drive=car.AddComponent<AmbientTrafficVehicle>();drive.route=route;drive.speed=Random.Range(5.5f,9f);drive.StartAt((routeIndex+1)%route.Length);
+            var drive=car.AddComponent<AmbientTrafficVehicle>();drive.vehicleStyle=style;drive.route=route;drive.speed=Random.Range(5.5f,9f);drive.StartAt((routeIndex+1)%route.Length);
         }
         Random.state=old;
     }
