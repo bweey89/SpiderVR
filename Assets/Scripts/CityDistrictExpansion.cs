@@ -26,11 +26,17 @@ public class CityDistrictExpansion : MonoBehaviour
             for(int f=0;f<floors;f++)
             {
                 float y=3f+f*4.1f;
-                MakeBox("WindowBand",center+new Vector3(0,y,d*.501f),new Vector3(w*.62f,.85f,.035f),windows);
-                MakeBox("WindowBand",center+new Vector3(w*.501f,y,0),new Vector3(.035f,.85f,d*.62f),windows);
+                // Recessed-looking window strips on all four street-facing sides.
+                MakeBox("WindowBand_Front",center+new Vector3(0,y,d*.501f),new Vector3(w*.62f,.85f,.035f),windows);
+                MakeBox("WindowBand_Back",center+new Vector3(0,y,-d*.501f),new Vector3(w*.62f,.85f,.035f),windows);
+                MakeBox("WindowBand_Right",center+new Vector3(w*.501f,y,0),new Vector3(.035f,.85f,d*.62f),windows);
+                MakeBox("WindowBand_Left",center+new Vector3(-w*.501f,y,0),new Vector3(.035f,.85f,d*.62f),windows);
             }
             if(Random.value>.35f) MakeBox("RooftopMechanical",center+new Vector3(Random.Range(-w*.2f,w*.2f),h+.8f,Random.Range(-d*.2f,d*.2f)),new Vector3(2.5f,1.6f,2.5f),roof);
             if(Random.value>.55f) MakeBox("RoofWaterTower",center+new Vector3(w*.22f,h+1.5f,-d*.2f),new Vector3(2.1f,3f,2.1f),roof);
+            // A simple rooftop access hut and parapet add a recognizable skyline silhouette.
+            if(Random.value>.45f) MakeBox("RoofAccessHut",center+new Vector3(-w*.2f,h+1.05f,d*.18f),new Vector3(3.2f,2.1f,2.8f),wall);
+            MakeBox("RoofParapet",center+new Vector3(0,h+.22f,d*.47f),new Vector3(w*.9f,.44f,.22f),roof);
         }
         Random.state=old;
     }
