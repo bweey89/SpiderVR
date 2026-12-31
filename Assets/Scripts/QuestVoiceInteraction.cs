@@ -72,8 +72,20 @@ public sealed class QuestVoiceInteraction : MonoBehaviour
             float distance = Vector3.Distance(Origin, pedestrian.transform.position);
             if (distance < pedestrianDistance) { pedestrianDistance = distance; closestPedestrian = pedestrian; }
         }
-        if (closestPedestrian) closestPedestrian.RespondToPlayerSpeech(words);
+        if (closestPedestrian)
+        {
+            string reply = closestPedestrian.RespondToPlayerSpeech(words);
+            SpeakNpcReply(reply);
+        }
         else ShowStatus("Move closer to a pedestrian or boss to talk.");
+    }
+
+    void SpeakNpcReply(string reply)
+    {
+#if UNITY_ANDROID && !UNITY_EDITOR
+        try { using (var bridge = new AndroidJavaClass("com.spidervr.voice.VoiceRecognizerBridge")) bridge.CallStatic("speak", reply); }
+        catch (System.Exception ex) { Debug.LogWarning("Quest TTS unavailable: " + ex.Message); }
+#endif
     }
 
     public void OnSpeechError(string message)
