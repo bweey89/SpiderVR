@@ -50,17 +50,42 @@ public class BossDialogueCue : MonoBehaviour
     public void RespondToPlayerSpeech(string words)
     {
         if (string.IsNullOrWhiteSpace(words)) return;
+        string lower = words.ToLowerInvariant();
+        string response;
+        if (lower.Contains("joke") || lower.Contains("funny") || lower.Contains("laugh"))
+            response = "That was your best joke? I expected more from Spider-Man.";
+        else if (lower.Contains("scared") || lower.Contains("afraid") || lower.Contains("weak"))
+            response = "Keep talking, wall-crawler. You will regret it.";
+        else if (lower.Contains("fight") || lower.Contains("come on") || lower.Contains("bring it"))
+            response = "You asked for this. Here I come!";
+        else if (lower.Contains("ugly") || lower.Contains("stupid") || lower.Contains("loser"))
+            response = "Insults? Is that all you have?";
+        else
+            response = "You really think your jokes can stop me, Spider-Man?";
         currentSubtitle = "Spider-Man: " + words.Trim();
         subtitleUntil = Time.time + Mathf.Clamp(1.5f + words.Length * .025f, 1.5f, 3.2f);
         onSubtitle?.Invoke(currentSubtitle);
         if (playerReplyRoutine != null) StopCoroutine(playerReplyRoutine);
-        playerReplyRoutine = StartCoroutine(ReplyToPlayer());
+        playerReplyRoutine = StartCoroutine(ReplyToPlayer(response));
     }
 
-    IEnumerator ReplyToPlayer()
+    IEnumerator ReplyToPlayer(string response)
     {
-        yield return new WaitForSeconds(1.35f);
-        PlayTaunt();
+        yield return new WaitForSeconds(1.1f);
+        int index = tauntIndex++;
+        string clipKey = "taunt" + ((index % 3) + 1);
+        AudioClip clip = Resources.Load<AudioClip>("BossVoices/" + bossName + "_" + clipKey);
+        if (clip && voice) { voice.Stop(); voice.clip = clip; voice.volume = voiceVolume; voice.Play(); }
+#if UNITY_ANDROID && !UNITY_EDITOR
+        else
+        {
+            try { using (var bridge = new AndroidJavaClass("com.spidervr.voice.VoiceRecognizerBridge")) bridge.CallStatic("speak", bossName + ". " + response); }
+            catch (System.Exception ex) { Debug.LogWarning("Boss reply speech unavailable: " + ex.Message); }
+        }
+#endif
+        currentSubtitle = bossName + ": " + response;
+        subtitleUntil = Time.time + subtitleDuration;
+        onSubtitle?.Invoke(currentSubtitle);
         playerReplyRoutine = null;
     }
 
