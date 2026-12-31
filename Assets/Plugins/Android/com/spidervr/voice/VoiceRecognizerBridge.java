@@ -6,6 +6,8 @@ import android.os.Bundle;
 import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
+import android.speech.tts.TextToSpeech;
+import java.util.Locale;
 import com.unity3d.player.UnityPlayer;
 import java.util.ArrayList;
 
@@ -14,6 +16,8 @@ public final class VoiceRecognizerBridge {
     private static String targetObject;
     private static String successMethod;
     private static String errorMethod;
+    private static TextToSpeech textToSpeech;
+    private static boolean ttsReady = false;
 
     public static void start(final String objectName, final String onSuccess, final String onError) {
         targetObject = objectName;
@@ -76,6 +80,28 @@ public final class VoiceRecognizerBridge {
             try { recognizer.cancel(); recognizer.destroy(); } catch (Exception ignored) {}
             recognizer = null;
         }
+    }
+
+    public static void speak(final String text) {
+        final android.app.Activity activity = UnityPlayer.currentActivity;
+        if (activity == null || text == null || text.length() == 0) return;
+        activity.runOnUiThread(new Runnable() {
+            @Override public void run() {
+                if (textToSpeech == null) {
+                    textToSpeech = new TextToSpeech(activity, new TextToSpeech.OnInitListener() {
+                        @Override public void onInit(int status) {
+                            ttsReady = status == TextToSpeech.SUCCESS;
+                            if (ttsReady) {
+                                textToSpeech.setLanguage(Locale.US);
+                                textToSpeech.speak(text, TextToSpeech.QUEUE_FLUSH, null, "spidervr_npc_reply");
+                            }
+                        }
+                    });
+                } else if (ttsReady) {
+                    textToSpeech.speak(text, TextToSpeech.QUEUE_FLUSH, null, "spidervr_npc_reply");
+                }
+            }
+        });
     }
 
     private static void sendError(String message) {
