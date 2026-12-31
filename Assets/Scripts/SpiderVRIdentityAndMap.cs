@@ -149,7 +149,7 @@ public sealed class SpiderVRIdentityAndMap : MonoBehaviour
         float y = map.height*.5f - delta.z/range*map.height*.5f;
         if (x < 2f || y < 2f || x > map.width-2f || y > map.height-2f) return;
         Color old = GUI.color; GUI.color = color;
-        GUI.DrawTexture(new Rect(map.x+x-diameter*.5f,map.y+y-diameter*.5f,diameter,diameter),pixel);
+        GUI.DrawTexture(new Rect(x-diameter*.5f,y-diameter*.5f,diameter,diameter),pixel);
         GUI.color = old;
     }
 
