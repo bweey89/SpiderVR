@@ -21,6 +21,7 @@ public sealed class SpiderVRIdentityAndMap : MonoBehaviour
     void Awake()
     {
         if (!progression) progression = GetComponent<PlayerProgression>();
+        if (!progression) progression = FindObjectOfType<PlayerProgression>();
         if (!playerHead)
         {
             Camera cam = GetComponentInChildren<Camera>();
@@ -51,6 +52,11 @@ public sealed class SpiderVRIdentityAndMap : MonoBehaviour
 
     void ApplyMask()
     {
+        if (!maskVisual)
+        {
+            Transform[] all = GetComponentsInChildren<Transform>(true);
+            foreach (Transform t in all) if (t.name == "SpiderMask") { maskVisual = t; break; }
+        }
         if (maskVisual) maskVisual.gameObject.SetActive(isMasked);
     }
 
@@ -83,11 +89,9 @@ public sealed class SpiderVRIdentityAndMap : MonoBehaviour
         Vector3 facing = npc.forward; facing.y = 0f;
         if (flat.sqrMagnitude > .01f && facing.sqrMagnitude > .01f &&
             Vector3.Dot(facing.normalized, flat.normalized) < .35f) return false;
-        if (Physics.Raycast(from, delta.normalized, out RaycastHit hit, delta.magnitude, ~0, QueryTriggerInteraction.Ignore))
-        {
-            if (hit.transform != npc && !hit.transform.IsChildOf(npc) &&
-                !npc.IsChildOf(hit.transform)) return false;
-        }
+        RaycastHit[] hits = Physics.RaycastAll(from, delta.normalized, delta.magnitude, ~0, QueryTriggerInteraction.Ignore);
+        foreach (RaycastHit hit in hits)
+            if (hit.transform != npc && !hit.transform.IsChildOf(npc) && !npc.IsChildOf(hit.transform)) return false;
         return true;
     }
 
