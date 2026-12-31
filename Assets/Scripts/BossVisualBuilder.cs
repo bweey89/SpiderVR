@@ -358,8 +358,8 @@ public class BossVisualBuilder : MonoBehaviour
                         new Vector3(0,2.04f+t*.38f,-.7f-t*.24f),
                         new Vector3(.35f-.035f*segment,.25f,.34f-.025f*segment), signature);
                 }
-                Part("ScorpionStingerBarb_L", PrimitiveType.Cone, new Vector3(-.09f,2.92f,-1.12f), new Vector3(.12f,.34f,.12f), armor);
-                Part("ScorpionStingerBarb_R", PrimitiveType.Cone, new Vector3(.09f,2.92f,-1.12f), new Vector3(.12f,.34f,.12f), armor);
+                Part("ScorpionStingerBarb_L", PrimitiveType.Cylinder, new Vector3(-.09f,2.92f,-1.12f), new Vector3(.12f,.34f,.12f), armor);
+                Part("ScorpionStingerBarb_R", PrimitiveType.Cylinder, new Vector3(.09f,2.92f,-1.12f), new Vector3(.12f,.34f,.12f), armor);
                 break;
             case SpiderBossType.Electro:
                 Part("ElectroChestReactor", PrimitiveType.Sphere, new Vector3(0,1.48f,.38f), new Vector3(.4f,.44f,.16f), signature);
