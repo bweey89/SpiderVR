@@ -7,11 +7,11 @@ public class Quest2NativeXRDriver : MonoBehaviour
 {
     public Transform head,leftHand,rightHand;
     public LayerMask webAnchorMask=~0;
-    public float moveSpeed=3.2f,gravity=-18f,webRange=45f,swingAcceleration=18f,releaseBoost=1.04f,takeoffSpeed=9f,punchDamage=28f,snapTurnDegrees=30f,turnCooldown=.35f;
+    public float moveSpeed=3.2f,gravity=-18f,webRange=45f,swingAcceleration=18f,releaseBoost=1.04f,takeoffSpeed=9f,punchDamage=28f,snapTurnDegrees=30f,turnCooldown=.35f,lookTurnSpeed=110f,lookPitchSpeed=75f;
     public LineRenderer leftWeb,rightWeb;
     [Header("Aerial Tricks")] public AerialTrickController aerialTricks;
     [Header("Voice Interaction")] public QuestVoiceInteraction voiceInteraction;
-    CharacterController motor; InputDevice hmd,left,right; float nextTurn; Vector3 velocity,leftAnchor,rightAnchor;
+    CharacterController motor; InputDevice hmd,left,right; float nextTurn,lookPitch; Vector3 velocity,leftAnchor,rightAnchor;
     Transform leftArmVisual,rightArmVisual;
     Quaternion leftArmBaseRotation,rightArmBaseRotation;
     bool leftArmBaseCached,rightArmBaseCached;
@@ -51,7 +51,7 @@ public class Quest2NativeXRDriver : MonoBehaviour
     }
     void TrackPoses()
     {
-        if(hmd.isValid&&head){if(hmd.TryGetFeatureValue(CommonUsages.devicePosition,out Vector3 hp))head.localPosition=hp;if(hmd.TryGetFeatureValue(CommonUsages.deviceRotation,out Quaternion hr))head.localRotation=hr;}
+        if(hmd.isValid&&head){if(hmd.TryGetFeatureValue(CommonUsages.devicePosition,out Vector3 hp))head.localPosition=hp;if(hmd.TryGetFeatureValue(CommonUsages.deviceRotation,out Quaternion hr))head.localRotation=Quaternion.Euler(lookPitch,0f,0f)*hr;}
         UpdateHand(left,leftHand);UpdateHand(right,rightHand);
     }
     void RefreshDevices(){hmd=InputDevices.GetDeviceAtXRNode(XRNode.Head);left=InputDevices.GetDeviceAtXRNode(XRNode.LeftHand);right=InputDevices.GetDeviceAtXRNode(XRNode.RightHand);}
@@ -66,7 +66,11 @@ public class Quest2NativeXRDriver : MonoBehaviour
         Vector2 stick=Vector2.zero;if(left.isValid)left.TryGetFeatureValue(CommonUsages.primary2DAxis,out stick);
         Vector2 stuntStick=Vector2.zero; bool stuntClick=false; if(right.isValid){right.TryGetFeatureValue(CommonUsages.primary2DAxis,out stuntStick);right.TryGetFeatureValue(CommonUsages.primary2DAxisClick,out stuntClick);} if(aerialTricks && stuntClick)aerialTricks.TryStart(stuntStick,true);
         Vector2 turn=stuntClick?Vector2.zero:stuntStick;
-        if(Time.time>=nextTurn&&Mathf.Abs(turn.x)>.72f){transform.RotateAround(head?head.position:transform.position,Vector3.up,Mathf.Sign(turn.x)*snapTurnDegrees);Physics.SyncTransforms();nextTurn=Time.time+turnCooldown;}
+        if(!stuntClick)
+        {
+            if(Mathf.Abs(turn.x)>.08f) transform.Rotate(Vector3.up,turn.x*lookTurnSpeed*Time.deltaTime,Space.World);
+            if(Mathf.Abs(turn.y)>.08f) lookPitch=Mathf.Clamp(lookPitch-turn.y*lookPitchSpeed*Time.deltaTime,-65f,65f);
+        }
         Vector3 planar=(head?head.forward:transform.forward);planar.y=0;planar.Normalize();Vector3 side=(head?head.right:transform.right);side.y=0;side.Normalize();
         Vector3 move=(planar*stick.y+side*stick.x)*moveSpeed;
         if(motor.isGrounded&&velocity.y<0)velocity.y=-1.5f;velocity.y+=gravity*Time.deltaTime;
