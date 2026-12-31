@@ -134,21 +134,39 @@ public class PlayableCityEnvironment : MonoBehaviour
         int rows = Mathf.Max(2, Mathf.FloorToInt(height / stepY));
         float winW = Mathf.Min(1.8f, width / (cols + 1) * 0.65f);
         float winH = 2.2f;
-        float frontZ = depth * 0.501f;
+        // One combined mesh gives every side of each building visible windows.
+        for (int side = 0; side < 4; side++)
         for (int row = 0; row < rows; row++)
         for (int col = 0; col < cols; col++)
         {
             float x = -width * 0.5f + (col + 1) * width / (cols + 1);
+            float z = -depth * 0.5f + (col + 1) * depth / (cols + 1);
             float y = -height * 0.5f + 2.2f + row * stepY;
-            AddQuad(verts, tris, new Vector3(x - winW/2, y - winH/2, frontZ),
-                new Vector3(x + winW/2, y - winH/2, frontZ),
-                new Vector3(x + winW/2, y + winH/2, frontZ),
-                new Vector3(x - winW/2, y + winH/2, frontZ));
+            float front = depth * 0.501f, sideX = width * 0.501f;
+            if (side == 0)
+                AddQuad(verts,tris,new Vector3(x-winW/2,y-winH/2,front),new Vector3(x+winW/2,y-winH/2,front),new Vector3(x+winW/2,y+winH/2,front),new Vector3(x-winW/2,y+winH/2,front));
+            else if (side == 1)
+                AddQuad(verts,tris,new Vector3(x+winW/2,y-winH/2,-front),new Vector3(x-winW/2,y-winH/2,-front),new Vector3(x-winW/2,y+winH/2,-front),new Vector3(x+winW/2,y+winH/2,-front));
+            else if (side == 2)
+                AddQuad(verts,tris,new Vector3(sideX,y-winH/2,z+winW/2),new Vector3(sideX,y-winH/2,z-winW/2),new Vector3(sideX,y+winH/2,z-winW/2),new Vector3(sideX,y+winH/2,z+winW/2));
+            else
+                AddQuad(verts,tris,new Vector3(-sideX,y-winH/2,z-winW/2),new Vector3(-sideX,y-winH/2,z+winW/2),new Vector3(-sideX,y+winH/2,z+winW/2),new Vector3(-sideX,y+winH/2,z-winW/2));
         }
         Mesh mesh = new Mesh();
+        mesh.name = "FourSidedWindowFacade";
         mesh.indexFormat = verts.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16;
         mesh.SetVertices(verts); mesh.SetTriangles(tris, 0); mesh.RecalculateNormals();
         mf.sharedMesh = mesh;
+
+        // Add a readable skyline edge and rooftop parapets with lightweight geometry.
+        Material trim = shell != null ? shell : concrete;
+        for (int side = -1; side <= 1; side += 2)
+        {
+            MakeChildCube(parent,"FacadeCornerPier",new Vector3(side*(width*.5f-.28f),0,depth*.505f),new Vector3(.42f,height,.12f),trim);
+            MakeChildCube(parent,"FacadeSidePier",new Vector3(width*.505f,0,side*(depth*.5f-.28f)),new Vector3(.12f,height,.42f),trim);
+        }
+        MakeChildCube(parent,"RoofParapetFront",new Vector3(0,height*.5f+.32f,depth*.48f),new Vector3(width,.64f,.42f),trim);
+        MakeChildCube(parent,"RoofParapetSide",new Vector3(width*.48f,height*.5f+.32f,0),new Vector3(.42f,.64f,depth),trim);
     }
 
     void AddRoofDetails(Transform building, float w, float h, float d)
