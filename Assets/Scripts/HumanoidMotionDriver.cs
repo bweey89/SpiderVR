@@ -9,7 +9,7 @@ public sealed class HumanoidMotionDriver : MonoBehaviour
     public float turnLean = 4f;
     Animator animator;
     Transform hips, spine, chest, head, leftUpperArm, rightUpperArm, leftUpperLeg, rightUpperLeg;
-    Quaternion hipsBase, spineBase, chestBase, headBase, leftArmBase, rightArmBase, leftLegBase, rightLegBase;
+    Quaternion hipsBase, spineBase, chestBase, headBase, leftArmBase, rightArmBase, leftLegBase, rightLegBase;\n    Vector3 hipsBasePosition;
     Vector3 lastPosition;
     float phase, smoothedSpeed;
     void Awake()
@@ -26,7 +26,7 @@ public sealed class HumanoidMotionDriver : MonoBehaviour
         rightUpperArm=animator.GetBoneTransform(HumanBodyBones.RightUpperArm);
         leftUpperLeg=animator.GetBoneTransform(HumanBodyBones.LeftUpperLeg);
         rightUpperLeg=animator.GetBoneTransform(HumanBodyBones.RightUpperLeg);
-        hipsBase=Base(hips); spineBase=Base(spine); chestBase=Base(chest); headBase=Base(head);
+        hipsBase=Base(hips); hipsBasePosition=hips?hips.localPosition:Vector3.zero; spineBase=Base(spine); chestBase=Base(chest); headBase=Base(head);
         leftArmBase=Base(leftUpperArm); rightArmBase=Base(rightUpperArm);
         leftLegBase=Base(leftUpperLeg); rightLegBase=Base(rightUpperLeg);
         lastPosition=transform.position;
@@ -49,7 +49,7 @@ public sealed class HumanoidMotionDriver : MonoBehaviour
         SetRotation(spine,spineBase,Quaternion.Euler(-amount*2f+breath*35f,0,0));
         SetRotation(chest,chestBase,Quaternion.Euler(amount*2f,0,Mathf.Clamp(delta.x*turnLean,-turnLean,turnLean)));
         SetRotation(head,headBase,Quaternion.Euler(-amount*1.5f,0,0));
-        if(hips) hips.localPosition += Vector3.up*(Mathf.Abs(Mathf.Sin(phase))*idleBreath*amount*Time.deltaTime*8f);
+        if(hips) hips.localPosition = hipsBasePosition + Vector3.up*(Mathf.Abs(Mathf.Sin(phase))*idleBreath*amount);
     }
     static Quaternion Base(Transform t){return t?t.localRotation:Quaternion.identity;}
     static void SetRotation(Transform t,Quaternion baseline,Quaternion offset){if(t)t.localRotation=baseline*offset;}
