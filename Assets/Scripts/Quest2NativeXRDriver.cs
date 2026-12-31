@@ -11,10 +11,44 @@ public class Quest2NativeXRDriver : MonoBehaviour
     public LineRenderer leftWeb,rightWeb;
     [Header("Aerial Tricks")] public AerialTrickController aerialTricks;
     [Header("Voice Interaction")] public QuestVoiceInteraction voiceInteraction;
-    CharacterController motor; InputDevice hmd,left,right; float nextTurn; Vector3 velocity,leftAnchor,rightAnchor; bool leftAttached,rightAttached,leftGripWas,rightGripWas,leftTriggerWas,rightTriggerWas,leftShotValid,rightShotValid,leftPrimaryWas,rightPrimaryWas,leftSecondaryWas,rightSecondaryWas,leftStickClickWas,rightBWas; float rightBDownAt; bool rightBLongHandled; VRInteractableProp heldProp; Vector3 previousPropTarget;
+    CharacterController motor; InputDevice hmd,left,right; float nextTurn; Vector3 velocity,leftAnchor,rightAnchor;
+    Transform leftArmVisual,rightArmVisual;
+    Quaternion leftArmBaseRotation,rightArmBaseRotation;
+    bool leftArmBaseCached,rightArmBaseCached;
+    float leftWebShotAt=-10f,rightWebShotAt=-10f,landingAt=-10f,takeoffAt=-10f; bool leftAttached,rightAttached,leftGripWas,rightGripWas,leftTriggerWas,rightTriggerWas,leftShotValid,rightShotValid,leftPrimaryWas,rightPrimaryWas,leftSecondaryWas,rightSecondaryWas,leftStickClickWas,rightBWas; float rightBDownAt; bool rightBLongHandled; VRInteractableProp heldProp; Vector3 previousPropTarget;
     void Awake(){motor=GetComponent<CharacterController>();if(!aerialTricks)aerialTricks=GetComponent<AerialTrickController>();RefreshDevices();}
     void OnEnable(){RefreshDevices();Application.onBeforeRender+=TrackPoses;}
     void OnDisable(){Application.onBeforeRender-=TrackPoses;}
+    void LateUpdate()
+    {
+        AnimateSuitArm(true);
+        AnimateSuitArm(false);
+    }
+    void AnimateSuitArm(bool isLeft)
+    {
+        Transform anchor = isLeft ? leftHand : rightHand;
+        if (!anchor) return;
+        Transform visual = isLeft ? leftArmVisual : rightArmVisual;
+        if (!visual)
+        {
+            visual = anchor.Find(isLeft ? "LeftSpiderArm" : "RightSpiderArm");
+            if (isLeft) leftArmVisual = visual; else rightArmVisual = visual;
+        }
+        if (!visual) return;
+        if (isLeft ? !leftArmBaseCached : !rightArmBaseCached)
+        {
+            if (isLeft) { leftArmBaseRotation = visual.localRotation; leftArmBaseCached = true; }
+            else { rightArmBaseRotation = visual.localRotation; rightArmBaseCached = true; }
+        }
+        Quaternion baseRotation = isLeft ? leftArmBaseRotation : rightArmBaseRotation;
+        float shot = Mathf.Exp(-Mathf.Max(0f, Time.time - (isLeft ? leftWebShotAt : rightWebShotAt)) * 13f);
+        float landing = Mathf.Exp(-Mathf.Max(0f, Time.time - landingAt) * 8f);
+        float takeoff = Mathf.Exp(-Mathf.Max(0f, Time.time - takeoffAt) * 6f);
+        float side = isLeft ? 1f : -1f;
+        float pitch = -shot * 24f + landing * 11f + takeoff * 8f;
+        float roll = side * (shot * 15f + landing * 8f - takeoff * 9f);
+        visual.localRotation = baseRotation * Quaternion.Euler(pitch, 0f, roll);
+    }
     void TrackPoses()
     {
         if(hmd.isValid&&head){if(hmd.TryGetFeatureValue(CommonUsages.devicePosition,out Vector3 hp))head.localPosition=hp;if(hmd.TryGetFeatureValue(CommonUsages.deviceRotation,out Quaternion hr))head.localRotation=hr;}
@@ -49,6 +83,7 @@ public class Quest2NativeXRDriver : MonoBehaviour
             float impact = Mathf.Clamp01(Mathf.Abs(velocity.y)/18f);
             if(impact > .18f) ProceduralCombatVFX.Burst(transform.position + Vector3.up*.08f, new Color(.72f,.78f,.86f), .25f + impact*.55f);
             if(impact > .28f) { PulseHaptics(left,.22f,.07f); PulseHaptics(right,.22f,.07f); }
+            landingAt = Time.time;
             velocity.y = -1.5f;
         }
         bool wasSwinging=leftAttached||rightAttached;
@@ -67,6 +102,7 @@ public class Quest2NativeXRDriver : MonoBehaviour
         {
             velocity.y=takeoffSpeed;
             ProceduralCombatVFX.Burst(motor.transform.position + Vector3.up*.12f, new Color(.8f,.9f,1f), .32f);
+            takeoffAt = Time.time;
             PulseHaptics(left,.3f,.08f); PulseHaptics(right,.3f,.08f);
         }
         bool lp=false,rp=false;if(left.isValid)left.TryGetFeatureValue(CommonUsages.primaryButton,out lp);if(right.isValid)right.TryGetFeatureValue(CommonUsages.primaryButton,out rp);
@@ -104,6 +140,7 @@ public class Quest2NativeXRDriver : MonoBehaviour
         if(Physics.Raycast(hand.position,hand.forward,out RaycastHit hit,webRange,webAnchorMask,QueryTriggerInteraction.Ignore)){
             anchor=hit.point;shotValid=true;
             ProceduralCombatVFX.Burst(hand.position + hand.forward*.22f, Color.white, .2f);
+            if (hand == leftHand) leftWebShotAt = Time.time; else rightWebShotAt = Time.time;
             PulseHaptics(device,.58f,.09f);bool grip=false;if(device.isValid)device.TryGetFeatureValue(CommonUsages.gripButton,out grip);if(grip){if(hand==leftHand)leftAttached=true;else rightAttached=true;}}
     }
     void HandleGrip(InputDevice d,Transform hand,ref bool attached,ref Vector3 anchor,ref bool was,LineRenderer line)
