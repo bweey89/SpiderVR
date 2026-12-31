@@ -8,11 +8,11 @@ public sealed class HumanoidMotionDriver : MonoBehaviour
     public float idleBreath = .018f;
     public float turnLean = 4f;
     Animator animator;
-    Transform hips, spine, chest, head, leftUpperArm, rightUpperArm, leftUpperLeg, rightUpperLeg;
-    Quaternion hipsBase, spineBase, chestBase, headBase, leftArmBase, rightArmBase, leftLegBase, rightLegBase;
+    Transform hips, spine, chest, head, leftUpperArm, rightUpperArm, leftUpperLeg, rightUpperLeg, leftLowerLeg, rightLowerLeg, leftFoot, rightFoot;
+    Quaternion hipsBase, spineBase, chestBase, headBase, leftArmBase, rightArmBase, leftLegBase, rightLegBase, leftKneeBase, rightKneeBase, leftFootBase, rightFootBase;
     Vector3 hipsBasePosition;
     Vector3 lastPosition;
-    float phase, smoothedSpeed;
+    float phase, smoothedSpeed, idleLookPhase;
     void Awake()
     {
         animator=GetComponent<Animator>();
@@ -27,9 +27,12 @@ public sealed class HumanoidMotionDriver : MonoBehaviour
         rightUpperArm=animator.GetBoneTransform(HumanBodyBones.RightUpperArm);
         leftUpperLeg=animator.GetBoneTransform(HumanBodyBones.LeftUpperLeg);
         rightUpperLeg=animator.GetBoneTransform(HumanBodyBones.RightUpperLeg);
+        leftLowerLeg=animator.GetBoneTransform(HumanBodyBones.LeftLowerLeg); rightLowerLeg=animator.GetBoneTransform(HumanBodyBones.RightLowerLeg);
+        leftFoot=animator.GetBoneTransform(HumanBodyBones.LeftFoot); rightFoot=animator.GetBoneTransform(HumanBodyBones.RightFoot);
         hipsBase=Base(hips); hipsBasePosition=hips?hips.localPosition:Vector3.zero; spineBase=Base(spine); chestBase=Base(chest); headBase=Base(head);
         leftArmBase=Base(leftUpperArm); rightArmBase=Base(rightUpperArm);
         leftLegBase=Base(leftUpperLeg); rightLegBase=Base(rightUpperLeg);
+        leftKneeBase=Base(leftLowerLeg); rightKneeBase=Base(rightLowerLeg); leftFootBase=Base(leftFoot); rightFootBase=Base(rightFoot);
         lastPosition=transform.position;
     }
     void LateUpdate()
@@ -42,14 +45,21 @@ public sealed class HumanoidMotionDriver : MonoBehaviour
         phase+=Time.deltaTime*(walkCycleSpeed*Mathf.Lerp(.55f,1.35f,Mathf.Clamp01(smoothedSpeed/3.5f)));
         float swing=Mathf.Sin(phase)*strideDegrees*amount;
         float opposite=-swing;
+        idleLookPhase+=Time.deltaTime*.7f;
         SetRotation(leftUpperArm,leftArmBase,Quaternion.Euler(swing*.72f,0,0));
         SetRotation(rightUpperArm,rightArmBase,Quaternion.Euler(opposite*.72f,0,0));
         SetRotation(leftUpperLeg,leftLegBase,Quaternion.Euler(opposite,0,0));
         SetRotation(rightUpperLeg,rightLegBase,Quaternion.Euler(swing,0,0));
+        // Small alternating knee bends and foot lift make the stride read as a walk, not a rigid glide.
+        SetRotation(leftLowerLeg,leftKneeBase,Quaternion.Euler(Mathf.Max(0f,swing)*.48f,0,0));
+        SetRotation(rightLowerLeg,rightKneeBase,Quaternion.Euler(Mathf.Max(0f,opposite)*.48f,0,0));
+        SetRotation(leftFoot,leftFootBase,Quaternion.Euler(-Mathf.Max(0f,swing)*.18f,0,0));
+        SetRotation(rightFoot,rightFootBase,Quaternion.Euler(-Mathf.Max(0f,opposite)*.18f,0,0));
         float breath=Mathf.Sin(Time.time*2.1f)*idleBreath;
         SetRotation(spine,spineBase,Quaternion.Euler(-amount*2f+breath*35f,0,0));
-        SetRotation(chest,chestBase,Quaternion.Euler(amount*2f,0,Mathf.Clamp(delta.x*turnLean,-turnLean,turnLean)));
-        SetRotation(head,headBase,Quaternion.Euler(-amount*1.5f,0,0));
+        Vector3 localTravel=transform.InverseTransformDirection(delta);
+        SetRotation(chest,chestBase,Quaternion.Euler(amount*2f,0,Mathf.Clamp(localTravel.x*turnLean/Mathf.Max(delta.magnitude,.001f),-turnLean,turnLean)));
+        SetRotation(head,headBase,Quaternion.Euler(-amount*1.5f+Mathf.Sin(idleLookPhase*1.7f)*1.2f,Mathf.Sin(idleLookPhase)*2.8f,0));
         if(hips) hips.localPosition = hipsBasePosition + Vector3.up*(Mathf.Abs(Mathf.Sin(phase))*idleBreath*amount);
     }
     static Quaternion Base(Transform t){return t?t.localRotation:Quaternion.identity;}
