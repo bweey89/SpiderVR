@@ -57,9 +57,9 @@ public class Quest2NativeXRDriver : MonoBehaviour
             velocity.y=takeoffSpeed;
         bool lp=false,rp=false;if(left.isValid)left.TryGetFeatureValue(CommonUsages.primaryButton,out lp);if(right.isValid)right.TryGetFeatureValue(CommonUsages.primaryButton,out rp);
         if(lp&&!leftPrimaryWas)Punch(leftHand);if(rp&&!rightPrimaryWas)Punch(rightHand);leftPrimaryWas=lp;rightPrimaryWas=rp;
-        bool ls=false,rs=false,leftStickClick=false;if(left.isValid){left.TryGetFeatureValue(CommonUsages.secondaryButton,out ls);left.TryGetFeatureValue(CommonUsages.primary2DAxisClick,out leftStickClick);}if(right.isValid)right.TryGetFeatureValue(CommonUsages.secondaryButton,out rs);
+        bool ls=false,rs=false,leftStickClick=false;if(left.isValid){left.TryGetFeatureValue(CommonUsages.secondaryButton,out ls);left.TryGetFeatureValue(CommonUsages.primary2DAxisClick,out leftStickClick);}if(right.isValid)right.TryGetFeatureValue(CommonUsages.secondaryButton,out rs);\n        bool buttonB = rs;\n        bool tricksEnabled = PlayerPrefs.GetInt("SpiderVR_ButtonBTricks", 1) == 1;\n        if(buttonB && !rightBWas && tricksEnabled && aerialTricks) aerialTricks.TryStart(Vector2.up, false);\n        rightBWas = buttonB;
         if(ls&&!leftSecondaryWas){var suits=GetComponent<VRSuitSelector>();if(suits)suits.Cycle();}
-        if(rs&&!rightSecondaryWas){var ui=FindObjectOfType<PrototypeBossFightUI>();if(ui)ui.TryPrimaryInteraction();}
+        if(rs&&!rightSecondaryWas && !tricksEnabled){var ui=FindObjectOfType<PrototypeBossFightUI>();if(ui)ui.TryPrimaryInteraction();}
         if(leftStickClick&&!leftStickClickWas){var symbiote=GetComponent<SymbioteVRAbility>();if(symbiote)symbiote.Activate();}
         leftSecondaryWas=ls;rightSecondaryWas=rs;leftStickClickWas=leftStickClick;
         Draw(leftWeb,leftHand,leftAttached||leftShotValid,leftAnchor);Draw(rightWeb,rightHand,rightAttached||rightShotValid,rightAnchor);
