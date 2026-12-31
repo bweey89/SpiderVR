@@ -30,7 +30,7 @@ public class CityAmbientSpawner : MonoBehaviour
             int lane=i%3;int routeIndex=(i*2)%route.Length;
             GameObject car=new GameObject("CityTrafficVehicle_"+(i+1));
             car.transform.SetParent(transform,false);
-            car.transform.position=route[routeIndex].position+new Vector3((lane-1)*2.1f,.65f,0);
+            car.transform.position=route[routeIndex].position+new Vector3((lane-1)*2.1f,.43f,0);
             car.transform.rotation=Quaternion.LookRotation((route[(routeIndex+1)%route.Length].position-route[routeIndex].position).normalized);
             // Mix compact cars, sports coupes, taxis, SUVs, vans and pickups.
             int style=i%6;
