@@ -7,12 +7,12 @@ public sealed class RiggedCharacterVisual : MonoBehaviour
     public Color outfitTint = new Color(.72f,.035f,.06f);
     public Color trimTint = new Color(.025f,.08f,.38f);
     public float modelScale = 1f;
-    public bool buildOnStart = true;
+    public bool buildOnStart = false;
     public bool addSpiderInsignia;
     GameObject visual;
     Transform detailRoot;
 
-    void Awake() { if (buildOnStart) BuildNow(resourcesPath, outfitTint, trimTint, modelScale, addSpiderInsignia); }
+    void Start() { if (buildOnStart) BuildNow(resourcesPath, outfitTint, trimTint, modelScale, addSpiderInsignia); }
 
     public bool BuildNow(string path, Color main, Color trim, float scale, bool spiderInsignia)
     {
