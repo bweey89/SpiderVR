@@ -156,6 +156,46 @@ public class BossVisualBuilder : MonoBehaviour
             case SpiderBossType.Doppelganger: Part("DoppelgangerExtraArm_L",PrimitiveType.Capsule,new Vector3(-1.05f,1.3f,0),new Vector3(.2f,.9f,.2f),mc); Part("DoppelgangerExtraArm_R",PrimitiveType.Capsule,new Vector3(1.05f,1.3f,0),new Vector3(.2f,.9f,.2f),mc); break;
         }
 
+        // Shared high-readability costume pass: layered armor, gloves, boots, eye lenses and chest insignia.
+        Part("ShoulderArmor_L",PrimitiveType.Sphere,new Vector3(-.66f,1.82f,0),new Vector3(.34f,.28f,.36f),mb);
+        Part("ShoulderArmor_R",PrimitiveType.Sphere,new Vector3(.66f,1.82f,0),new Vector3(.34f,.28f,.36f),mb);
+        Part("ChestArmor",PrimitiveType.Cube,new Vector3(0,1.48f,.36f),new Vector3(.62f,.48f,.12f),ma);
+        Part("BeltDetail",PrimitiveType.Cylinder,new Vector3(0,.72f,.02f),new Vector3(.46f,.1f,.46f),mc);
+        Part("Boot_L",PrimitiveType.Cube,new Vector3(-.25f,.02f,.12f),new Vector3(.34f,.22f,.48f),mb);
+        Part("Boot_R",PrimitiveType.Cube,new Vector3(.25f,.02f,.12f),new Vector3(.34f,.22f,.48f),mb);
+        Part("EyeLens_L",PrimitiveType.Sphere,new Vector3(-.16f,2.3f,.235f),new Vector3(.12f,.075f,.045f),mc);
+        Part("EyeLens_R",PrimitiveType.Sphere,new Vector3(.16f,2.3f,.235f),new Vector3(.12f,.075f,.045f),mc);
+        string archetype=type.ToString();
+        if(archetype.Contains("Goblin"))
+        {
+            Part("GoblinEar_L",PrimitiveType.Cone,new Vector3(-.43f,2.48f,0),new Vector3(.18f,.52f,.16f),ma);
+            Part("GoblinEar_R",PrimitiveType.Cone,new Vector3(.43f,2.48f,0),new Vector3(.18f,.52f,.16f),ma);
+            Part("GoblinBombSatchel",PrimitiveType.Sphere,new Vector3(.48f,1.05f,-.22f),Vector3.one*.22f,mc);
+        }
+        if(archetype.Contains("Venom")||archetype.Contains("Carnage")||archetype.Contains("Doppelganger"))
+        {
+            Part("SymbioteJaw",PrimitiveType.Cube,new Vector3(0,1.98f,.34f),new Vector3(.48f,.16f,.14f),mc);
+            for(int i=0;i<4;i++) Part("SymbioteTendril_"+i,PrimitiveType.Capsule,new Vector3((i-1.5f)*.32f,1.35f,-.52f),new Vector3(.07f,.62f,.07f),mc);
+        }
+        if(archetype.Contains("Rhino")||archetype.Contains("Tombstone")||archetype.Contains("Juggernaut"))
+            Part("HeavyArmorChest",PrimitiveType.Cube,new Vector3(0,1.55f,.4f),new Vector3(1.02f,.7f,.22f),mb);
+        if(archetype.Contains("Electro")||archetype.Contains("Shocker")||archetype.Contains("Overdrive"))
+        {
+            for(int i=0;i<6;i++) Part("EnergyConduit_"+i,PrimitiveType.Sphere,new Vector3(Mathf.Sin(i*1.05f)*.62f,1.1f+i*.23f,.3f),Vector3.one*.1f,mc);
+        }
+        if(archetype.Contains("Mysterio")||archetype.Contains("Chameleon")||archetype.Contains("TheSpot"))
+            Part("IllusionEmitter",PrimitiveType.Sphere,new Vector3(0,2.65f,0),Vector3.one*.18f,mc);
+        if(archetype.Contains("Scorpion")||archetype.Contains("Tarantula"))
+        {
+            Part("TailArmorBase",PrimitiveType.Capsule,new Vector3(0,1.75f,-.58f),new Vector3(.16f,.72f,.16f),mc).transform.localRotation=Quaternion.Euler(38,0,0);
+            Part("TailStinger",PrimitiveType.Cone,new Vector3(0,2.38f,-.88f),new Vector3(.22f,.42f,.22f),mb);
+        }
+        if(archetype.Contains("Vulture")||archetype.Contains("Beetle")||archetype.Contains("Prowler"))
+        {
+            Part("BackRig_L",PrimitiveType.Cube,new Vector3(-.9f,1.55f,-.32f),new Vector3(.85f,.16f,.6f),mc);
+            Part("BackRig_R",PrimitiveType.Cube,new Vector3(.9f,1.55f,-.32f),new Vector3(.85f,.16f,.6f),mc);
+        }
+
         // Give each archetype a distinct in-world stature instead of one shared capsule scale.
         float stature = 1f;
         switch (type)
