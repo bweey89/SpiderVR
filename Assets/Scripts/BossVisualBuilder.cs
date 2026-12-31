@@ -69,7 +69,7 @@ public class BossVisualBuilder : MonoBehaviour
         }
         if (type == SpiderBossType.Venom) { Part("Jaw",PrimitiveType.Cube,new Vector3(0,1.98f,.42f),new Vector3(.48f,.16f,.12f),mc); Part("ChestMark",PrimitiveType.Cube,new Vector3(0,1.45f,.25f),new Vector3(.5f,.55f,.08f),mc); }
         if (type == SpiderBossType.Electro) { for(int i=0;i<5;i++) Part("ArcNode_"+i,PrimitiveType.Sphere,new Vector3(Mathf.Sin(i*1.25f)*.85f,1.2f+i*.28f,0),Vector3.one*.14f,mc); }
-        if (type == SpiderBossType.Rhino) { Part("Horn",PrimitiveType.Cylinder,new Vector3(0,2.2f,.48f),new Vector3(.18f,.8f,.18f),mc).transform.localRotation=Quaternion.Euler(0,0,90); Part("ShoulderArmor",PrimitiveType.Cube,new Vector3(0,1.8f,0),new Vector3(1.55f,.42f,.65f),mb); }
+        if (type == SpiderBossType.Rhino) { Part("Horn",PrimitiveType.Cylinder,new Vector3(0,2.2f,.48f),new Vector3(.18f,.8f,.18f),mc).transform.localRotation=Quaternion.Euler(90,0,0); Part("ShoulderArmor",PrimitiveType.Cube,new Vector3(0,1.8f,0),new Vector3(1.55f,.42f,.65f),mb); }
         if (type == SpiderBossType.Mysterio) { Part("Helmet",PrimitiveType.Sphere,new Vector3(0,2.25f,0),new Vector3(.68f,.7f,.68f),mc); Part("Cape",PrimitiveType.Cube,new Vector3(0,1.25f,-.42f),new Vector3(1.1f,1.6f,.12f),mb); }
         if (type == SpiderBossType.Vulture) { Part("VultureWing_L",PrimitiveType.Cube,new Vector3(-1.2f,1.55f,-.1f),new Vector3(1.55f,.18f,.72f),mc).transform.localRotation=Quaternion.Euler(0,0,18); Part("VultureWing_R",PrimitiveType.Cube,new Vector3(1.2f,1.55f,-.1f),new Vector3(1.55f,.18f,.72f),mc).transform.localRotation=Quaternion.Euler(0,0,-18); Part("VultureGoggles",PrimitiveType.Cube,new Vector3(0,2.3f,.25f),new Vector3(.58f,.18f,.1f),mc); }
         if (type == SpiderBossType.Vulture)
@@ -90,6 +90,33 @@ public class BossVisualBuilder : MonoBehaviour
                 new Vector3(.72f, .62f, .32f), ma);
         }
         if (type == SpiderBossType.Scorpion) { Part("ScorpionTailBase",PrimitiveType.Capsule,new Vector3(0,1.9f,-.55f),new Vector3(.2f,.85f,.2f),mc).transform.localRotation=Quaternion.Euler(35,0,0); Part("ScorpionStinger",PrimitiveType.Cylinder,new Vector3(0,2.65f,-.9f),new Vector3(.28f,.48f,.28f),mb); Part("ScorpionClaw_L",PrimitiveType.Cube,new Vector3(-.85f,1.15f,.2f),new Vector3(.38f,.28f,.55f),mc); Part("ScorpionClaw_R",PrimitiveType.Cube,new Vector3(.85f,1.15f,.2f),new Vector3(.38f,.28f,.55f),mc); }
+        if (type == SpiderBossType.Scorpion)
+        {
+            // Three overlapping armor links make the tail read as a segmented appendage.
+            for (int i=0;i<3;i++)
+            {
+                float t=i/2f;
+                Transform link=Part("ScorpionTailArmor_"+i,PrimitiveType.Sphere,
+                    new Vector3(0,2.02f+t*.48f,-.68f-t*.25f),
+                    new Vector3(.32f,.34f,.34f),mc).transform;
+                link.localRotation=Quaternion.Euler(22f+i*9f,0,0);
+            }
+            Part("ScorpionStingerTip",PrimitiveType.Cone,new Vector3(0,2.94f,-1.08f),
+                new Vector3(.2f,.42f,.2f),mb);
+        }
+        if (type == SpiderBossType.Mysterio)
+        {
+            // A bright inner globe and collar ring help identify the illusionist at a distance.
+            Part("MysterioGlobeCore",PrimitiveType.Sphere,new Vector3(0,2.25f,.04f),
+                new Vector3(.32f,.34f,.32f),ma);
+            for(int i=0;i<6;i++)
+            {
+                float angle=i*Mathf.PI/3f;
+                Part("MysterioCollarStud_"+i,PrimitiveType.Sphere,
+                    new Vector3(Mathf.Cos(angle)*.48f,1.94f,Mathf.Sin(angle)*.48f),
+                    Vector3.one*.09f,mc);
+            }
+        }
         if (type == SpiderBossType.Kingpin) { Part("KingpinVest",PrimitiveType.Cube,new Vector3(0,1.4f,.28f),new Vector3(.95f,.95f,.25f),mb); Part("KingpinTie",PrimitiveType.Cube,new Vector3(0,1.65f,.43f),new Vector3(.12f,.65f,.08f),mc); Part("KingpinCigar",PrimitiveType.Cylinder,new Vector3(.25f,2.15f,.36f),new Vector3(.045f,.28f,.045f),mc).transform.localRotation=Quaternion.Euler(90,0,0); }
 
         // Extra silhouette accents make each archetype easier to read at VR viewing distance.
