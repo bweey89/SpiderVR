@@ -253,6 +253,8 @@ public class BossVisualBuilder : MonoBehaviour
             Part("BackRig_R",PrimitiveType.Cube,new Vector3(.9f,1.55f,-.32f),new Vector3(.85f,.16f,.6f),mc);
         }
 
+        AddBossModelFinish(ma, mb, mc);
+
         AttachCostumeDetailsToRig();
 
         // Give each archetype a distinct in-world stature instead of one shared capsule scale.
@@ -304,10 +306,102 @@ public class BossVisualBuilder : MonoBehaviour
                 cue.introLines=new[]{"Welcome to the greatest illusion of your life."};
                 cue.taunts=new[]{"Which one of me is real?","Your senses are so easy to fool.","Look behind you!"};
                 cue.defeatLines=new[]{"The illusion... is not over..."}; break;
+            case SpiderBossType.Vulture:
+                cue.introLines=new[]{"You picked the wrong airspace, Spider-Man. The sky belongs to me."};
+                cue.taunts=new[]{"Try keeping up when the ground is a thousand feet below!","These wings make me untouchable!","Look up, bug. Way up!"};
+                cue.defeatLines=new[]{"My wings... they're not finished yet..."}; break;
+            case SpiderBossType.Scorpion:
+                cue.introLines=new[]{"I've waited a long time to put you down, Spider-Man."};
+                cue.taunts=new[]{"Keep dancing. My tail never misses twice!","One sting and this fight is over!","You can't dodge forever, bug!"};
+                cue.defeatLines=new[]{"You haven't seen the last of me..."}; break;
             default:
                 cue.introLines=new[]{"You should have stayed out of this, Spider-Man. This ends now."};
                 cue.taunts=new[]{type+" is just getting started!","You cannot keep up with me!","Try and stop this!"};
                 cue.defeatLines=new[]{"This is not over, Spider-Man..."}; break;
+        }
+    }
+
+
+    // Final silhouette pass for the six campaign headline villains. These are
+    // original, Quest-friendly low-poly costume details layered over the rig.
+    void AddBossModelFinish(Material suit, Material armor, Material signature)
+    {
+        switch (type)
+        {
+            case SpiderBossType.Vulture:
+                Part("VultureFlightHarness", PrimitiveType.Cube, new Vector3(0,1.58f,-.38f), new Vector3(.82f,.42f,.34f), armor);
+                Part("VultureChestPlate", PrimitiveType.Sphere, new Vector3(0,1.48f,.31f), new Vector3(.68f,.58f,.24f), suit);
+                Part("VultureBelt", PrimitiveType.Cube, new Vector3(0,.92f,0), new Vector3(.86f,.16f,.48f), armor);
+                for(int side=-1;side<=1;side+=2)
+                {
+                    Part("VultureForearmGuard_"+side, PrimitiveType.Cube, new Vector3(side*.76f,1.08f,.08f), new Vector3(.22f,.52f,.34f), signature);
+                    Part("VultureWingHinge_"+side, PrimitiveType.Sphere, new Vector3(side*.82f,1.62f,-.34f), Vector3.one*.22f, signature);
+                    for(int feather=0;feather<3;feather++)
+                        Part("VultureTailFeather_"+side+"_"+feather, PrimitiveType.Cube,
+                            new Vector3(side*(.28f+feather*.22f),.9f,-.55f-feather*.12f),
+                            new Vector3(.18f,.08f,.58f), armor).transform.localRotation=Quaternion.Euler(0,0,side*12f);
+                }
+                break;
+            case SpiderBossType.Scorpion:
+                Part("ScorpionReinforcedHarness", PrimitiveType.Cube, new Vector3(0,1.52f,-.28f), new Vector3(1.05f,.38f,.36f), armor);
+                Part("ScorpionChestEmblem", PrimitiveType.Sphere, new Vector3(0,1.48f,.36f), new Vector3(.34f,.38f,.12f), signature);
+                for(int side=-1;side<=1;side+=2)
+                {
+                    Part("ScorpionShoulderShell_"+side, PrimitiveType.Sphere, new Vector3(side*.67f,1.82f,-.02f), new Vector3(.48f,.34f,.43f), suit);
+                    Part("ScorpionForearmShell_"+side, PrimitiveType.Cube, new Vector3(side*.77f,1.03f,.08f), new Vector3(.3f,.55f,.42f), armor);
+                    Part("ScorpionLegShell_"+side, PrimitiveType.Cube, new Vector3(side*.3f,.42f,-.02f), new Vector3(.38f,.28f,.42f), signature);
+                }
+                for(int segment=0;segment<4;segment++)
+                {
+                    float t=segment/3f;
+                    Part("ScorpionTailPlating_"+segment, PrimitiveType.Sphere,
+                        new Vector3(0,2.04f+t*.38f,-.7f-t*.24f),
+                        new Vector3(.35f-.035f*segment,.25f,.34f-.025f*segment), signature);
+                }
+                Part("ScorpionStingerBarb_L", PrimitiveType.Cone, new Vector3(-.09f,2.92f,-1.12f), new Vector3(.12f,.34f,.12f), armor);
+                Part("ScorpionStingerBarb_R", PrimitiveType.Cone, new Vector3(.09f,2.92f,-1.12f), new Vector3(.12f,.34f,.12f), armor);
+                break;
+            case SpiderBossType.Electro:
+                Part("ElectroChestReactor", PrimitiveType.Sphere, new Vector3(0,1.48f,.38f), new Vector3(.4f,.44f,.16f), signature);
+                for(int side=-1;side<=1;side+=2)
+                {
+                    Part("ElectroShoulderArc_"+side, PrimitiveType.Cube, new Vector3(side*.68f,1.78f,0), new Vector3(.32f,.46f,.38f), signature);
+                    Part("ElectroGauntlet_"+side, PrimitiveType.Cylinder, new Vector3(side*.78f,.94f,.12f), new Vector3(.24f,.5f,.24f), armor);
+                    for(int bolt=0;bolt<3;bolt++)
+                        Part("ElectroBackFin_"+side+"_"+bolt, PrimitiveType.Cube,
+                            new Vector3(side*(.42f+bolt*.19f),1.62f,-.42f),
+                            new Vector3(.12f,.42f,.08f), signature).transform.localRotation=Quaternion.Euler(0,0,side*(18f+bolt*12f));
+                }
+                break;
+            case SpiderBossType.DoctorOctopus:
+                Part("OckReactorHarness", PrimitiveType.Cylinder, new Vector3(0,1.56f,-.28f), new Vector3(.72f,.2f,.72f), signature);
+                Part("OckChestArmor", PrimitiveType.Cube, new Vector3(0,1.48f,.34f), new Vector3(.7f,.62f,.2f), armor);
+                for(int side=-1;side<=1;side+=2)
+                {
+                    Part("OckArmBrace_"+side, PrimitiveType.Cylinder, new Vector3(side*.78f,1.12f,.05f), new Vector3(.25f,.22f,.25f), signature);
+                    Part("OckHarnessBolt_"+side, PrimitiveType.Sphere, new Vector3(side*.5f,1.72f,-.36f), Vector3.one*.13f, suit);
+                }
+                break;
+            case SpiderBossType.Mysterio:
+                Part("MysterioLayeredCollar", PrimitiveType.Cylinder, new Vector3(0,1.94f,-.02f), new Vector3(.78f,.2f,.78f), signature);
+                Part("MysterioChestOrb", PrimitiveType.Sphere, new Vector3(0,1.48f,.39f), new Vector3(.3f,.34f,.14f), signature);
+                Part("MysterioCapeOuter", PrimitiveType.Cube, new Vector3(0,1.28f,-.52f), new Vector3(1.3f,1.48f,.12f), armor);
+                for(int side=-1;side<=1;side+=2)
+                {
+                    Part("MysterioShoulderMantle_"+side, PrimitiveType.Sphere, new Vector3(side*.64f,1.78f,-.16f), new Vector3(.46f,.28f,.4f), signature);
+                    Part("MysterioMistCanister_"+side, PrimitiveType.Cylinder, new Vector3(side*.56f,1.12f,-.48f), new Vector3(.12f,.34f,.12f), suit);
+                }
+                break;
+            case SpiderBossType.Rhino:
+                Part("RhinoLayeredChestPlate", PrimitiveType.Cube, new Vector3(0,1.5f,.38f), new Vector3(1.08f,.72f,.24f), armor);
+                Part("RhinoBrowGuard", PrimitiveType.Cube, new Vector3(0,2.23f,.22f), new Vector3(.72f,.2f,.34f), signature);
+                for(int side=-1;side<=1;side+=2)
+                {
+                    Part("RhinoShoulderShell_"+side, PrimitiveType.Cube, new Vector3(side*.7f,1.78f,-.02f), new Vector3(.58f,.48f,.68f), suit);
+                    Part("RhinoForearmPlate_"+side, PrimitiveType.Cube, new Vector3(side*.76f,1.04f,.08f), new Vector3(.38f,.55f,.46f), armor);
+                    Part("RhinoKneePlate_"+side, PrimitiveType.Cube, new Vector3(side*.28f,.46f,.18f), new Vector3(.42f,.34f,.34f), signature);
+                }
+                break;
         }
     }
 
