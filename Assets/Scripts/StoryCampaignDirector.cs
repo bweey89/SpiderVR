@@ -201,6 +201,22 @@ public class StoryCampaignDirector : MonoBehaviour
             PlayerPrefs.SetInt(SaveKey,CurrentIndex); PlayerPrefs.Save();
         }
     }
+    void OnGUI()
+    {
+        if (!MissionActive || CurrentMission == null) return;
+
+        const float panelWidth = 430f;
+        const float panelHeight = 76f;
+        GUIStyle panel = new GUIStyle(GUI.skin.box);
+        panel.fontSize = 22;
+        panel.alignment = TextAnchor.MiddleCenter;
+        panel.wordWrap = true;
+        panel.normal.textColor = Color.white;
+
+        GUI.Box(new Rect(Screen.width - panelWidth - 20f, 20f, panelWidth, panelHeight),
+            "CURRENT MISSION\\n" + CurrentMission.title, panel);
+    }
+
     public void ResetCampaign()
     { CurrentIndex=0; MissionActive=false; ActiveMission=null; activeMissionIsOptional=false; activeBoss=null; PlayerPrefs.SetInt(SaveKey,0); PlayerPrefs.Save(); }
 }
