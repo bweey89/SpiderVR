@@ -91,7 +91,11 @@ public sealed class SpiderVRIdentityAndMap : MonoBehaviour
             Vector3.Dot(facing.normalized, flat.normalized) < .35f) return false;
         RaycastHit[] hits = Physics.RaycastAll(from, delta.normalized, delta.magnitude, ~0, QueryTriggerInteraction.Ignore);
         foreach (RaycastHit hit in hits)
-            if (hit.transform != npc && !hit.transform.IsChildOf(npc) && !npc.IsChildOf(hit.transform)) return false;
+        {
+            bool belongsToNpc = hit.transform == npc || hit.transform.IsChildOf(npc) || npc.IsChildOf(hit.transform);
+            bool belongsToPlayer = hit.transform == transform || hit.transform.IsChildOf(transform) || transform.IsChildOf(hit.transform);
+            if (!belongsToNpc && !belongsToPlayer) return false;
+        }
         return true;
     }
 
