@@ -106,8 +106,8 @@ public static class SpiderVRSceneBuilder
         city.roadWidth=14f;
         city.sidewalkWidth=2.8f;
         city.buildingHeight=new Vector2(30f,118f);
-        city.buildingWidth=new Vector2(18f,29f);
-        city.buildingDepth=new Vector2(18f,29f);
+        city.buildingWidth=new Vector2(13f,19f);
+        city.buildingDepth=new Vector2(13f,19f);
         city.asphalt=cityAsphalt; city.sidewalk=citySidewalk; city.glass=cityGlass; city.brick=cityBrick;
         city.concrete=cityConcrete; city.windowMaterial=cityWindows; city.roadMarking=cityMarkings; city.propMaterial=cityProps;
         var expansion=new GameObject("CityDistrictExpansion"); expansion.transform.SetParent(gen.transform,false);
