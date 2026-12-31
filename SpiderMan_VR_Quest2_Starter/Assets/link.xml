@@ -1,5 +1,0 @@
-<linker>
-  <!-- Keep components that are only created from code (GameObject.CreatePrimitive). -->
-  <assembly fullname="UnityEngine.PhysicsModule" preserve="all"/>
-  <assembly fullname="UnityEngine.ParticleSystemModule" preserve="all"/>
-</linker>
