@@ -21,15 +21,26 @@ public class ProceduralSpiderSuitBuilder : MonoBehaviour
         Part(suitRoot,"SuitChestPanel",PrimitiveType.Sphere,new Vector3(0,1.25f,.13f),new Vector3(.31f,.31f,.12f),secondary);
         Part(suitRoot,"SuitBelt",PrimitiveType.Cylinder,new Vector3(0,.59f,0),new Vector3(.23f,.045f,.23f),secondary);
         Transform mask=Part(suitRoot,"SpiderMask",PrimitiveType.Sphere,new Vector3(0,1.82f,0),new Vector3(.245f,.3f,.23f),primary);
-        Part(mask,"EyeLens_L",PrimitiveType.Sphere,new Vector3(-.09f,.025f,.19f),new Vector3(.09f,.105f,.035f),lens);
-        Part(mask,"EyeLens_R",PrimitiveType.Sphere,new Vector3(.09f,.025f,.19f),new Vector3(.09f,.105f,.035f),lens);
-        // Raised spider emblem and radiating chest web seams.
-        Part(suitRoot,"ChestSpiderBody",PrimitiveType.Capsule,new Vector3(0,1.26f,.245f),new Vector3(.035f,.13f,.025f),web);
+        // Angular, raised eye surrounds make the mask read clearly at close VR distance.
+        Part(mask,"EyeFrame_L",PrimitiveType.Sphere,new Vector3(-.09f,.025f,.177f),new Vector3(.115f,.132f,.045f),web);
+        Part(mask,"EyeFrame_R",PrimitiveType.Sphere,new Vector3(.09f,.025f,.177f),new Vector3(.115f,.132f,.045f),web);
+        Part(mask,"EyeLens_L",PrimitiveType.Sphere,new Vector3(-.09f,.025f,.207f),new Vector3(.082f,.098f,.032f),lens);
+        Part(mask,"EyeLens_R",PrimitiveType.Sphere,new Vector3(.09f,.025f,.207f),new Vector3(.082f,.098f,.032f),lens);
+        // Raised spider emblem with a longer abdomen and eight tapered-looking legs.
+        Part(suitRoot,"ChestSpiderBody",PrimitiveType.Capsule,new Vector3(0,1.26f,.245f),new Vector3(.045f,.16f,.028f),web);
+        Part(suitRoot,"ChestSpiderHead",PrimitiveType.Sphere,new Vector3(0,1.39f,.25f),new Vector3(.055f,.055f,.03f),web);
         for(int side=-1;side<=1;side+=2)
         for(int leg=0;leg<4;leg++)
         {
-            float y=1.34f-leg*.055f;
-            Line(suitRoot,new Vector3(0,y,.25f),new Vector3(side*(.09f+leg*.035f),y+(leg-1.5f)*.035f,.23f),web,.012f);
+            float y=1.39f-leg*.075f;
+            float reach=.105f+leg*.035f;
+            Line(suitRoot,new Vector3(side*.018f,y,.25f),new Vector3(side*reach,y+(leg-1.5f)*.045f,.235f),web,.014f);
+        }
+        // Subtle shoulder panels and red/blue seam accents, all unlit-shadow-free details.
+        for(int side=-1;side<=1;side+=2)
+        {
+            Part(suitRoot,"ShoulderPanel_"+side,PrimitiveType.Sphere,new Vector3(side*.31f,1.43f,.005f),new Vector3(.18f,.2f,.255f),secondary);
+            Line(suitRoot,new Vector3(side*.12f,.86f,.19f),new Vector3(side*.2f,1.48f,.16f),web,.009f);
         }
         leftArm=BuildArm("SuitArm_L",-.34f,primary,secondary);
         rightArm=BuildArm("SuitArm_R",.34f,primary,secondary);
