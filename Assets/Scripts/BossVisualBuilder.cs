@@ -156,6 +156,25 @@ public class BossVisualBuilder : MonoBehaviour
             case SpiderBossType.Doppelganger: Part("DoppelgangerExtraArm_L",PrimitiveType.Capsule,new Vector3(-1.05f,1.3f,0),new Vector3(.2f,.9f,.2f),mc); Part("DoppelgangerExtraArm_R",PrimitiveType.Capsule,new Vector3(1.05f,1.3f,0),new Vector3(.2f,.9f,.2f),mc); break;
         }
 
+        // Give each archetype a distinct in-world stature instead of one shared capsule scale.
+        float stature = 1f;
+        switch (type)
+        {
+            case SpiderBossType.Sandman: stature = 1.85f; break;
+            case SpiderBossType.BigWheel: stature = 1.55f; break;
+            case SpiderBossType.Kingpin: stature = 1.32f; break;
+            case SpiderBossType.Rhino:
+            case SpiderBossType.Venom:
+            case SpiderBossType.Carnage:
+            case SpiderBossType.Morlun: stature = 1.18f; break;
+            case SpiderBossType.Lizard:
+            case SpiderBossType.HydroMan: stature = 1.12f; break;
+            case SpiderBossType.Swarm:
+            case SpiderBossType.TheSpot:
+            case SpiderBossType.Mysterio: stature = .92f; break;
+        }
+        transform.localScale = Vector3.one * stature;
+
         if (!GetComponent<ProceduralBossAnimator>()) gameObject.AddComponent<ProceduralBossAnimator>();
         BossDialogueCue cue = GetComponent<BossDialogueCue>();
         if (!cue) cue = gameObject.AddComponent<BossDialogueCue>();
