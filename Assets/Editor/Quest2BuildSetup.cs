@@ -27,14 +27,16 @@ public static class Quest2BuildSetup
         PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
         EditorUserBuildSettings.androidBuildSubtarget = MobileTextureSubtarget.ASTC;
 
-        // Input System only (the scripts do not use the old Input class).
-        // ProjectSettings files are not imported Assets; do not load them through AssetDatabase.
-        // OpenXR validates the global PlayerSettings value, not only the Android override.
-        // Set Unknown so the New Input System is enabled for every target group.
-        PlayerSettings.SetPropertyInt("activeInputHandler", 1, BuildTargetGroup.Unknown);
-        int activeInputHandler = PlayerSettings.GetPropertyInt("activeInputHandler", BuildTargetGroup.Unknown);
-        if (activeInputHandler != 1)
-            throw new BuildFailedException("Active Input Handling must be Input System Package (New). Current value: " + activeInputHandler);
+        // Input System only. Use the serialized PlayerSettings field: the legacy
+        // GetPropertyInt API does not reliably read this enum in batch mode.
+        var playerSettingsObject = new SerializedObject(Resources.FindObjectsOfTypeAll<PlayerSettings>()[0]);
+        var inputHandlerProperty = playerSettingsObject.FindProperty("activeInputHandler");
+        if (inputHandlerProperty == null)
+            throw new BuildFailedException("Could not find PlayerSettings.activeInputHandler.");
+        inputHandlerProperty.intValue = 1; // Input System Package (New)
+        playerSettingsObject.ApplyModifiedProperties();
+        if (inputHandlerProperty.intValue != 1)
+            throw new BuildFailedException("Active Input Handling must be Input System Package (New). Current value: " + inputHandlerProperty.intValue);
 
         // XR Plug-in Management: OpenXR loader for Android.
         XRGeneralSettingsPerBuildTarget perTarget;
