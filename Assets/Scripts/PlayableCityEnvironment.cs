@@ -189,11 +189,40 @@ public class PlayableCityEnvironment : MonoBehaviour
     {
         float y = h * 0.5f + 0.8f;
         if (Random.value > 0.35f)
+        {
             MakeChildCube(building, "RooftopUtility", new Vector3(0, y, 0),
                 new Vector3(w * 0.25f, 1.6f, d * 0.22f), concrete);
+            MakeChildCube(building, "RooftopHVAC_A", new Vector3(-w * .22f, y + .35f, d * .2f),
+                new Vector3(1.8f, .8f, 1.4f), propMaterial != null ? propMaterial : concrete);
+            MakeChildCube(building, "RooftopHVAC_B", new Vector3(w * .2f, y + .25f, -d * .18f),
+                new Vector3(1.25f, .6f, 1.1f), concrete);
+        }
         if (Random.value > 0.55f)
             MakeChildCube(building, "WaterTank", new Vector3(w * 0.22f, y + 1.4f, d * 0.2f),
                 new Vector3(2.2f, 2.8f, 2.2f), propMaterial);
+
+        if (Random.value > .62f)
+        {
+            GameObject mast = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            mast.name = "RooftopAntenna";
+            mast.transform.SetParent(building, false);
+            mast.transform.localPosition = new Vector3(-w * .28f, h * .5f + 2.1f, -d * .24f);
+            mast.transform.localScale = new Vector3(.055f, 2.1f, .055f);
+            if (concrete) mast.GetComponent<Renderer>().sharedMaterial = concrete;
+            Collider mastCollider = mast.GetComponent<Collider>();
+            if (mastCollider) Destroy(mastCollider);
+        }
+
+        if (Random.value > .48f && h > 18f)
+        {
+            Material awning = propMaterial != null ? propMaterial : brick;
+            MakeChildCube(building, "StorefrontAwning", new Vector3(0, -h * .5f + 3.5f, d * .515f),
+                new Vector3(w * .72f, .28f, 1.15f), awning);
+            MakeChildCube(building, "StorefrontCanopySupport_L", new Vector3(-w * .32f, -h * .5f + 2.65f, d * .49f),
+                new Vector3(.09f, 1.5f, .09f), concrete);
+            MakeChildCube(building, "StorefrontCanopySupport_R", new Vector3(w * .32f, -h * .5f + 2.65f, d * .49f),
+                new Vector3(.09f, 1.5f, .09f), concrete);
+        }
     }
 
     void AddTree(Vector3 p)
