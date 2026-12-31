@@ -4,7 +4,7 @@ using UnityEngine;
 public class CityPropSpawner : MonoBehaviour
 {
     public GameObject trashCanPrefab, sewerLidPrefab;
-    public int trashCanCount=32, sewerLidCount=24;
+    public int trashCanCount=32, sewerLidCount=24, streetDetailCount=42;
     public Vector2 cityBounds=new Vector2(170,210);
     public float streetLevel=0.25f;
     public int seed=73;
@@ -22,12 +22,51 @@ public class CityPropSpawner : MonoBehaviour
             Make(trashCanPrefab,StreetPoint(),"TrashCan");
         for(int i=0;i<sewerLidCount;i++)
             Make(sewerLidPrefab,StreetPoint(),"SewerLid");
+        for(int i=0;i<streetDetailCount;i++)
+            MakeStreetDetail(StreetPoint(),i);
     }
     Vector3 StreetPoint()
     {
         float side = Random.Range(-4.5f, 4.5f);
         if (Random.value < .5f) return new Vector3(55f * Random.Range(-1, 2) + side, streetLevel, Random.Range(-80f, 80f));
         return new Vector3(Random.Range(-55f, 55f), streetLevel, (Random.value < .5f ? 27.5f : -27.5f) * (Random.value < .5f ? 1f : 3f) + side);
+    }
+    void MakeStreetDetail(Vector3 p,int index)
+    {
+        int kind=index%3;
+        GameObject root=new GameObject(kind==0?"StreetHydrant":kind==1?"StreetBench":"SafetyBollard");
+        root.transform.SetParent(transform,false);
+        root.transform.position=p;
+        if(kind==0)
+        {
+            DetailPart(root.transform,"HydrantBody",PrimitiveType.Cylinder,new Vector3(0,.42f,0),new Vector3(.22f,.42f,.22f),new Color(.78f,.08f,.06f));
+            DetailPart(root.transform,"HydrantCap",PrimitiveType.Sphere,new Vector3(0,.83f,0),new Vector3(.28f,.16f,.28f),new Color(.9f,.72f,.12f));
+            DetailPart(root.transform,"HydrantOutlet",PrimitiveType.Cylinder,new Vector3(.2f,.48f,0),new Vector3(.1f,.12f,.1f),new Color(.7f,.7f,.72f));
+        }
+        else if(kind==1)
+        {
+            DetailPart(root.transform,"BenchSeat",PrimitiveType.Cube,new Vector3(0,.48f,0),new Vector3(1.35f,.12f,.42f),new Color(.38f,.2f,.1f));
+            DetailPart(root.transform,"BenchBack",PrimitiveType.Cube,new Vector3(0,.78f,-.17f),new Vector3(1.35f,.48f,.1f),new Color(.38f,.2f,.1f));
+            DetailPart(root.transform,"BenchLeg_L",PrimitiveType.Cube,new Vector3(-.52f,.23f,0),new Vector3(.1f,.46f,.34f),new Color(.16f,.17f,.19f));
+            DetailPart(root.transform,"BenchLeg_R",PrimitiveType.Cube,new Vector3(.52f,.23f,0),new Vector3(.1f,.46f,.34f),new Color(.16f,.17f,.19f));
+        }
+        else
+        {
+            DetailPart(root.transform,"Bollard",PrimitiveType.Cylinder,new Vector3(0,.38f,0),new Vector3(.12f,.38f,.12f),new Color(.9f,.58f,.08f));
+            DetailPart(root.transform,"BollardCap",PrimitiveType.Sphere,new Vector3(0,.76f,0),new Vector3(.14f,.12f,.14f),new Color(.95f,.78f,.2f));
+        }
+    }
+    void DetailPart(Transform parent,string label,PrimitiveType type,Vector3 localPosition,Vector3 scale,Color color)
+    {
+        GameObject part=GameObject.CreatePrimitive(type);
+        part.name=label;
+        part.transform.SetParent(parent,false);
+        part.transform.localPosition=localPosition;
+        part.transform.localScale=scale;
+        Renderer renderer=part.GetComponent<Renderer>();
+        if(renderer)renderer.material.color=color;
+        Collider collider=part.GetComponent<Collider>();
+        if(collider)DestroyImmediate(collider);
     }
     void Make(GameObject prefab,Vector3 p,string label)
     {
