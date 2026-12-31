@@ -10,6 +10,10 @@ on:
       - 'ProjectSettings/**'
       - '.github/workflows/build-quest2-apk.yml'
 
+concurrency:
+  group: spider-vr-quest2-apk
+  cancel-in-progress: true
+
 jobs:
   build-quest2:
     name: Build Android ARM64 APK
@@ -32,6 +36,10 @@ jobs:
           fi
           printf '%s' "${UNITY_LICENSE_B64}" | base64 --decode > "${RUNNER_TEMP}/Unity_lic.ulf"
           test -s "${RUNNER_TEMP}/Unity_lic.ulf"
+          # Mask each decoded license line before exposing it to later build steps.
+          while IFS= read -r line || [ -n "$line" ]; do
+            [ -z "$line" ] || echo "::add-mask::$line"
+          done < "${RUNNER_TEMP}/Unity_lic.ulf"
           {
             echo 'UNITY_LICENSE<<UNITY_LICENSE_EOF'
             cat "${RUNNER_TEMP}/Unity_lic.ulf"
