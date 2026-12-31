@@ -119,7 +119,9 @@ public class Quest2NativeXRDriver : MonoBehaviour
         if(!buttonB && rightBWas && !rightBLongHandled && tricksEnabled && aerialTricks)
             aerialTricks.TryStart(Vector2.up, true);
         rightBWas = buttonB;
-        if(ls&&!leftSecondaryWas){leftSecondaryDownAt=Time.time;leftSecondaryLongHandled=false;}\n        if(ls&&!leftSecondaryLongHandled&&Time.time-leftSecondaryDownAt>=.85f){leftSecondaryLongHandled=true;var identity=GetComponent<SpiderVRIdentityAndMap>();if(identity)identity.ToggleMask();}\n        if(!ls&&leftSecondaryWas&&!leftSecondaryLongHandled){var suits=GetComponent<VRSuitSelector>();if(suits)suits.Cycle();}
+        if(ls&&!leftSecondaryWas){leftSecondaryDownAt=Time.time;leftSecondaryLongHandled=false;}
+        if(ls&&!leftSecondaryLongHandled&&Time.time-leftSecondaryDownAt>=.85f){leftSecondaryLongHandled=true;var identity=GetComponent<SpiderVRIdentityAndMap>();if(identity)identity.ToggleMask();}
+        if(!ls&&leftSecondaryWas&&!leftSecondaryLongHandled){var suits=GetComponent<VRSuitSelector>();if(suits)suits.Cycle();}
         if(rs&&!rightSecondaryWas && !tricksEnabled){var ui=FindObjectOfType<PrototypeBossFightUI>();if(ui)ui.TryPrimaryInteraction();}
         if(leftStickClick&&!leftStickClickWas){var symbiote=GetComponent<SymbioteVRAbility>();if(symbiote)symbiote.Activate();}
         leftSecondaryWas=ls;rightSecondaryWas=rs;leftStickClickWas=leftStickClick;
