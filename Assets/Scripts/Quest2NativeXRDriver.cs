@@ -48,6 +48,7 @@ public class Quest2NativeXRDriver : MonoBehaviour
         {
             float impact = Mathf.Clamp01(Mathf.Abs(velocity.y)/18f);
             if(impact > .18f) ProceduralCombatVFX.Burst(transform.position + Vector3.up*.08f, new Color(.72f,.78f,.86f), .25f + impact*.55f);
+            if(impact > .28f) { PulseHaptics(left,.22f,.07f); PulseHaptics(right,.22f,.07f); }
             velocity.y = -1.5f;
         }
         bool wasSwinging=leftAttached||rightAttached;
@@ -66,6 +67,7 @@ public class Quest2NativeXRDriver : MonoBehaviour
         {
             velocity.y=takeoffSpeed;
             ProceduralCombatVFX.Burst(motor.transform.position + Vector3.up*.12f, new Color(.8f,.9f,1f), .32f);
+            PulseHaptics(left,.3f,.08f); PulseHaptics(right,.3f,.08f);
         }
         bool lp=false,rp=false;if(left.isValid)left.TryGetFeatureValue(CommonUsages.primaryButton,out lp);if(right.isValid)right.TryGetFeatureValue(CommonUsages.primaryButton,out rp);
         if(lp&&!leftPrimaryWas)Punch(leftHand);if(rp&&!rightPrimaryWas)Punch(rightHand);leftPrimaryWas=lp;rightPrimaryWas=rp;
@@ -101,7 +103,8 @@ public class Quest2NativeXRDriver : MonoBehaviour
         if(!hand)return;
         if(Physics.Raycast(hand.position,hand.forward,out RaycastHit hit,webRange,webAnchorMask,QueryTriggerInteraction.Ignore)){
             anchor=hit.point;shotValid=true;
-            ProceduralCombatVFX.Burst(hand.position + hand.forward*.22f, Color.white, .2f);bool grip=false;if(device.isValid)device.TryGetFeatureValue(CommonUsages.gripButton,out grip);if(grip){if(hand==leftHand)leftAttached=true;else rightAttached=true;}}
+            ProceduralCombatVFX.Burst(hand.position + hand.forward*.22f, Color.white, .2f);
+            PulseHaptics(device,.58f,.09f);bool grip=false;if(device.isValid)device.TryGetFeatureValue(CommonUsages.gripButton,out grip);if(grip){if(hand==leftHand)leftAttached=true;else rightAttached=true;}}
     }
     void HandleGrip(InputDevice d,Transform hand,ref bool attached,ref Vector3 anchor,ref bool was,LineRenderer line)
     {
@@ -132,6 +135,13 @@ public class Quest2NativeXRDriver : MonoBehaviour
             else{Vector3 throwVelocity=(target-previousPropTarget)/Mathf.Max(Time.deltaTime,.001f);heldProp.NativeThrow(throwVelocity);heldProp=null;}
         }
     }
+    static void PulseHaptics(InputDevice device,float amplitude,float duration)
+    {
+        if (!device.isValid) return;
+        if (device.TryGetHapticCapabilities(out HapticCapabilities capabilities) && capabilities.supportsImpulse)
+            device.SendHapticImpulse(0, amplitude, duration);
+    }
+
     public bool Frozen { get; set; }
     public void ResetMotion()
     {
