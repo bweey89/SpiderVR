@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.Events;
+using System.Collections;
 
 /// <summary>Boss subtitle and spatial voice playback. Clips are loaded from Resources/BossVoices.</summary>
 [RequireComponent(typeof(AudioSource))]
@@ -15,6 +16,7 @@ public class BossDialogueCue : MonoBehaviour
     int tauntIndex;
     string currentSubtitle = "";
     float subtitleUntil;
+    Coroutine playerReplyRoutine;
 
     void Awake()
     {
@@ -44,6 +46,23 @@ public class BossDialogueCue : MonoBehaviour
     public void PlayIntro() { Play("intro", introLines, 0); }
     public void PlayTaunt() { int index = tauntIndex++; Play("taunt" + ((index % 3) + 1), taunts, index); }
     public void PlayDefeat() { Play("defeat", defeatLines, 0); }
+
+    public void RespondToPlayerSpeech(string words)
+    {
+        if (string.IsNullOrWhiteSpace(words)) return;
+        currentSubtitle = "Spider-Man: " + words.Trim();
+        subtitleUntil = Time.time + Mathf.Clamp(1.5f + words.Length * .025f, 1.5f, 3.2f);
+        onSubtitle?.Invoke(currentSubtitle);
+        if (playerReplyRoutine != null) StopCoroutine(playerReplyRoutine);
+        playerReplyRoutine = StartCoroutine(ReplyToPlayer());
+    }
+
+    IEnumerator ReplyToPlayer()
+    {
+        yield return new WaitForSeconds(1.35f);
+        PlayTaunt();
+        playerReplyRoutine = null;
+    }
 
     void Play(string clipKey, string[] lines, int index)
     {
