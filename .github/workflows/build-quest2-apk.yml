@@ -78,14 +78,13 @@ jobs:
             --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true \
             --out "${RUNNER_TEMP}/SpiderVR_Quest2_signed.apk" Builds/SpiderVR_Quest2.apk
           "$APKSIGNER" verify --verbose "${RUNNER_TEMP}/SpiderVR_Quest2_signed.apk"
-          # Unity's Docker build can leave the output owned by root. Replace it with runner-owned signed APK.
-          sudo rm -f Builds/SpiderVR_Quest2.apk
-          install -m 0644 "${RUNNER_TEMP}/SpiderVR_Quest2_signed.apk" Builds/SpiderVR_Quest2.apk
+          # Keep the signed APK in runner-owned temp; Unity's Docker output folder may be root-owned.
+          chmod 0644 "${RUNNER_TEMP}/SpiderVR_Quest2_signed.apk"
 
       - name: Upload Quest 2 APK
         uses: actions/upload-artifact@v4
         with:
           name: SpiderVR-Quest2-APK
-          path: Builds/SpiderVR_Quest2.apk
+          path: ${{ runner.temp }}/SpiderVR_Quest2_signed.apk
           if-no-files-found: error
           retention-days: 14
