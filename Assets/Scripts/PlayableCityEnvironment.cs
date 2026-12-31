@@ -34,6 +34,10 @@ public class PlayableCityEnvironment : MonoBehaviour
     public bool generateOnStart = false;
     public bool clearPreviousGenerated = true;
     public Transform playerSpawn;
+    [Header("Quest-friendly city atmosphere")]
+    public bool configureAtmosphere = true;
+    public Color daylightFog = new Color(.58f,.69f,.79f);
+    [Range(0f,0.02f)] public float fogDensity = .0028f;
 
     readonly List<GameObject> generated = new List<GameObject>();
 
@@ -41,6 +45,7 @@ public class PlayableCityEnvironment : MonoBehaviour
     public void Generate()
     {
         if (clearPreviousGenerated) ClearGenerated();
+        if (configureAtmosphere) ConfigureDaylightAtmosphere();
         Random.InitState(randomSeed);
         int anchorLayer = LayerMask.NameToLayer("WebAnchor");
 
@@ -116,6 +121,17 @@ public class PlayableCityEnvironment : MonoBehaviour
         // Spawn marker at street level in the center of the generated district.
         if (playerSpawn != null)
             playerSpawn.position = new Vector3(0f, 0f, 0f);
+    }
+
+    void ConfigureDaylightAtmosphere()
+    {
+        // Soft blue distance haze gives the skyline depth while remaining inexpensive on Quest.
+        RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+        RenderSettings.ambientLight = new Color(.62f,.68f,.76f);
+        RenderSettings.fog = true;
+        RenderSettings.fogMode = FogMode.Exponential;
+        RenderSettings.fogColor = daylightFog;
+        RenderSettings.fogDensity = fogDensity;
     }
 
     void AddFacade(Transform parent, float width, float height, float depth, Material shell)
