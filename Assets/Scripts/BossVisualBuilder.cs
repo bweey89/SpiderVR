@@ -213,7 +213,9 @@ public class BossVisualBuilder : MonoBehaviour
             case SpiderBossType.Doppelganger: Part("DoppelgangerExtraArm_L",PrimitiveType.Capsule,new Vector3(-1.05f,1.3f,0),new Vector3(.2f,.9f,.2f),mc); Part("DoppelgangerExtraArm_R",PrimitiveType.Capsule,new Vector3(1.05f,1.3f,0),new Vector3(.2f,.9f,.2f),mc); break;
         }
 
-        AddExtendedVillainFinish(ma, mb, mc);\n\n        // Shared high-readability costume pass: layered armor, gloves, boots, eye lenses and chest insignia.
+        AddExtendedVillainFinish(ma, mb, mc);
+
+        // Shared high-readability costume pass: layered armor, gloves, boots, eye lenses and chest insignia.
         Part("ShoulderArmor_L",PrimitiveType.Sphere,new Vector3(-.66f,1.82f,0),new Vector3(.34f,.28f,.36f),mb);
         Part("ShoulderArmor_R",PrimitiveType.Sphere,new Vector3(.66f,1.82f,0),new Vector3(.34f,.28f,.36f),mb);
         Part("ChestArmor",PrimitiveType.Cube,new Vector3(0,1.48f,.36f),new Vector3(.62f,.48f,.12f),ma);
