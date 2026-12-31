@@ -101,7 +101,7 @@ public class BossVisualBuilder : MonoBehaviour
                     new Vector3(.32f,.34f,.34f),mc).transform;
                 link.localRotation=Quaternion.Euler(22f+i*9f,0,0);
             }
-            Part("ScorpionStingerTip",PrimitiveType.Cone,new Vector3(0,2.94f,-1.08f),
+            Part("ScorpionStingerTip",PrimitiveType.Cylinder,new Vector3(0,2.94f,-1.08f),
                 new Vector3(.2f,.42f,.2f),mb);
         }
         if (type == SpiderBossType.Mysterio)
