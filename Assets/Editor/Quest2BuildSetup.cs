@@ -28,9 +28,8 @@ public static class Quest2BuildSetup
         EditorUserBuildSettings.androidBuildSubtarget = MobileTextureSubtarget.ASTC;
 
         // Input System only (the scripts do not use the old Input class).
-        var project = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset")[0]);
-        var handler = project.FindProperty("activeInputHandler");
-        if (handler != null) { handler.intValue = 1; project.ApplyModifiedProperties(); }
+        // ProjectSettings files are not imported Assets; do not load them through AssetDatabase.
+        PlayerSettings.SetPropertyInt("activeInputHandler", 1, BuildTargetGroup.Android);
 
         // XR Plug-in Management: OpenXR loader for Android.
         XRGeneralSettingsPerBuildTarget perTarget;
