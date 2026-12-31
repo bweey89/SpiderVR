@@ -24,7 +24,6 @@ public class CityAmbientSpawner : MonoBehaviour
             var bodyCollider=npc.AddComponent<CapsuleCollider>();
             bodyCollider.height=1.85f; bodyCollider.radius=.28f; bodyCollider.center=new Vector3(0,.92f,0);
             var actor=npc.AddComponent<CityAmbientActor>();actor.route=route;actor.StartAt((i+1)%route.Length);actor.residentName="Resident "+(i+1);
-            var head=GameObject.CreatePrimitive(PrimitiveType.Sphere);head.name="Head";head.transform.SetParent(npc.transform,false);head.transform.localPosition=new Vector3(0,.78f,0);head.transform.localScale=Vector3.one*.48f;Destroy(head.GetComponent<Collider>());head.GetComponent<Renderer>().sharedMaterial=m;
         }
         for(int i=0;i<vehicleCount;i++)
         {
