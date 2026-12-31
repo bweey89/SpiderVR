@@ -280,7 +280,10 @@ public class PrototypeBossFightUI : MonoBehaviour
     }
 
     TextMesh hud;
-    // OnGUI is not visible inside a headset, so mirror the essential information in world space.
+    TextMesh healthLabel;
+    Transform healthBarFill;
+    PlayerCombatHealth cachedPlayerHealth;
+    // A compact, head-locked health display sits in the upper-left corner of the headset view.
     void UpdateHeadsetHud()
     {
         if (!XRStatus.HeadsetActive || !Camera.main) return;
@@ -294,11 +297,54 @@ public class PrototypeBossFightUI : MonoBehaviour
             hud.font = font; go.GetComponent<MeshRenderer>().sharedMaterial = font.material;
             hud.anchor = TextAnchor.MiddleCenter; hud.alignment = TextAlignment.Center;
             hud.fontSize = 48; hud.characterSize = .006f;
+
+            GameObject panel = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            panel.name = "PlayerHealthBar_Background";
+            panel.transform.SetParent(Camera.main.transform, false);
+            panel.transform.localPosition = new Vector3(-.43f, .43f, 1.25f);
+            panel.transform.localScale = new Vector3(.42f, .035f, .008f);
+            Destroy(panel.GetComponent<Collider>());
+            Material backMat = new Material(Shader.Find("Unlit/Color"));
+            backMat.color = new Color(.08f,.025f,.035f,.95f);
+            panel.GetComponent<Renderer>().material = backMat;
+
+            GameObject fill = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            fill.name = "PlayerHealthBar_Fill";
+            fill.transform.SetParent(Camera.main.transform, false);
+            fill.transform.localPosition = new Vector3(-.43f, .43f, 1.235f);
+            fill.transform.localScale = new Vector3(.41f, .022f, .009f);
+            Destroy(fill.GetComponent<Collider>());
+            Material fillMat = new Material(Shader.Find("Unlit/Color"));
+            fillMat.color = new Color(.12f,.9f,.28f,1f);
+            fill.GetComponent<Renderer>().material = fillMat;
+            healthBarFill = fill.transform;
+
+            GameObject label = new GameObject("PlayerHealthBar_Label");
+            label.transform.SetParent(Camera.main.transform, false);
+            label.transform.localPosition = new Vector3(-.43f, .48f, 1.23f);
+            healthLabel = label.AddComponent<TextMesh>();
+            healthLabel.font = font;
+            label.GetComponent<MeshRenderer>().sharedMaterial = font.material;
+            healthLabel.anchor = TextAnchor.MiddleLeft;
+            healthLabel.alignment = TextAlignment.Left;
+            healthLabel.fontSize = 30;
+            healthLabel.characterSize = .0038f;
+            healthLabel.color = Color.white;
         }
+        if (!cachedPlayerHealth && player) cachedPlayerHealth = player.GetComponent<PlayerCombatHealth>();
+        float ratio = cachedPlayerHealth ? Mathf.Clamp01(cachedPlayerHealth.CurrentHealth / Mathf.Max(1f,cachedPlayerHealth.maxHealth)) : 1f;
+        if (healthBarFill)
+        {
+            healthBarFill.localScale = new Vector3(.41f * ratio, .022f, .009f);
+            healthBarFill.localPosition = new Vector3(-.635f + .205f * ratio, .43f, 1.235f);
+            Renderer fillRenderer = healthBarFill.GetComponent<Renderer>();
+            if (fillRenderer) fillRenderer.material.color = Color.Lerp(new Color(.95f,.08f,.05f),new Color(.12f,.9f,.28f),ratio);
+        }
+        if (healthLabel)
+            healthLabel.text = cachedPlayerHealth ? "HEALTH  " + Mathf.CeilToInt(cachedPlayerHealth.CurrentHealth) + " / " + Mathf.CeilToInt(cachedPlayerHealth.maxHealth) : "HEALTH";
         string text = Wrap(notice, 48);
-        var health = player ? player.GetComponent<PlayerCombatHealth>() : null;
-        if (boss) text += "\n" + boss.bossType + " HP " + Mathf.CeilToInt(boss.CurrentHealth) + (health ? "  |  YOU " + Mathf.CeilToInt(health.CurrentHealth) : "");
-        else if (objectiveActive && objectivePoint && player) text += "\nWaypoint " + Mathf.CeilToInt(Vector3.Distance(player.position, objectivePoint.position)) + "m";
+        if (boss) text += "\\n" + boss.bossType + " HP " + Mathf.CeilToInt(boss.CurrentHealth);
+        else if (objectiveActive && objectivePoint && player) text += "\\nWaypoint " + Mathf.CeilToInt(Vector3.Distance(player.position, objectivePoint.position)) + "m";
         hud.text = text;
     }
 

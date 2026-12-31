@@ -15,6 +15,7 @@ public class ProceduralCombatVFX : MonoBehaviour
     }
     void CreateBurst(Vector3 position, Color color, float scale)
     {
+        ProceduralShockwaveVFX.Spawn(position, color, Mathf.Max(.7f, scale * 1.8f));
         if (live >= maxLiveEffects) return;
         GameObject go = new GameObject("RuntimeImpactVFX"); go.transform.position = position; live++;
         var ps = go.AddComponent<ParticleSystem>();

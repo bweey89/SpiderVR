@@ -21,6 +21,7 @@ public class AerialTrickController : MonoBehaviour
     [Header("Input")]
     [Range(.2f,.95f)] public float stickThreshold = .65f;
     public bool requireStickClick = true;
+    public bool allowGroundedTricks = true;
     float startedAt=-10f, nextAllowed;
     Vector3 trickAxis;
     Quaternion leftStart,rightStart;
@@ -31,7 +32,7 @@ public class AerialTrickController : MonoBehaviour
     void Awake(){ if(!motor)motor=GetComponent<CharacterController>(); }
     public void TryStart(Vector2 stick,bool click)
     {
-        if(Time.time<nextAllowed || (requireStickClick&&!click) || (motor && motor.isGrounded))return;
+        if(Time.time<nextAllowed || (requireStickClick&&!click) || (motor && motor.isGrounded && !allowGroundedTricks))return;
         if(stick.sqrMagnitude<stickThreshold*stickThreshold)return;
         if(Mathf.Abs(stick.y)>=Mathf.Abs(stick.x))
         {
@@ -47,7 +48,9 @@ public class AerialTrickController : MonoBehaviour
         if(leftHand)leftStart=leftHand.localRotation;
         if(rightHand)rightStart=rightHand.localRotation;
         var driver=GetComponent<Quest2NativeXRDriver>();
-        if(driver)driver.AddTrickImpulse((head?head.forward:transform.forward)*forwardBoost+Vector3.up*upwardBoost);
+        bool grounded = motor && motor.isGrounded;
+        if(driver && !grounded)driver.AddTrickImpulse((head?head.forward:transform.forward)*forwardBoost+Vector3.up*upwardBoost);
+        else if(grounded && motor) motor.Move(Vector3.up * 0.08f);
     }
     void LateUpdate()
     {

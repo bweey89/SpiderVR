@@ -19,10 +19,14 @@ public class StoryCampaignDirector : MonoBehaviour
     }
 
     public MissionEntry[] campaign = BuildCampaign();
+    public MissionEntry[] optionalMissions = BuildOptionalMissions();
     public UnityEvent<string> onMissionStarted, onMissionCompleted;
     public int CurrentIndex { get; private set; }
     public bool MissionActive { get; private set; }
+    public MissionEntry ActiveMission { get; private set; }
+    public MissionEntry CurrentMission => ActiveMission != null ? ActiveMission : (CurrentIndex < campaign.Length ? campaign[CurrentIndex] : null);
     BossCombatant activeBoss;
+    bool activeMissionIsOptional;
     const string SaveKey = "SpiderVR_CampaignIndex_v3";
 
     static MissionEntry Street(string id, string title, string briefing, int xp, Vector3 offset)
@@ -57,12 +61,9 @@ public class StoryCampaignDirector : MonoBehaviour
             SpiderBossType.DoctorOctopus, SpiderBossType.Vulture, SpiderBossType.Rhino, SpiderBossType.Scorpion,
             SpiderBossType.Lizard, SpiderBossType.Kraven, SpiderBossType.Mysterio, SpiderBossType.Sandman,
             SpiderBossType.Tombstone, SpiderBossType.Hammerhead, SpiderBossType.Silvermane, SpiderBossType.Prowler,
-            SpiderBossType.BlackCat, SpiderBossType.Chameleon, SpiderBossType.MisterNegative, SpiderBossType.Carnage,
-            SpiderBossType.Venom, SpiderBossType.HydroMan, SpiderBossType.MoltenMan, SpiderBossType.Beetle,
-            SpiderBossType.Taskmaster, SpiderBossType.Morlun, SpiderBossType.Swarm, SpiderBossType.TheSpot,
-            SpiderBossType.Morbius, SpiderBossType.Jackal, SpiderBossType.SinEater, SpiderBossType.JackOLantern,
-            SpiderBossType.Tarantula, SpiderBossType.BigWheel, SpiderBossType.Overdrive, SpiderBossType.Doppelganger,
-            SpiderBossType.MadameWeb, SpiderBossType.Kingpin
+            SpiderBossType.MisterNegative, SpiderBossType.Carnage, SpiderBossType.Venom, SpiderBossType.HydroMan,
+            SpiderBossType.MoltenMan, SpiderBossType.Beetle, SpiderBossType.Taskmaster, SpiderBossType.Morlun,
+            SpiderBossType.Swarm, SpiderBossType.TheSpot, SpiderBossType.Jackal, SpiderBossType.Kingpin
         };
         string[] villainBrief = {
             "A power surge is spreading across the district. Trace the source and stop the attacker.",
@@ -113,6 +114,26 @@ public class StoryCampaignDirector : MonoBehaviour
         return list.ToArray();
     }
 
+    static MissionEntry[] BuildOptionalMissions()
+    {
+        SpiderBossType[] optional = {
+            SpiderBossType.BlackCat, SpiderBossType.Chameleon, SpiderBossType.Morbius,
+            SpiderBossType.SinEater, SpiderBossType.JackOLantern, SpiderBossType.Tarantula,
+            SpiderBossType.BigWheel, SpiderBossType.Overdrive, SpiderBossType.Doppelganger,
+            SpiderBossType.MadameWeb
+        };
+        var list = new List<MissionEntry>();
+        for (int i=0;i<optional.Length;i++)
+        {
+            SpiderBossType villain=optional[i];
+            list.Add(Street("side_"+(i+1)+"_setup", "Optional: "+villain+" sighting",
+                "A side investigation has uncovered a lead. Follow the clues if you want to take on this extra threat.", 220, new Vector3((i%4)*55-82,0,(i/4)*65-65)));
+            list.Add(Boss("side_"+(i+1)+"_boss", "Optional Confrontation: "+villain,
+                "This encounter is optional. Find its lead in the city and defeat the villain for bonus experience.", villain, 500+i*25));
+        }
+        return list.ToArray();
+    }
+
     void Awake()
     {
         if (campaign == null) campaign = BuildCampaign();
@@ -120,9 +141,19 @@ public class StoryCampaignDirector : MonoBehaviour
         if (onMissionStarted == null) onMissionStarted = new UnityEvent<string>();
         if (onMissionCompleted == null) onMissionCompleted = new UnityEvent<string>();
     }
-    public MissionEntry CurrentMission => CurrentIndex < campaign.Length ? campaign[CurrentIndex] : null;
     public void StartCurrentMission()
-    { if (MissionActive || CurrentMission == null) return; MissionActive = true; onMissionStarted?.Invoke(CurrentMission.title+" — "+CurrentMission.briefing); }
+    {
+        if (MissionActive || CurrentMission == null) return;
+        activeMissionIsOptional=false; ActiveMission=campaign[CurrentIndex]; MissionActive=true;
+        onMissionStarted?.Invoke(CurrentMission.title+" — "+CurrentMission.briefing);
+    }
+    public bool StartOptionalMission(int optionalIndex)
+    {
+        if (MissionActive || optionalMissions == null || optionalIndex < 0 || optionalIndex >= optionalMissions.Length) return false;
+        activeMissionIsOptional=true; ActiveMission=optionalMissions[optionalIndex]; MissionActive=true;
+        onMissionStarted?.Invoke(CurrentMission.title+" — "+CurrentMission.briefing+" (Optional)");
+        return true;
+    }
     public bool BindBossEncounter(BossCombatant boss, Transform playerTarget)
     {
         if (!MissionActive || CurrentMission == null || !CurrentMission.hasBoss || !boss) return false;
@@ -134,23 +165,27 @@ public class StoryCampaignDirector : MonoBehaviour
         return true;
     }
     public void AbortMission()
-    { if(activeBoss) activeBoss.onDefeated.RemoveListener(CompleteCurrentMission); activeBoss=null; MissionActive=false; }
+    { if(activeBoss) activeBoss.onDefeated.RemoveListener(CompleteCurrentMission); activeBoss=null; MissionActive=false; ActiveMission=null; activeMissionIsOptional=false; }
     public void CompleteCurrentMission()
     {
         if (!MissionActive || CurrentMission == null) return;
-        MissionEntry mission=CurrentMission; MissionActive=false;
+        MissionEntry mission=CurrentMission; bool wasOptional=activeMissionIsOptional; MissionActive=false; ActiveMission=null; activeMissionIsOptional=false;
         PlayerProgression progress=FindObjectOfType<PlayerProgression>();
         if(progress)
         {
             progress.AddExperience(mission.rewardXP);
             if(mission.id=="chapter_3_boss") progress.UnlockSuitFromStory("brand_new_day");
-            if(mission.id=="chapter_21_boss") progress.UnlockSymbiote();
+            if(mission.id=="chapter_19_boss") progress.UnlockSymbiote();
         }
         if(activeBoss) activeBoss.onDefeated.RemoveListener(CompleteCurrentMission);
         activeBoss=null;
         onMissionCompleted?.Invoke(mission.title+" complete! +"+mission.rewardXP+" XP");
-        CurrentIndex=Mathf.Min(CurrentIndex+1,campaign.Length); PlayerPrefs.SetInt(SaveKey,CurrentIndex); PlayerPrefs.Save();
+        if (!wasOptional)
+        {
+            CurrentIndex=Mathf.Min(CurrentIndex+1,campaign.Length);
+            PlayerPrefs.SetInt(SaveKey,CurrentIndex); PlayerPrefs.Save();
+        }
     }
     public void ResetCampaign()
-    { CurrentIndex=0; MissionActive=false; activeBoss=null; PlayerPrefs.SetInt(SaveKey,0); PlayerPrefs.Save(); }
+    { CurrentIndex=0; MissionActive=false; ActiveMission=null; activeMissionIsOptional=false; activeBoss=null; PlayerPrefs.SetInt(SaveKey,0); PlayerPrefs.Save(); }
 }

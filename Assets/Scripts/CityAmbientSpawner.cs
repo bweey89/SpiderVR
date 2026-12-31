@@ -12,10 +12,18 @@ public class CityAmbientSpawner : MonoBehaviour
         Transform[] route=new Transform[8];for(int i=0;i<route.Length;i++){var p=new GameObject("CityRoutePoint_"+i).transform;p.SetParent(transform,false);p.position=StreetLoop[i];route[i]=p;}
         for(int i=0;i<pedestrianCount;i++)
         {
-            var npc=GameObject.CreatePrimitive(PrimitiveType.Capsule);npc.name="Pedestrian_"+(i+1);npc.transform.SetParent(transform,false);npc.transform.position=Vector3.Lerp(route[i%8].position,route[(i+1)%8].position,Random.value)+Vector3.up*.9f;npc.transform.localScale=new Vector3(.42f,.9f,.42f);
-            var r=npc.GetComponent<Renderer>();var m=new Material(Shader.Find("Standard"));m.color=Color.HSVToRGB(Random.value,.38f,.8f);r.sharedMaterial=m;
+            var npc=new GameObject("Pedestrian_"+(i+1));
+            npc.transform.SetParent(transform,false);
+            npc.transform.position=Vector3.Lerp(route[i%8].position,route[(i+1)%8].position,Random.value);
+            var visual=npc.AddComponent<ProceduralHumanoidBuilder>();
+            visual.clothing=Color.HSVToRGB(Random.value,.58f,.72f);
+            visual.accent=Color.HSVToRGB(Random.value,.72f,.92f);
+            visual.trousers=Color.HSVToRGB(Random.value,.35f,.28f);
+            visual.skin=Color.HSVToRGB(Random.Range(.04f,.12f),.35f,Random.Range(.55f,.82f));
+            visual.animationScale=Random.Range(.7f,1.15f);
+            var bodyCollider=npc.AddComponent<CapsuleCollider>();
+            bodyCollider.height=1.85f; bodyCollider.radius=.28f; bodyCollider.center=new Vector3(0,.92f,0);
             var actor=npc.AddComponent<CityAmbientActor>();actor.route=route;actor.StartAt((i+1)%route.Length);actor.residentName="Resident "+(i+1);
-            var head=GameObject.CreatePrimitive(PrimitiveType.Sphere);head.name="Head";head.transform.SetParent(npc.transform,false);head.transform.localPosition=new Vector3(0,.78f,0);head.transform.localScale=Vector3.one*.48f;Destroy(head.GetComponent<Collider>());head.GetComponent<Renderer>().sharedMaterial=m;
         }
         for(int i=0;i<vehicleCount;i++)
         {
