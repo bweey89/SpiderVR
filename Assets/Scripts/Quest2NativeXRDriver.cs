@@ -41,7 +41,15 @@ public class Quest2NativeXRDriver : MonoBehaviour
         // Grounded: direct stick control. Airborne: keep swing momentum and only steer gently.
         if(motor.isGrounded&&!leftAttached&&!rightAttached){velocity.x=move.x;velocity.z=move.z;}
         else{Vector3 flat=new Vector3(velocity.x,0,velocity.z);float limit=Mathf.Max(flat.magnitude,moveSpeed);flat=Vector3.ClampMagnitude(flat+move*(2f*Time.deltaTime),limit);velocity.x=flat.x;velocity.z=flat.z;}
-        if((motor.Move(velocity*Time.deltaTime)&CollisionFlags.Above)!=0&&velocity.y>0)velocity.y=0;
+        bool groundedBeforeMove = motor.isGrounded;
+        CollisionFlags moveFlags = motor.Move(velocity*Time.deltaTime);
+        if((moveFlags&CollisionFlags.Above)!=0&&velocity.y>0)velocity.y=0;
+        if(!groundedBeforeMove && (moveFlags&CollisionFlags.Below)!=0)
+        {
+            float impact = Mathf.Clamp01(Mathf.Abs(velocity.y)/18f);
+            if(impact > .18f) ProceduralCombatVFX.Burst(transform.position + Vector3.up*.08f, new Color(.72f,.78f,.86f), .25f + impact*.55f);
+            velocity.y = -1.5f;
+        }
         bool wasSwinging=leftAttached||rightAttached;
         HandleGrip(left,leftHand,ref leftAttached,ref leftAnchor,ref leftGripWas,leftWeb);
         HandleGrip(right,rightHand,ref rightAttached,ref rightAnchor,ref rightGripWas,rightWeb);
@@ -55,7 +63,10 @@ public class Quest2NativeXRDriver : MonoBehaviour
         if(Time.time>shotExpires){if(!leftAttached)leftShotValid=false;if(!rightAttached)rightShotValid=false;}
         if(heldProp){leftAttached=rightAttached=leftShotValid=rightShotValid=false;} // hands are full
         if(!wasSwinging&&motor.isGrounded&&((leftAttached&&leftAnchor.y>head.position.y+3f)||(rightAttached&&rightAnchor.y>head.position.y+3f)))
+        {
             velocity.y=takeoffSpeed;
+            ProceduralCombatVFX.Burst(motor.transform.position + Vector3.up*.12f, new Color(.8f,.9f,1f), .32f);
+        }
         bool lp=false,rp=false;if(left.isValid)left.TryGetFeatureValue(CommonUsages.primaryButton,out lp);if(right.isValid)right.TryGetFeatureValue(CommonUsages.primaryButton,out rp);
         if(lp&&!leftPrimaryWas)Punch(leftHand);if(rp&&!rightPrimaryWas)Punch(rightHand);leftPrimaryWas=lp;rightPrimaryWas=rp;
         bool ls=false,rs=false,leftStickClick=false;if(left.isValid){left.TryGetFeatureValue(CommonUsages.secondaryButton,out ls);left.TryGetFeatureValue(CommonUsages.primary2DAxisClick,out leftStickClick);}if(right.isValid)right.TryGetFeatureValue(CommonUsages.secondaryButton,out rs);
@@ -88,7 +99,9 @@ public class Quest2NativeXRDriver : MonoBehaviour
     void ShootWeb(Transform hand,ref bool shotValid,ref Vector3 anchor,InputDevice device)
     {
         if(!hand)return;
-        if(Physics.Raycast(hand.position,hand.forward,out RaycastHit hit,webRange,webAnchorMask,QueryTriggerInteraction.Ignore)){anchor=hit.point;shotValid=true;bool grip=false;if(device.isValid)device.TryGetFeatureValue(CommonUsages.gripButton,out grip);if(grip){if(hand==leftHand)leftAttached=true;else rightAttached=true;}}
+        if(Physics.Raycast(hand.position,hand.forward,out RaycastHit hit,webRange,webAnchorMask,QueryTriggerInteraction.Ignore)){
+            anchor=hit.point;shotValid=true;
+            ProceduralCombatVFX.Burst(hand.position + hand.forward*.22f, Color.white, .2f);bool grip=false;if(device.isValid)device.TryGetFeatureValue(CommonUsages.gripButton,out grip);if(grip){if(hand==leftHand)leftAttached=true;else rightAttached=true;}}
     }
     void HandleGrip(InputDevice d,Transform hand,ref bool attached,ref Vector3 anchor,ref bool was,LineRenderer line)
     {
