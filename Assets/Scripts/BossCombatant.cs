@@ -98,7 +98,7 @@ public class BossCombatant : MonoBehaviour
         switch (bossType)
         {
             case SpiderBossType.GreenGoblin: case SpiderBossType.Hobgoblin: case SpiderBossType.Electro: case SpiderBossType.Mysterio: case SpiderBossType.Vulture: case SpiderBossType.Shocker: case SpiderBossType.Beetle: case SpiderBossType.Swarm: case SpiderBossType.TheSpot: case SpiderBossType.Morbius: case SpiderBossType.JackOLantern: case SpiderBossType.Overdrive: return rangedRange;
-            case SpiderBossType.DoctorOctopus: case SpiderBossType.Carnage: case SpiderBossType.Sandman: case SpiderBossType.HydroMan: case SpiderBossType.MoltenMan: case SpiderBossType.TheSpot: return attackRange + 4f;
+            case SpiderBossType.DoctorOctopus: case SpiderBossType.Carnage: case SpiderBossType.Sandman: case SpiderBossType.HydroMan: case SpiderBossType.MoltenMan: return attackRange + 4f;
             case SpiderBossType.Venom: case SpiderBossType.Rhino: case SpiderBossType.Scorpion: case SpiderBossType.Kingpin: case SpiderBossType.Tombstone: case SpiderBossType.Morlun: case SpiderBossType.Tarantula: return attackRange + 1.5f;
             default: return attackRange;
         }
