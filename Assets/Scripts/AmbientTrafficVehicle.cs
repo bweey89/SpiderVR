@@ -6,14 +6,16 @@ using System.Collections.Generic;
 public class AmbientTrafficVehicle : MonoBehaviour
 {
     public Transform[] route;
-    public float speed=7f, turnSpeed=3f, maxDamage=100f, fireAtDamage=65f;\n    public int vehicleStyle; // 0 sedan, 1 sport, 2 taxi, 3 SUV, 4 van, 5 pickup
+    public float speed=7f, turnSpeed=3f, maxDamage=100f, fireAtDamage=65f;
+    public int vehicleStyle; // 0 sedan, 1 sport, 2 taxi, 3 SUV, 4 van, 5 pickup
     public bool IsThrown { get; private set; }
     public bool IsBurning { get; private set; }
-    int index; float damage, nextFireTick;
+    int index; float damage, nextFireTick, trappedUntil;
     Rigidbody body; GameObject flameRoot;
     readonly List<CityAmbientActor> pinned=new List<CityAmbientActor>();
 
-    void Awake(){body=GetComponent<Rigidbody>();body.isKinematic=true;body.useGravity=false;}\n    void Start(){BuildDetails();}
+    void Awake(){body=GetComponent<Rigidbody>();body.isKinematic=true;body.useGravity=false;}
+    void Start(){BuildDetails();}
     public void StartAt(int waypoint){index=waypoint;}
 
     void Update()
@@ -30,14 +32,21 @@ public class AmbientTrafficVehicle : MonoBehaviour
             foreach(Collider c in Physics.OverlapSphere(transform.position,2.4f))
             {PlayerCombatHealth hp=c.GetComponentInParent<PlayerCombatHealth>();if(hp)hp.TakeDamage(3f,transform.position);}
         }
-        if(IsThrown&&body.velocity.sqrMagnitude<.5f&&body.angularVelocity.sqrMagnitude<.5f)CheckPinnedPedestrians();\n        if(pinned.Count>0&&Time.time>=trappedUntil)ReleasePinnedPedestrians();
+        if(IsThrown&&body.velocity.sqrMagnitude<.5f&&body.angularVelocity.sqrMagnitude<.5f)CheckPinnedPedestrians();
+        if(pinned.Count>0&&Time.time>=trappedUntil)ReleasePinnedPedestrians();
     }
 
     void BuildDetails()
     {
         Color paint=Color.HSVToRGB(Random.value,.7f,.78f);
-        float cabinHeight=vehicleStyle==3?.78f:vehicleStyle==4?.92f:.66f;\n        float cabinLength=vehicleStyle==4?2.45f:vehicleStyle==1?1.35f:1.8f;\n        AddPart("CarBody",PrimitiveType.Cube,new Vector3(0,0,0),new Vector3(1.85f,.62f,3.65f),paint);
-        AddPart("Cabin",PrimitiveType.Cube,new Vector3(0,.53f,-.12f),new Vector3(vehicleStyle==4?1.62f:1.42f,cabinHeight,cabinLength),Color.Lerp(paint,Color.black,.25f));\n        if(vehicleStyle==2)AddPart("TaxiSign",PrimitiveType.Cube,new Vector3(0,1.02f,-.12f),new Vector3(.48f,.12f,.3f),new Color(1f,.8f,.05f));\n        if(vehicleStyle==1)AddPart("SportSpoiler",PrimitiveType.Cube,new Vector3(0,.62f,-1.55f),new Vector3(1.5f,.12f,.2f),Color.black);\n        if(vehicleStyle==4)AddPart("VanRoof",PrimitiveType.Cube,new Vector3(0,1.08f,-.12f),new Vector3(1.58f,.12f,2.35f),Color.Lerp(paint,Color.white,.12f));\n        if(vehicleStyle==5){AddPart("PickupBedFloor",PrimitiveType.Cube,new Vector3(0,.38f,-1.18f),new Vector3(1.45f,.12f,1.05f),Color.gray);AddPart("PickupBedSide_L",PrimitiveType.Cube,new Vector3(-.72f,.55f,-1.18f),new Vector3(.12f,.35f,1.05f),paint);AddPart("PickupBedSide_R",PrimitiveType.Cube,new Vector3(.72f,.55f,-1.18f),new Vector3(.12f,.35f,1.05f),paint);}
+        float cabinHeight=vehicleStyle==3?.78f:vehicleStyle==4?.92f:.66f;
+        float cabinLength=vehicleStyle==4?2.45f:vehicleStyle==1?1.35f:1.8f;
+        AddPart("CarBody",PrimitiveType.Cube,new Vector3(0,0,0),new Vector3(1.85f,.62f,3.65f),paint);
+        AddPart("Cabin",PrimitiveType.Cube,new Vector3(0,.53f,-.12f),new Vector3(vehicleStyle==4?1.62f:1.42f,cabinHeight,cabinLength),Color.Lerp(paint,Color.black,.25f));
+        if(vehicleStyle==2)AddPart("TaxiSign",PrimitiveType.Cube,new Vector3(0,1.02f,-.12f),new Vector3(.48f,.12f,.3f),new Color(1f,.8f,.05f));
+        if(vehicleStyle==1)AddPart("SportSpoiler",PrimitiveType.Cube,new Vector3(0,.62f,-1.55f),new Vector3(1.5f,.12f,.2f),Color.black);
+        if(vehicleStyle==4)AddPart("VanRoof",PrimitiveType.Cube,new Vector3(0,1.08f,-.12f),new Vector3(1.58f,.12f,2.35f),Color.Lerp(paint,Color.white,.12f));
+        if(vehicleStyle==5){AddPart("PickupBedFloor",PrimitiveType.Cube,new Vector3(0,.38f,-1.18f),new Vector3(1.45f,.12f,1.05f),Color.gray);AddPart("PickupBedSide_L",PrimitiveType.Cube,new Vector3(-.72f,.55f,-1.18f),new Vector3(.12f,.35f,1.05f),paint);AddPart("PickupBedSide_R",PrimitiveType.Cube,new Vector3(.72f,.55f,-1.18f),new Vector3(.12f,.35f,1.05f),paint);}
         AddPart("Windshield",PrimitiveType.Cube,new Vector3(0,.57f,.78f),new Vector3(1.3f,.48f,.035f),new Color(.2f,.48f,.62f));
         AddPart("RearGlass",PrimitiveType.Cube,new Vector3(0,.57f,-1.02f),new Vector3(1.3f,.45f,.035f),new Color(.2f,.48f,.62f));
         AddPart("FrontBumper",PrimitiveType.Cube,new Vector3(0,-.2f,1.83f),new Vector3(1.8f,.18f,.16f),Color.gray);
