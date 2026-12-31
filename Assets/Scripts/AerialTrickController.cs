@@ -20,7 +20,8 @@ public class AerialTrickController : MonoBehaviour
     public float upwardBoost = 0.35f;
     [Header("Input")]
     [Range(.2f,.95f)] public float stickThreshold = .65f;
-    public bool requireStickClick = true;\n    public bool allowGroundedTricks = true;
+    public bool requireStickClick = true;
+    public bool allowGroundedTricks = true;\n    public bool allowGroundedTricks = true;
     float startedAt=-10f, nextAllowed;
     Vector3 trickAxis;
     Quaternion leftStart,rightStart;
@@ -47,7 +48,9 @@ public class AerialTrickController : MonoBehaviour
         if(leftHand)leftStart=leftHand.localRotation;
         if(rightHand)rightStart=rightHand.localRotation;
         var driver=GetComponent<Quest2NativeXRDriver>();
-        if(driver)driver.AddTrickImpulse((head?head.forward:transform.forward)*forwardBoost+Vector3.up*upwardBoost);
+        bool grounded = motor && motor.isGrounded;
+        if(driver && !grounded)driver.AddTrickImpulse((head?head.forward:transform.forward)*forwardBoost+Vector3.up*upwardBoost);
+        else if(grounded && motor) motor.Move(Vector3.up * 0.08f);
     }
     void LateUpdate()
     {
