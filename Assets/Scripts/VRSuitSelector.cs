@@ -19,6 +19,7 @@ public class VRSuitSelector : MonoBehaviour
     readonly Dictionary<string, Material> suitMaterials = new Dictionary<string, Material>();
     TextMesh statusText;
     ProceduralSpiderSuitBuilder fullBodySuit;
+    RiggedCharacterVisual riggedSuit;
 
     void Start()
     {
@@ -42,6 +43,7 @@ public class VRSuitSelector : MonoBehaviour
         suitMaterials["noir"] = Make(new Color(.025f,.03f,.04f),new Color(.55f,.55f,.6f));
         suitMaterials["velocity"] = Make(new Color(.08f,.12f,.2f),new Color(.05f,.75f,1f));
         fullBodySuit = GetComponent<ProceduralSpiderSuitBuilder>();
+        riggedSuit = GetComponent<RiggedCharacterVisual>();
         Refresh();
         CreateHudLabel();
         Select(PlayerPrefs.GetString("SpiderVR_Suit", "classic"));
@@ -106,6 +108,7 @@ public class VRSuitSelector : MonoBehaviour
             foreach (Renderer r in suitRenderers)
                 if (r) r.material = mat;
         if (fullBodySuit) fullBodySuit.ApplyPalette(mat.color, Color.Lerp(mat.color, Color.white, .28f));
+        if (riggedSuit) riggedSuit.ApplyPalette(mat.color, Color.Lerp(mat.color, Color.white, .28f));
     }
 
     Material Make(Color primary, Color secondary)
