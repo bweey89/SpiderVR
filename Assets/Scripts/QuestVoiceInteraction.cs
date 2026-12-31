@@ -11,6 +11,11 @@ public sealed class QuestVoiceInteraction : MonoBehaviour
     string status = "";
     float statusUntil;
 
+    void Start()
+    {
+        ShowStatus("Hold B to speak to nearby people or bosses. Short-tap B for an aerial trick.");
+    }
+
     public void StartListening()
     {
 #if UNITY_ANDROID && !UNITY_EDITOR
