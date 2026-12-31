@@ -168,8 +168,8 @@ public class BossVisualBuilder : MonoBehaviour
         string archetype=type.ToString();
         if(archetype.Contains("Goblin"))
         {
-            Part("GoblinEar_L",PrimitiveType.Cone,new Vector3(-.43f,2.48f,0),new Vector3(.18f,.52f,.16f),ma);
-            Part("GoblinEar_R",PrimitiveType.Cone,new Vector3(.43f,2.48f,0),new Vector3(.18f,.52f,.16f),ma);
+            Part("GoblinEar_L",PrimitiveType.Cylinder,new Vector3(-.43f,2.48f,0),new Vector3(.18f,.52f,.16f),ma);
+            Part("GoblinEar_R",PrimitiveType.Cylinder,new Vector3(.43f,2.48f,0),new Vector3(.18f,.52f,.16f),ma);
             Part("GoblinBombSatchel",PrimitiveType.Sphere,new Vector3(.48f,1.05f,-.22f),Vector3.one*.22f,mc);
         }
         if(archetype.Contains("Venom")||archetype.Contains("Carnage")||archetype.Contains("Doppelganger"))
@@ -188,7 +188,7 @@ public class BossVisualBuilder : MonoBehaviour
         if(archetype.Contains("Scorpion")||archetype.Contains("Tarantula"))
         {
             Part("TailArmorBase",PrimitiveType.Capsule,new Vector3(0,1.75f,-.58f),new Vector3(.16f,.72f,.16f),mc).transform.localRotation=Quaternion.Euler(38,0,0);
-            Part("TailStinger",PrimitiveType.Cone,new Vector3(0,2.38f,-.88f),new Vector3(.22f,.42f,.22f),mb);
+            Part("TailStinger",PrimitiveType.Cylinder,new Vector3(0,2.38f,-.88f),new Vector3(.22f,.42f,.22f),mb);
         }
         if(archetype.Contains("Vulture")||archetype.Contains("Beetle")||archetype.Contains("Prowler"))
         {
