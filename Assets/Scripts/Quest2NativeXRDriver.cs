@@ -60,7 +60,7 @@ public class Quest2NativeXRDriver : MonoBehaviour
         bool ls=false,rs=false,leftStickClick=false;if(left.isValid){left.TryGetFeatureValue(CommonUsages.secondaryButton,out ls);left.TryGetFeatureValue(CommonUsages.primary2DAxisClick,out leftStickClick);}if(right.isValid)right.TryGetFeatureValue(CommonUsages.secondaryButton,out rs);
         bool buttonB = rs;
         bool tricksEnabled = PlayerPrefs.GetInt("SpiderVR_ButtonBTricks", 1) == 1;
-        if(buttonB && !rightBWas && tricksEnabled && aerialTricks) aerialTricks.TryStart(Vector2.up, false);
+        if(buttonB && !rightBWas && tricksEnabled && aerialTricks) aerialTricks.TryStart(Vector2.up, true);
         rightBWas = buttonB;
         if(ls&&!leftSecondaryWas){var suits=GetComponent<VRSuitSelector>();if(suits)suits.Cycle();}
         if(rs&&!rightSecondaryWas && !tricksEnabled){var ui=FindObjectOfType<PrototypeBossFightUI>();if(ui)ui.TryPrimaryInteraction();}
