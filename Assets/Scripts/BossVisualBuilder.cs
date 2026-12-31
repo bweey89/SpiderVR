@@ -209,6 +209,8 @@ public class BossVisualBuilder : MonoBehaviour
             Part("BackRig_R",PrimitiveType.Cube,new Vector3(.9f,1.55f,-.32f),new Vector3(.85f,.16f,.6f),mc);
         }
 
+        AttachCostumeDetailsToRig();
+
         // Give each archetype a distinct in-world stature instead of one shared capsule scale.
         float stature = 1f;
         switch (type)
@@ -264,6 +266,44 @@ public class BossVisualBuilder : MonoBehaviour
                 cue.defeatLines=new[]{"This is not over, Spider-Man..."}; break;
         }
     }
+
+    void AttachCostumeDetailsToRig()
+    {
+        Animator rig = GetComponentInChildren<Animator>();
+        if (!rig || !rig.isHuman) return;
+        Transform head = rig.GetBoneTransform(HumanBodyBones.Head);
+        Transform chest = rig.GetBoneTransform(HumanBodyBones.Chest);
+        if (!chest) chest = rig.GetBoneTransform(HumanBodyBones.Spine);
+        Transform hips = rig.GetBoneTransform(HumanBodyBones.Hips);
+        Transform leftArm = rig.GetBoneTransform(HumanBodyBones.LeftUpperArm);
+        Transform rightArm = rig.GetBoneTransform(HumanBodyBones.RightUpperArm);
+        Transform leftLeg = rig.GetBoneTransform(HumanBodyBones.LeftLowerLeg);
+        Transform rightLeg = rig.GetBoneTransform(HumanBodyBones.RightLowerLeg);
+        Transform[] parts = new Transform[transform.childCount];
+        for (int i=0;i<parts.Length;i++) parts[i]=transform.GetChild(i);
+        foreach (Transform part in parts)
+        {
+            if (!part || part.name == "RiggedCharacterMesh") continue;
+            string n = part.name.ToLowerInvariant();
+            Transform bone = null;
+            if (n.Contains("eye") || n.Contains("lens") || n.Contains("mask") ||
+                n.Contains("goggle") || n.Contains("helmet") || n.Contains("ear") ||
+                n.Contains("jaw") || n.Contains("fang") || n.Contains("snout") ||
+                n.Contains("hair") || n.Contains("halo"))
+                bone = head;
+            else if (n.Contains("shoulder") || n.Contains("arm") || n.Contains("claw") ||
+                     n.Contains("gauntlet") || n.Contains("glove"))
+                bone = n.Contains("_l") || n.Contains("left") ? leftArm : rightArm;
+            else if (n.Contains("boot") || n.Contains("knee") || n.Contains("leg"))
+                bone = n.Contains("_l") || n.Contains("left") ? leftLeg : rightLeg;
+            else if (n.Contains("chest") || n.Contains("harness") || n.Contains("belt") ||
+                     n.Contains("tie") || n.Contains("core") || n.Contains("backrig") ||
+                     n.Contains("spine"))
+                bone = n.Contains("belt") ? hips : chest;
+            if (bone) part.SetParent(bone, true);
+        }
+    }
+
     GameObject Part(string n,PrimitiveType p,Vector3 pos,Vector3 scale,Material m){ GameObject g=GameObject.CreatePrimitive(p); g.name=n; g.transform.SetParent(transform,false); g.transform.localPosition=pos; g.transform.localScale=scale; if(m)g.GetComponent<Renderer>().sharedMaterial=m; return g; }
     Material MakeMat(Material source,Color color){ if(source)return source; Shader shader = Shader.Find("Universal Render Pipeline/Lit"); if (!shader) shader = Shader.Find("Standard"); Material m=new Material(shader); m.color=color; return m; }
 }
