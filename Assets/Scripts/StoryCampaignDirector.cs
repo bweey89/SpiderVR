@@ -214,7 +214,7 @@ public class StoryCampaignDirector : MonoBehaviour
         panel.normal.textColor = Color.white;
 
         GUI.Box(new Rect(Screen.width - panelWidth - 20f, 20f, panelWidth, panelHeight),
-            "CURRENT MISSION\\n" + CurrentMission.title, panel);
+            "CURRENT MISSION\n" + CurrentMission.title, panel);
     }
 
     public void ResetCampaign()
