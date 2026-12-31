@@ -116,7 +116,9 @@ public class BossCombatant : MonoBehaviour
         yield return new WaitForSeconds(Mathf.Max(.1f, attackWindup * (Phase == 3 ? .8f : 1f)));
         if (!Defeated && target && Vector3.Distance(transform.position, target.position) <= GetPreferredRange() + 1.5f)
         {
-            ApplyAttack(aim);\n            if (Random.value < (bossType==SpiderBossType.Rhino || bossType==SpiderBossType.Sandman || bossType==SpiderBossType.Venom || bossType==SpiderBossType.Kingpin ? .65f : .3f)) ThrowNearbyVehicle();\n            onAttack?.Invoke();
+            ApplyAttack(aim);
+            if (Random.value < (bossType==SpiderBossType.Rhino || bossType==SpiderBossType.Sandman || bossType==SpiderBossType.Venom || bossType==SpiderBossType.Kingpin ? .65f : .3f)) ThrowNearbyVehicle();
+            onAttack?.Invoke();
         }
         attacking = false;
     }
