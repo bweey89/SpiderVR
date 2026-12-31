@@ -130,11 +130,11 @@ public static class SpiderVRSceneBuilder
         game.AddComponent<Quest2PerformanceBootstrap>();
         game.AddComponent<ProceduralCombatVFX>();
         game.AddComponent<StoryCampaignDirector>();
-        var missionActivities=game.AddComponent<CityMissionActivitySystem>(); missionActivities.player=camera.transform; missionActivities.campaign=game.GetComponent<StoryCampaignDirector>();
         game.AddComponent<Quest2XRInputBootstrap>();
         var evt=new GameObject("SampleCivilianDanger"); evt.transform.position=new Vector3(8,0,8);
         var danger=evt.AddComponent<CityDangerEvent>(); danger.activateOnStart=false;
         var camera=new GameObject("XR_Player_Rig"); camera.transform.position=Vector3.zero;
+        var missionActivities=game.AddComponent<CityMissionActivitySystem>(); missionActivities.player=camera.transform; missionActivities.campaign=game.GetComponent<StoryCampaignDirector>();
         camera.tag="Player";
         var motor=camera.AddComponent<CharacterController>(); motor.height=1.8f; motor.radius=.28f; motor.center=new Vector3(0,.9f,0); motor.stepOffset=.25f;
         camera.AddComponent<PlayerCombatHealth>();
