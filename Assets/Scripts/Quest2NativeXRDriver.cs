@@ -16,7 +16,7 @@ public class Quest2NativeXRDriver : MonoBehaviour
     Quaternion leftArmBaseRotation,rightArmBaseRotation;
     bool leftArmBaseCached,rightArmBaseCached;
     float leftWebShotAt=-10f,rightWebShotAt=-10f,landingAt=-10f,takeoffAt=-10f; bool leftAttached,rightAttached,leftGripWas,rightGripWas,leftTriggerWas,rightTriggerWas,leftShotValid,rightShotValid,leftPrimaryWas,rightPrimaryWas,leftSecondaryWas,rightSecondaryWas,leftStickClickWas,rightBWas; float leftSecondaryDownAt; bool leftSecondaryLongHandled; float rightBDownAt; bool rightBLongHandled; VRInteractableProp heldProp; Vector3 previousPropTarget;
-    void Awake(){motor=GetComponent<CharacterController>();if(!aerialTricks)aerialTricks=GetComponent<AerialTrickController>();var identity=GetComponent<SpiderVRIdentityAndMap>();if(!identity)identity=gameObject.AddComponent<SpiderVRIdentityAndMap>();if(!identity.playerHead)identity.playerHead=head;RefreshDevices();}
+    void Awake(){motor=GetComponent<CharacterController>();if(!aerialTricks)aerialTricks=GetComponent<AerialTrickController>();var identity=GetComponent<SpiderVRIdentityAndMap>();if(!identity)identity=gameObject.AddComponent<SpiderVRIdentityAndMap>();if(!identity.playerHead)identity.playerHead=head;if(!GetComponent<TrainStopSequence>())gameObject.AddComponent<TrainStopSequence>();RefreshDevices();}
     void OnEnable(){RefreshDevices();Application.onBeforeRender+=TrackPoses;}
     void OnDisable(){Application.onBeforeRender-=TrackPoses;}
     void LateUpdate()
