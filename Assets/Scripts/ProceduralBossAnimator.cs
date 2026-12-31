@@ -12,8 +12,8 @@ public class ProceduralBossAnimator : MonoBehaviour
     Vector3[] signatureDetailPositions;
     Quaternion[] signatureDetailRotations;
     Vector3 torsoBase, headBase;
-    Quaternion leftBase, rightBase, leftLegBase, rightLegBase, torsoRotationBase;
-    float attackUntil, hitUntil;
+    Quaternion leftBase, rightBase, leftLegBase, rightLegBase, torsoRotationBase, headRotationBase;
+    float attackStartedAt = -10f, attackDuration = .85f, hitStartedAt = -10f, hitDuration = .28f;
     int attackSide = 1;
 
     void Start()
@@ -24,7 +24,7 @@ public class ProceduralBossAnimator : MonoBehaviour
         glider = transform.Find("GoblinGlider"); cape = transform.Find("Cape");
         vultureWingLeft = transform.Find("VultureWing_L"); vultureWingRight = transform.Find("VultureWing_R"); scorpionTail = transform.Find("ScorpionTailBase");
         if (torso) { torsoBase = torso.localPosition; torsoRotationBase = torso.localRotation; }
-        if (head) headBase = head.localPosition;
+        if (head) { headBase = head.localPosition; headRotationBase = head.localRotation; }
         if (leftArm) leftBase = leftArm.localRotation;
         if (rightArm) rightBase = rightArm.localRotation;
         if (leftLeg) leftLegBase = leftLeg.localRotation;
@@ -59,7 +59,7 @@ public class ProceduralBossAnimator : MonoBehaviour
         float t = Time.time;
         float wave = Mathf.Sin(t * idleSpeed);
         if (torso) { torso.localPosition = torsoBase + Vector3.up * wave * idleAmplitude; torso.localRotation = torsoRotationBase * Quaternion.Euler(0, Mathf.Sin(t * .7f) * 2f, Mathf.Sin(t * 1.1f) * 1.5f); }
-        if (head) head.localPosition = headBase + Vector3.up * wave * idleAmplitude * .45f;
+        if (head) { head.localPosition = headBase + Vector3.up * wave * idleAmplitude * .45f; head.localRotation = headRotationBase * Quaternion.Euler(Mathf.Sin(t * .63f) * 2.2f, Mathf.Sin(t * .42f) * 3.5f, Mathf.Sin(t * .9f) * 1.2f); }
         if (leftArm) leftArm.localRotation = leftBase * Quaternion.Euler(wave * 4f, 0, wave * 7f);
         if (rightArm) rightArm.localRotation = rightBase * Quaternion.Euler(-wave * 4f, 0, -wave * 7f);
         float step = Mathf.Sin(t * 2.2f) * 2.5f;
@@ -90,15 +90,29 @@ public class ProceduralBossAnimator : MonoBehaviour
             else
                 detail.localRotation = signatureDetailRotations[i] * Quaternion.Euler(0, Mathf.Sin(phase) * 4f, 0);
         }
-        if (t < attackUntil)
+        // A readable three-part strike: lean back, snap forward, then recover.
+        float attackProgress = Mathf.Clamp01((t - attackStartedAt) / Mathf.Max(.05f, attackDuration));
+        if (attackProgress < 1f)
         {
-            float pulse = Mathf.Sin((attackUntil - t) * attackRate * 2f) * attackPoseDegrees;
+            float anticipation = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(attackProgress / .28f));
+            float strike = Mathf.Sin(Mathf.Clamp01((attackProgress - .28f) / .34f) * Mathf.PI);
+            float recovery = 1f - Mathf.SmoothStep(.62f, 1f, attackProgress);
+            float pose = anticipation * (1f - Mathf.Clamp01((attackProgress - .28f) / .34f)) + strike * 1.15f;
             Transform arm = attackSide > 0 ? rightArm : leftArm;
-            if (arm) arm.localRotation *= Quaternion.Euler(-Mathf.Abs(pulse), 0, attackSide * pulse * .45f);
-            if (torso) torso.localRotation *= Quaternion.Euler(-Mathf.Abs(pulse) * .12f, 0, attackSide * pulse * .12f);
+            if (arm) arm.localRotation *= Quaternion.Euler(-pose * attackPoseDegrees, 0f, attackSide * pose * 17f);
+            if (torso) torso.localRotation *= Quaternion.Euler(-strike * 9f + recovery * anticipation * 3f, attackSide * strike * 5f, attackSide * (anticipation * 7f - strike * 10f));
+            if (head) head.localRotation *= Quaternion.Euler(strike * 4f, -attackSide * strike * 5f, 0f);
         }
-        if (t < hitUntil && torso) torso.localRotation *= Quaternion.Euler(0, 0, Mathf.Sin(t * 75f) * hitShakeDegrees);
+        // Brief directional recoil with a damped follow-through when struck.
+        float hitProgress = Mathf.Clamp01((t - hitStartedAt) / Mathf.Max(.05f, hitDuration));
+        if (hitProgress < 1f)
+        {
+            float recoil = Mathf.Sin(hitProgress * Mathf.PI) * (1f - hitProgress * .35f);
+            if (torso) torso.localRotation *= Quaternion.Euler(-recoil * hitShakeDegrees * .35f, 0f, Mathf.Sin(hitProgress * Mathf.PI * 2f) * hitShakeDegrees * .65f);
+            if (head) head.localRotation *= Quaternion.Euler(recoil * 5f, 0f, -Mathf.Sin(hitProgress * Mathf.PI * 2f) * 3f);
+        }
     }
-    public void PlayAttack() { attackSide = Random.value > .5f ? 1 : -1; attackUntil = Time.time + .72f; }
-    public void PlayHit() { hitUntil = Time.time + .25f; }
+    public void PlayAttack() { attackSide = Random.value > .5f ? 1 : -1; attackStartedAt = Time.time; attackDuration = .85f; }
+    public void PlayAttack(float duration) { attackSide = Random.value > .5f ? 1 : -1; attackStartedAt = Time.time; attackDuration = Mathf.Max(.2f, duration); }
+    public void PlayHit() { hitStartedAt = Time.time; hitDuration = .28f; }
 }
