@@ -46,6 +46,20 @@ public static class SpiderVRSceneBuilder
         light.transform.rotation=Quaternion.Euler(48,-32,0);
         light.GetComponent<Light>().intensity=1.15f;
     }
+    static Material MakeCityMaterial(string materialName, Color color, float metallic = 0f)
+    {
+        Shader shader = Shader.Find("Standard");
+        if (!shader) shader = Shader.Find("Universal Render Pipeline/Lit");
+        if (!shader) shader = Shader.Find("Sprites/Default");
+        var material = new Material(shader);
+        material.name = materialName;
+        if (material.HasProperty("_Color")) material.SetColor("_Color", color);
+        if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", color);
+        if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", metallic);
+        if (material.HasProperty("_Glossiness")) material.SetFloat("_Glossiness", 0.32f);
+        return material;
+    }
+
     static void AddSuitRoster(PlayerProgression progression)
     {
         progression.suits.Add(new PlayerProgression.Suit { id="classic", displayName="Classic Suit", unlockLevel=1, unlocked=true });
@@ -68,9 +82,20 @@ public static class SpiderVRSceneBuilder
     static void BuildCity()
     {
         BaseScene("CityPrototype");
-        var ground=GameObject.CreatePrimitive(PrimitiveType.Cube); ground.name="CityGround"; ground.transform.position=new Vector3(0,-.55f,0); ground.transform.localScale=new Vector3(540,1,540);
+        Material cityAsphalt = MakeCityMaterial("City_Asphalt", new Color(.12f,.15f,.19f));
+        Material citySidewalk = MakeCityMaterial("City_Sidewalk", new Color(.42f,.44f,.46f));
+        Material cityGlass = MakeCityMaterial("City_Glass", new Color(.10f,.24f,.34f), .25f);
+        Material cityBrick = MakeCityMaterial("City_Brick", new Color(.40f,.22f,.18f));
+        Material cityConcrete = MakeCityMaterial("City_Concrete", new Color(.43f,.46f,.49f));
+        Material cityWindows = MakeCityMaterial("City_Windows", new Color(.12f,.34f,.48f), .1f);
+        Material cityMarkings = MakeCityMaterial("City_RoadMarkings", new Color(.92f,.78f,.42f));
+        Material cityProps = MakeCityMaterial("City_StreetProps", new Color(.24f,.29f,.32f));
+        var ground=GameObject.CreatePrimitive(PrimitiveType.Cube); ground.name="CityGround"; ground.transform.position=new Vector3(0,-.55f,0); ground.transform.localScale=new Vector3(540,1,540); ground.GetComponent<Renderer>().sharedMaterial=citySidewalk;
         var gen=new GameObject("CityGenerator");
-        var city=gen.AddComponent<PlayableCityEnvironment>(); city.generateOnStart=true;
+        var city=gen.AddComponent<PlayableCityEnvironment>();
+        city.generateOnStart=false;
+        city.asphalt=cityAsphalt; city.sidewalk=citySidewalk; city.glass=cityGlass; city.brick=cityBrick;
+        city.concrete=cityConcrete; city.windowMaterial=cityWindows; city.roadMarking=cityMarkings; city.propMaterial=cityProps;
         var expansion=new GameObject("CityDistrictExpansion"); expansion.transform.SetParent(gen.transform,false); expansion.AddComponent<CityDistrictExpansion>();
         new GameObject("CityAmbientPopulation").AddComponent<CityAmbientSpawner>();
         var props=new GameObject("StreetProps"); var propSpawner=props.AddComponent<CityPropSpawner>();
@@ -114,6 +139,10 @@ public static class SpiderVRSceneBuilder
         propSpawner.Spawn();
         var activities=game.AddComponent<CityActivitySpawner>(); activities.player=camera.transform; activities.progression=progression;
         city.playerSpawn=camera.transform;
+        // Bake the procedural district into the scene before saving. This avoids relying on
+        // runtime Start ordering for the entire visible world on Quest standalone builds.
+        city.Generate();
+        city.generateOnStart=false;
         var fightUI=game.AddComponent<PrototypeBossFightUI>(); fightUI.player=camera.transform; fightUI.campaign=game.GetComponent<StoryCampaignDirector>();
         EditorSceneManager.SaveScene(SceneManager.GetActiveScene(),"Assets/Scenes/CityPrototype.unity");
     }
