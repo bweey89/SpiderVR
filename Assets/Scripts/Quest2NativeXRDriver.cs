@@ -10,7 +10,8 @@ public class Quest2NativeXRDriver : MonoBehaviour
     public float moveSpeed=3.2f,gravity=-18f,webRange=45f,swingAcceleration=18f,releaseBoost=1.04f,takeoffSpeed=9f,punchDamage=28f,snapTurnDegrees=30f,turnCooldown=.35f;
     public LineRenderer leftWeb,rightWeb;
     [Header("Aerial Tricks")] public AerialTrickController aerialTricks;
-    CharacterController motor; InputDevice hmd,left,right; float nextTurn; Vector3 velocity,leftAnchor,rightAnchor; bool leftAttached,rightAttached,leftGripWas,rightGripWas,leftTriggerWas,rightTriggerWas,leftShotValid,rightShotValid,leftPrimaryWas,rightPrimaryWas,leftSecondaryWas,rightSecondaryWas,leftStickClickWas,rightBWas; VRInteractableProp heldProp; Vector3 previousPropTarget;
+    [Header("Voice Interaction")] public QuestVoiceInteraction voiceInteraction;
+    CharacterController motor; InputDevice hmd,left,right; float nextTurn; Vector3 velocity,leftAnchor,rightAnchor; bool leftAttached,rightAttached,leftGripWas,rightGripWas,leftTriggerWas,rightTriggerWas,leftShotValid,rightShotValid,leftPrimaryWas,rightPrimaryWas,leftSecondaryWas,rightSecondaryWas,leftStickClickWas,rightBWas; float rightBDownAt; bool rightBLongHandled; VRInteractableProp heldProp; Vector3 previousPropTarget;
     void Awake(){motor=GetComponent<CharacterController>();if(!aerialTricks)aerialTricks=GetComponent<AerialTrickController>();RefreshDevices();}
     void OnEnable(){RefreshDevices();Application.onBeforeRender+=TrackPoses;}
     void OnDisable(){Application.onBeforeRender-=TrackPoses;}
@@ -60,7 +61,14 @@ public class Quest2NativeXRDriver : MonoBehaviour
         bool ls=false,rs=false,leftStickClick=false;if(left.isValid){left.TryGetFeatureValue(CommonUsages.secondaryButton,out ls);left.TryGetFeatureValue(CommonUsages.primary2DAxisClick,out leftStickClick);}if(right.isValid)right.TryGetFeatureValue(CommonUsages.secondaryButton,out rs);
         bool buttonB = rs;
         bool tricksEnabled = PlayerPrefs.GetInt("SpiderVR_ButtonBTricks", 1) == 1;
-        if(buttonB && !rightBWas && tricksEnabled && aerialTricks) aerialTricks.TryStart(Vector2.up, true);
+        if(buttonB && !rightBWas) { rightBDownAt=Time.time; rightBLongHandled=false; }
+        if(buttonB && !rightBLongHandled && Time.time-rightBDownAt>=.65f)
+        {
+            rightBLongHandled=true;
+            if(voiceInteraction) voiceInteraction.StartListening();
+        }
+        if(!buttonB && rightBWas && !rightBLongHandled && tricksEnabled && aerialTricks)
+            aerialTricks.TryStart(Vector2.up, true);
         rightBWas = buttonB;
         if(ls&&!leftSecondaryWas){var suits=GetComponent<VRSuitSelector>();if(suits)suits.Cycle();}
         if(rs&&!rightSecondaryWas && !tricksEnabled){var ui=FindObjectOfType<PrototypeBossFightUI>();if(ui)ui.TryPrimaryInteraction();}
