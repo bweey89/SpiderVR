@@ -1,0 +1,352 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+
+/// <summary>
+/// Free-roam city and opt-in story controller. The player must travel to the story beacon
+/// and interact before a mission starts. Bosses are created only for the selected chapter.
+/// Non-boss chapters use a visible waypoint and complete when the player reaches it.
+/// </summary>
+public class PrototypeBossFightUI : MonoBehaviour
+{
+    public Transform player;
+    public StoryCampaignDirector campaign;
+    [Min(4f)] public float spawnDistance = 13f;
+    [Min(2f)] public float interactionRadius = 5f;
+
+    BossCombatant boss;
+    Transform storyPoint;
+    Transform objectivePoint;
+    GameObject storyMarker;
+    GameObject objectiveMarker;
+    GameObject arenaMarker;
+    BossArenaPortal arenaPortal;
+    string notice = "FREE ROAM — explore the city. Visit the STORY MODE beacon to begin.";
+    bool showHelp = true;
+    bool missionCleared;
+    bool objectiveActive;
+
+    bool InArena => SceneManager.GetActiveScene().name == "BossArena";
+
+    void Start()
+    {
+        if (!campaign) campaign = FindObjectOfType<StoryCampaignDirector>();
+        if (!player)
+        {
+            var p = GameObject.FindWithTag("Player");
+            if (p) player = p.transform;
+        }
+
+        // Prevent scene-placed/test bosses from appearing in free roam.
+        BossCombatant[] sceneBosses = FindObjectsOfType<BossCombatant>(true);
+        foreach (BossCombatant sceneBoss in sceneBosses)
+            if (sceneBoss) sceneBoss.gameObject.SetActive(false);
+
+        if (!campaign || !player)
+        {
+            notice = "Campaign setup is missing the player or StoryCampaignDirector.";
+            return;
+        }
+
+        Vector3 point = player.position + player.forward * 9f;
+        point.y = 0f;
+        storyMarker = CreateBeacon("STORY MODE — MISSION START", point, new Color(.15f,.65f,1f));
+        storyPoint = storyMarker.transform;
+        if (!InArena)
+        {
+        Vector3 arenaPos = player.position + new Vector3(5f, 0f, -10f); arenaPos.y = 0f;
+        arenaMarker = CreateBeacon("BOSS ARENA — ENTER", arenaPos, new Color(1f,.18f,.12f));
+        arenaPortal = arenaMarker.AddComponent<BossArenaPortal>(); arenaPortal.player = player;
+        }
+        if (campaign.CurrentMission == null)
+            notice = "All story missions complete. The city is yours to explore in Free Roam.";
+    }
+
+    void Update()
+    {
+        if (storyMarker) storyMarker.transform.Rotate(0f, 35f * Time.deltaTime, 0f, Space.World);
+        if (objectiveMarker) objectiveMarker.transform.Rotate(0f, 55f * Time.deltaTime, 0f, Space.World);
+        if (arenaMarker) arenaMarker.transform.Rotate(0f, 45f * Time.deltaTime, 0f, Space.World);
+
+        if (objectiveActive && objectivePoint && player && Vector3.Distance(player.position, objectivePoint.position) <= interactionRadius)
+            CompleteStreetMission();
+
+        UpdateHeadsetHud();
+        if (Keyboard.current == null) return;
+        if (Keyboard.current.tabKey.wasPressedThisFrame) showHelp = !showHelp;
+        if (Keyboard.current.eKey.wasPressedThisFrame)
+        {
+            if (CanStartAtBeacon()) StartMission();
+            else if (objectiveActive && objectivePoint && Vector3.Distance(player.position, objectivePoint.position) <= interactionRadius) CompleteStreetMission();
+            else TryNearbyDialogue(false);
+        }
+        if (Keyboard.current.rKey.wasPressedThisFrame) TryNearbyDialogue(true);
+    }
+
+    bool CanStartAtBeacon()
+    {
+        return campaign && player && storyPoint && !campaign.MissionActive && !boss && campaign.CurrentMission != null &&
+               Vector3.Distance(player.position, storyPoint.position) <= interactionRadius;
+    }
+
+    public void StartMission()
+    {
+        if (!CanStartAtBeacon())
+        {
+            notice = "Visit the blue STORY MODE beacon and press INTERACT to begin the next mission.";
+            return;
+        }
+
+        StoryCampaignDirector.MissionEntry mission = campaign.CurrentMission;
+        if (mission == null) return;
+        missionCleared = false;
+        if (InArena && !mission.hasBoss)
+        {
+            notice = "This chapter takes place in the city. Use the green EXIT TO CITY portal.";
+            return;
+        }
+        campaign.StartCurrentMission();
+
+        if (!mission.hasBoss)
+        {
+            Vector3 destination = storyPoint.position + mission.objectiveOffset;
+            destination.y = 0f;
+            if (objectiveMarker) Destroy(objectiveMarker);
+            objectiveMarker = CreateBeacon("MISSION OBJECTIVE", destination, new Color(1f,.72f,.12f));
+            objectivePoint = objectiveMarker.transform;
+            objectiveActive = true;
+            notice = "STORY MISSION: " + mission.title + "\n" + mission.briefing + "\nFollow the gold waypoint. No boss fight is required.";
+            return;
+        }
+
+        // Fixed direction keeps the boss on the street / inside the arena.
+        Vector3 spawn = storyPoint.position + Vector3.forward * (InArena ? 9f : spawnDistance);
+        spawn.y = 0f;
+        GameObject root = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+        root.name = "CHAPTER_" + (campaign.CurrentIndex + 1) + "_" + mission.boss + "_Boss";
+        root.transform.position = spawn;
+        root.transform.localScale = new Vector3(1.25f, 1.15f, 1.25f);
+        Renderer renderer = root.GetComponent<Renderer>();
+        if (renderer) renderer.enabled = false;
+        CapsuleCollider capsule = root.GetComponent<CapsuleCollider>();
+        if (capsule) { capsule.height = 2.4f; capsule.center = new Vector3(0f, 1.1f, 0f); }
+
+        boss = root.AddComponent<BossCombatant>();
+        boss.bossType = mission.boss;
+        boss.target = player;
+        boss.maxHealth = 500f;
+        boss.attackDamage = 15f;
+        boss.attackCooldown = 2.8f;
+        boss.playerMask = ~0;
+        BossVisualBuilder visual = root.AddComponent<BossVisualBuilder>();
+        visual.type = mission.boss;
+        visual.buildOnStart = true;
+        root.AddComponent<ProceduralBossAnimator>();
+        ProceduralBossPresentation presentation = root.AddComponent<ProceduralBossPresentation>();
+        if (presentation) presentation.onSubtitle.AddListener(SetNotice);
+        BossDialogueCue dialogue = root.AddComponent<BossDialogueCue>();
+        dialogue.bossName = mission.boss.ToString();
+        dialogue.playIntroOnStart = false;
+        dialogue.introLines = new[] { "You made it this far, Spider-Man. Now face me!" };
+        dialogue.taunts = new[] { "You cannot stop me!", "Is that all you have?", "This city belongs to me!" };
+        dialogue.defeatLines = new[] { "This is not the end..." };
+        dialogue.onSubtitle.AddListener(SetNotice);
+        dialogue.PlayIntro();
+        boss.onDefeated.AddListener(OnCurrentBossDefeated);
+        campaign.BindBossEncounter(boss, player);
+        notice = "STORY MISSION: " + mission.title + "\n" + mission.briefing + "\nBoss encounter started. Defeat " + mission.boss + " to continue.";
+    }
+
+    /// <summary>Death ends a live boss fight; the same chapter can be retried from the beacon.</summary>
+    public void OnPlayerDefeated()
+    {
+        if (!boss) return;
+        Destroy(boss.gameObject);
+        boss = null;
+        if (campaign) campaign.AbortMission();
+        notice = "You were defeated. Return to the blue STORY MODE beacon to retry the fight.";
+    }
+
+    void CompleteStreetMission()
+    {
+        if (!objectiveActive || !campaign || !campaign.MissionActive || campaign.CurrentMission == null) return;
+        string title = campaign.CurrentMission.title;
+        objectiveActive = false;
+        if (objectiveMarker) Destroy(objectiveMarker);
+        objectiveMarker = null;
+        objectivePoint = null;
+        campaign.CompleteCurrentMission();
+        var save = FindObjectOfType<ProgressSaveSystem>();
+        if (save) save.Save();
+        missionCleared = true;
+        notice = "MISSION COMPLETE: " + title + "\nReward earned. Return to the blue STORY MODE beacon when you want the next chapter.";
+    }
+
+    void OnCurrentBossDefeated()
+    {
+        if (missionCleared) return;
+        missionCleared = true;
+        if (campaign) campaign.CompleteCurrentMission();
+        int completed = campaign ? campaign.CurrentIndex : 0;
+        notice = "BOSS DEFEATED! Chapter " + completed + " cleared.\nThe next story mission is unlocked.\nReturn to the blue STORY MODE beacon when you're ready.";
+        BossCombatant defeatedBoss = boss;
+        boss = null;
+        if (defeatedBoss)
+        {
+            // Hide it now, remove it after the defeat voice line has played.
+            foreach (Renderer r in defeatedBoss.GetComponentsInChildren<Renderer>()) r.enabled = false;
+            foreach (Collider c in defeatedBoss.GetComponentsInChildren<Collider>()) c.enabled = false;
+            Destroy(defeatedBoss.gameObject, 4f);
+        }
+        var save = FindObjectOfType<ProgressSaveSystem>();
+        if (save) save.Save();
+    }
+
+    GameObject CreateBeacon(string label, Vector3 position, Color color)
+    {
+        GameObject root = new GameObject(label);
+        root.transform.position = position;
+        Material mat = new Material(Shader.Find("Standard"));
+        mat.color = color;
+        mat.EnableKeyword("_EMISSION");
+        mat.SetColor("_EmissionColor", color * 1.8f);
+        GameObject baseRing = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        baseRing.name = "BeaconBase"; baseRing.transform.SetParent(root.transform, false);
+        baseRing.transform.localPosition = new Vector3(0,.12f,0); baseRing.transform.localScale = new Vector3(2.4f,.12f,2.4f);
+        GameObject beam = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        beam.name = "BeaconColumn"; beam.transform.SetParent(root.transform, false);
+        beam.transform.localPosition = new Vector3(0,1.45f,0); beam.transform.localScale = new Vector3(.18f,1.35f,.18f);
+        GameObject orb = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        orb.name = "BeaconOrb"; orb.transform.SetParent(root.transform, false);
+        orb.transform.localPosition = new Vector3(0,3.05f,0); orb.transform.localScale = Vector3.one*.72f;
+        foreach (Renderer r in root.GetComponentsInChildren<Renderer>()) r.sharedMaterial = mat;
+        foreach (Collider c in root.GetComponentsInChildren<Collider>()) Destroy(c);
+        return root;
+    }
+
+    public void SetNotice(string text) { notice = text; }
+
+    /// <summary>Controller-friendly interaction: start the story at the blue beacon,
+    /// complete an active waypoint, or talk to the nearest resident.</summary>
+    public void TryPrimaryInteraction()
+    {
+        if (!player) return;
+        // Prefer any nearby BossArenaPortal (enter or exit).
+        BossArenaPortal[] portals = FindObjectsOfType<BossArenaPortal>();
+        BossArenaPortal nearest = null;
+        float best = 4.5f;
+        foreach (var p in portals)
+        {
+            if (!p || !p.player) p.player = player;
+            float d = Vector3.Distance(player.position, p.transform.position);
+            if (d < best) { best = d; nearest = p; }
+        }
+        if (nearest != null && nearest.CanEnter) { SaveProgress(); nearest.Enter(); return; }
+        if (CanStartAtBeacon())
+        {
+            StartMission();
+            return;
+        }
+        if (objectiveActive && objectivePoint && Vector3.Distance(player.position, objectivePoint.position) <= interactionRadius)
+        {
+            CompleteStreetMission();
+            return;
+        }
+        TryNearbyDialogue(false);
+    }
+
+    static void SaveProgress()
+    {
+        var save = FindObjectOfType<ProgressSaveSystem>();
+        if (save) save.Save();
+    }
+
+    public void TryNearbyDialogue(bool tease)
+    {
+        if (!player) return;
+        CityAmbientActor[] people = FindObjectsOfType<CityAmbientActor>();
+        CityAmbientActor nearest = null;
+        float best = 3.2f;
+        foreach (CityAmbientActor person in people)
+        {
+            float distance = Vector3.Distance(player.position, person.transform.position);
+            if (distance < best) { best = distance; nearest = person; }
+        }
+        notice = nearest ? (tease ? nearest.Tease() : nearest.Talk()) : "No one close enough to talk to.";
+    }
+
+    TextMesh hud;
+    // OnGUI is not visible inside a headset, so mirror the essential information in world space.
+    void UpdateHeadsetHud()
+    {
+        if (!XRStatus.HeadsetActive || !Camera.main) return;
+        if (!hud)
+        {
+            var go = new GameObject("HeadsetHUD");
+            go.transform.SetParent(Camera.main.transform, false);
+            go.transform.localPosition = new Vector3(0f, -.28f, 1.4f);
+            hud = go.AddComponent<TextMesh>();
+            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            hud.font = font; go.GetComponent<MeshRenderer>().sharedMaterial = font.material;
+            hud.anchor = TextAnchor.MiddleCenter; hud.alignment = TextAlignment.Center;
+            hud.fontSize = 48; hud.characterSize = .006f;
+        }
+        string text = Wrap(notice, 48);
+        var health = player ? player.GetComponent<PlayerCombatHealth>() : null;
+        if (boss) text += "\n" + boss.bossType + " HP " + Mathf.CeilToInt(boss.CurrentHealth) + (health ? "  |  YOU " + Mathf.CeilToInt(health.CurrentHealth) : "");
+        else if (objectiveActive && objectivePoint && player) text += "\nWaypoint " + Mathf.CeilToInt(Vector3.Distance(player.position, objectivePoint.position)) + "m";
+        hud.text = text;
+    }
+
+    static string Wrap(string text, int width)
+    {
+        var result = new System.Text.StringBuilder();
+        foreach (string line in text.Split('\n'))
+        {
+            int length = 0;
+            foreach (string word in line.Split(' '))
+            {
+                if (length > 0 && length + word.Length >= width) { result.Append('\n'); length = 0; }
+                else if (length > 0) { result.Append(' '); length++; }
+                result.Append(word); length += word.Length;
+            }
+            result.Append('\n');
+        }
+        return result.ToString().TrimEnd();
+    }
+
+    void OnGUI()
+    {
+        GUI.color = Color.white;
+        GUI.Box(new Rect(16, 16, 410, showHelp ? 300 : 190), "SPIDER-MAN VR // CITY" );
+        GUI.Label(new Rect(30, 46, 370, 22), "MODE: " + (campaign && campaign.MissionActive ? "STORY MISSION" : "FREE ROAM"));
+        if (campaign && campaign.CurrentMission != null)
+            GUI.Label(new Rect(30, 70, 370, 22), "NEXT: " + campaign.CurrentMission.title);
+        else GUI.Label(new Rect(30, 70, 370, 22), "STORY CAMPAIGN COMPLETE");
+        GUI.Label(new Rect(30, 96, 375, 70), notice);
+        if (arenaPortal && player) GUI.Label(new Rect(30, 315, 375, 20), "BOSS ARENA GATE: " + Mathf.CeilToInt(Vector3.Distance(player.position, arenaMarker.transform.position)) + "m — press right Y near the red beacon.");
+
+        if (campaign && player && storyPoint && !campaign.MissionActive && campaign.CurrentMission != null)
+        {
+            float distance = Vector3.Distance(player.position, storyPoint.position);
+            GUI.Label(new Rect(30, 170, 375, 20), "STORY MODE BEACON: " + Mathf.CeilToInt(distance) + "m away");
+            if (distance <= interactionRadius)
+            {
+                if (GUI.Button(new Rect(30, 194, 220, 34), "START STORY MISSION")) StartMission();
+            }
+            else GUI.Label(new Rect(30, 194, 375, 20), "Explore freely; go to the blue beacon to start story mode.");
+        }
+        else if (objectiveActive && objectivePoint && player)
+            GUI.Label(new Rect(30, 170, 375, 20), "GOLD WAYPOINT: " + Mathf.CeilToInt(Vector3.Distance(player.position, objectivePoint.position)) + "m — reach it to complete.");
+        else if (boss)
+            GUI.Label(new Rect(30, 170, 375, 20), boss.bossType + " HP: " + Mathf.CeilToInt(boss.CurrentHealth) + " / " + boss.maxHealth + "  PHASE " + boss.Phase);
+
+        if (showHelp)
+        {
+            GUI.Label(new Rect(30, 238, 375, 18), "WASD move • Mouse look • Space jump • F/Q punch");
+            GUI.Label(new Rect(30, 256, 375, 18), "Shift sprint • E interact / talk • R tease • Tab help");
+            GUI.Label(new Rect(30, 274, 375, 18), "Free Roam is always available; story missions are optional.");
+            GUI.Label(new Rect(30, 292, 375, 18), "Left Y: change unlocked suit • Left stick click: Symbiote burst.");
+        }
+    }
+}
