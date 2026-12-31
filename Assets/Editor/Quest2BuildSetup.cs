@@ -111,11 +111,53 @@ public static class Quest2BuildSetup
     [MenuItem("Spider VR/Build Quest 2 APK")]
     public static void BuildApk()
     {
-        PreExport();
-        Directory.CreateDirectory("Builds");
-        var scenes = System.Array.ConvertAll(EditorBuildSettings.scenes, s => s.path);
-        BuildReport report = BuildPipeline.BuildPlayer(scenes, "Builds/SpiderVR_Quest2.apk", BuildTarget.Android, BuildOptions.None);
-        Debug.Log("APK build result: " + report.summary.result + " (" + report.summary.totalErrors + " errors)");
+        try
+        {
+            PreExport();
+
+            var enabledScenes = System.Array.FindAll(EditorBuildSettings.scenes, s => s.enabled);
+            if (enabledScenes.Length == 0)
+                throw new BuildFailedException("No enabled scenes are listed in File > Build Settings. Run Spider VR > Configure Quest 2 and check the Scenes In Build list.");
+
+            var scenePaths = System.Array.ConvertAll(enabledScenes, s => s.path);
+            foreach (string scenePath in scenePaths)
+            {
+                if (!File.Exists(scenePath))
+                    throw new BuildFailedException("A scene listed in Build Settings is missing: " + scenePath);
+            }
+
+            Directory.CreateDirectory("Builds");
+            const string outputPath = "Builds/SpiderVR_Quest2.apk";
+            Debug.Log("Spider VR: starting Android ARM64 APK build. Enabled scenes: " + scenePaths.Length +
+                ". Output: " + outputPath);
+
+            BuildReport report = BuildPipeline.BuildPlayer(scenePaths, outputPath, BuildTarget.Android, BuildOptions.None);
+            BuildSummary summary = report.summary;
+            string resultMessage = "Spider VR APK build result: " + summary.result +
+                "\\nErrors: " + summary.totalErrors +
+                "\\nWarnings: " + summary.totalWarnings +
+                "\\nOutput: " + summary.outputPath +
+                "\\nSize: " + summary.totalSize + " bytes";
+            if (summary.result != BuildResult.Succeeded)
+            {
+                Debug.LogError(resultMessage);
+                throw new BuildFailedException(resultMessage +
+                    "\\nOpen the Console and Editor.log for the first error above this summary.");
+            }
+
+            Debug.Log(resultMessage);
+            EditorUtility.RevealInFinder(Path.GetFullPath(outputPath));
+        }
+        catch (BuildFailedException ex)
+        {
+            Debug.LogError("Spider VR build stopped: " + ex.Message);
+            throw;
+        }
+        catch (System.Exception ex)
+        {
+            Debug.LogException(ex);
+            throw new BuildFailedException("Spider VR build script encountered an unexpected error: " + ex.Message);
+        }
     }
 }
 #endif
