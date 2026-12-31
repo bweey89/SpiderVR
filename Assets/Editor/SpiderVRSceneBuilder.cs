@@ -87,18 +87,40 @@ public static class SpiderVRSceneBuilder
         Material cityGlass = MakeCityMaterial("City_Glass", new Color(.10f,.24f,.34f), .25f);
         Material cityBrick = MakeCityMaterial("City_Brick", new Color(.40f,.22f,.18f));
         Material cityConcrete = MakeCityMaterial("City_Concrete", new Color(.43f,.46f,.49f));
-        Material cityWindows = MakeCityMaterial("City_Windows", new Color(.12f,.34f,.48f), .1f);
+        Material cityWindows = MakeCityMaterial("City_Windows", new Color(.16f,.48f,.66f), .18f);
+        if (cityWindows.HasProperty("_EmissionColor"))
+        {
+            cityWindows.EnableKeyword("_EMISSION");
+            cityWindows.SetColor("_EmissionColor", new Color(.035f,.11f,.16f));
+        }
         Material cityMarkings = MakeCityMaterial("City_RoadMarkings", new Color(.92f,.78f,.42f));
         Material cityProps = MakeCityMaterial("City_StreetProps", new Color(.24f,.29f,.32f));
         var ground=GameObject.CreatePrimitive(PrimitiveType.Cube); ground.name="CityGround"; ground.transform.position=new Vector3(0,-.55f,0); ground.transform.localScale=new Vector3(540,1,540); ground.GetComponent<Renderer>().sharedMaterial=citySidewalk;
         var gen=new GameObject("CityGenerator");
         var city=gen.AddComponent<PlayableCityEnvironment>();
         city.generateOnStart=false;
+        // A denser, taller Manhattan-style district with broad avenues and varied skyline.
+        city.blocksX=7;
+        city.blocksZ=8;
+        city.blockSize=44f;
+        city.roadWidth=14f;
+        city.sidewalkWidth=2.8f;
+        city.buildingHeight=new Vector2(30f,118f);
+        city.buildingWidth=new Vector2(18f,29f);
+        city.buildingDepth=new Vector2(18f,29f);
         city.asphalt=cityAsphalt; city.sidewalk=citySidewalk; city.glass=cityGlass; city.brick=cityBrick;
         city.concrete=cityConcrete; city.windowMaterial=cityWindows; city.roadMarking=cityMarkings; city.propMaterial=cityProps;
-        var expansion=new GameObject("CityDistrictExpansion"); expansion.transform.SetParent(gen.transform,false); expansion.AddComponent<CityDistrictExpansion>();
+        var expansion=new GameObject("CityDistrictExpansion"); expansion.transform.SetParent(gen.transform,false);
+        var district=expansion.AddComponent<CityDistrictExpansion>();
+        district.blocksPerSide=3;
+        district.blockSpacing=126f;
+        district.seed=127;
         new GameObject("CityAmbientPopulation").AddComponent<CityAmbientSpawner>();
         var props=new GameObject("StreetProps"); var propSpawner=props.AddComponent<CityPropSpawner>();
+        propSpawner.trashCanCount=48;
+        propSpawner.sewerLidCount=30;
+        propSpawner.streetDetailCount=64;
+        propSpawner.cityBounds=new Vector2(205f,230f);
         var checkpoint=new GameObject("PlayerCheckpoint"); checkpoint.transform.position=Vector3.zero;
         var game=new GameObject("CitySystems");
         game.AddComponent<CityRescueRegistry>();
