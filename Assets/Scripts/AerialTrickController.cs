@@ -20,7 +20,7 @@ public class AerialTrickController : MonoBehaviour
     public float upwardBoost = 0.35f;
     [Header("Input")]
     [Range(.2f,.95f)] public float stickThreshold = .65f;
-    public bool requireStickClick = true;
+    public bool requireStickClick = true;\n    public bool allowGroundedTricks = true;
     float startedAt=-10f, nextAllowed;
     Vector3 trickAxis;
     Quaternion leftStart,rightStart;
@@ -31,7 +31,7 @@ public class AerialTrickController : MonoBehaviour
     void Awake(){ if(!motor)motor=GetComponent<CharacterController>(); }
     public void TryStart(Vector2 stick,bool click)
     {
-        if(Time.time<nextAllowed || (requireStickClick&&!click) || (motor && motor.isGrounded))return;
+        if(Time.time<nextAllowed || (requireStickClick&&!click) || (motor && motor.isGrounded && !allowGroundedTricks))return;
         if(stick.sqrMagnitude<stickThreshold*stickThreshold)return;
         if(Mathf.Abs(stick.y)>=Mathf.Abs(stick.x))
         {
