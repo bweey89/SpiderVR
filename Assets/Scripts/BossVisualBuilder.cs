@@ -431,7 +431,7 @@ public class BossVisualBuilder : MonoBehaviour
                 break;
             case SpiderBossType.Lizard:
                 for(int i=0;i<5;i++)
-                    Part("LizardDorsalSpine_"+i,PrimitiveType.Cone,new Vector3(0,1.45f+i*.16f,-.32f),new Vector3(.18f,.28f,.16f),signature);
+                    Part("LizardDorsalSpine_"+i,PrimitiveType.Cylinder,new Vector3(0,1.45f+i*.16f,-.32f),new Vector3(.18f,.28f,.16f),signature);
                 break;
             case SpiderBossType.Shocker:
                 Part("ShockerChestPlate",PrimitiveType.Cube,new Vector3(0,1.48f,.34f),new Vector3(.72f,.55f,.18f),armor);
