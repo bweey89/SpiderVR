@@ -23,7 +23,7 @@ public class CityAmbientActor : MonoBehaviour
         if(delta.sqrMagnitude>.01f){Quaternion q=Quaternion.LookRotation(delta.normalized);transform.rotation=Quaternion.Slerp(transform.rotation,q,turnSpeed*Time.deltaTime);transform.position+=transform.forward*(panicking?runSpeed:walkSpeed)*Time.deltaTime;}
     }
     public string Talk(){return residentName+": "+Pick(greetings,"Thanks for keeping the city safe!");}
-    public void RespondToPlayerSpeech(string words)
+    public string RespondToPlayerSpeech(string words)
     {
         string lower = words == null ? "" : words.ToLowerInvariant();
         string reply;
@@ -38,6 +38,7 @@ public class CityAmbientActor : MonoBehaviour
         currentSubtitle = residentName + ": " + reply;
         subtitleUntil = Time.time + 3.5f;
         Debug.Log("[SpiderVR Pedestrian] Heard Spider-Man say: " + words + " | Reply: " + reply);
+        return reply;
     }
     void OnGUI()
     {
