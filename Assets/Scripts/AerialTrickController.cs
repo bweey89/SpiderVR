@@ -21,7 +21,7 @@ public class AerialTrickController : MonoBehaviour
     [Header("Input")]
     [Range(.2f,.95f)] public float stickThreshold = .65f;
     public bool requireStickClick = true;
-    public bool allowGroundedTricks = true;\n    public bool allowGroundedTricks = true;
+    public bool allowGroundedTricks = true;
     float startedAt=-10f, nextAllowed;
     Vector3 trickAxis;
     Quaternion leftStart,rightStart;
