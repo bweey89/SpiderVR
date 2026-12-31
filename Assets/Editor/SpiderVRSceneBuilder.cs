@@ -138,8 +138,8 @@ public static class SpiderVRSceneBuilder
         var arms=new GameObject("FirstPersonArmsBuilder").AddComponent<FirstPersonArmsBuilder>();
         arms.leftAnchor=left; arms.rightAnchor=right;
         var blockoutSuit=player.AddComponent<ProceduralSpiderSuitBuilder>(); blockoutSuit.buildOnStart=false;
-        var riggedSuit=player.AddComponent<RiggedCharacterVisual>(); riggedSuit.resourcesPath="CharacterModels/QuaterniusMale"; riggedSuit.addSpiderInsignia=true;
-        var suitSelector=player.AddComponent<VRSuitSelector>(); suitSelector.progression=progression;
+        var riggedSuit=player.AddComponent<RiggedCharacterVisual>(); riggedSuit.resourcesPath="CharacterModels/QuaterniusMale"; riggedSuit.addSpiderInsignia=true; riggedSuit.BuildNow(riggedSuit.resourcesPath,new Color(.72f,.035f,.06f),new Color(.025f,.08f,.38f),1f,true);
+        var suitSelector=player.AddComponent<VRSuitSelector>(); suitSelector.progression=progression; suitSelector.suitRenderers=arms.GetComponentsInChildren<Renderer>(true);
         var symbiote=player.AddComponent<SymbioteVRAbility>(); symbiote.progression=progression;
         var fall=player.AddComponent<PlayerFallRecovery>(); fall.rigRoot=player.transform; fall.head=head.transform; fall.checkpoint=checkpoint.transform; fall.fallHeight=-8f;
         var desktop=player.AddComponent<PrototypePlayerController>(); desktop.view=head.transform;
