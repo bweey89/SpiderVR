@@ -15,8 +15,8 @@ public class Quest2NativeXRDriver : MonoBehaviour
     Transform leftArmVisual,rightArmVisual;
     Quaternion leftArmBaseRotation,rightArmBaseRotation;
     bool leftArmBaseCached,rightArmBaseCached;
-    float leftWebShotAt=-10f,rightWebShotAt=-10f,landingAt=-10f,takeoffAt=-10f; bool leftAttached,rightAttached,leftGripWas,rightGripWas,leftTriggerWas,rightTriggerWas,leftShotValid,rightShotValid,leftPrimaryWas,rightPrimaryWas,leftSecondaryWas,rightSecondaryWas,leftStickClickWas,rightBWas; float rightBDownAt; bool rightBLongHandled; VRInteractableProp heldProp; Vector3 previousPropTarget;
-    void Awake(){motor=GetComponent<CharacterController>();if(!aerialTricks)aerialTricks=GetComponent<AerialTrickController>();RefreshDevices();}
+    float leftWebShotAt=-10f,rightWebShotAt=-10f,landingAt=-10f,takeoffAt=-10f; bool leftAttached,rightAttached,leftGripWas,rightGripWas,leftTriggerWas,rightTriggerWas,leftShotValid,rightShotValid,leftPrimaryWas,rightPrimaryWas,leftSecondaryWas,rightSecondaryWas,leftStickClickWas,rightBWas; float leftSecondaryDownAt; bool leftSecondaryLongHandled; float rightBDownAt; bool rightBLongHandled; VRInteractableProp heldProp; Vector3 previousPropTarget;
+    void Awake(){motor=GetComponent<CharacterController>();if(!aerialTricks)aerialTricks=GetComponent<AerialTrickController>();var identity=GetComponent<SpiderVRIdentityAndMap>();if(!identity)identity=gameObject.AddComponent<SpiderVRIdentityAndMap>();if(!identity.playerHead)identity.playerHead=head;RefreshDevices();}
     void OnEnable(){RefreshDevices();Application.onBeforeRender+=TrackPoses;}
     void OnDisable(){Application.onBeforeRender-=TrackPoses;}
     void LateUpdate()
@@ -119,7 +119,7 @@ public class Quest2NativeXRDriver : MonoBehaviour
         if(!buttonB && rightBWas && !rightBLongHandled && tricksEnabled && aerialTricks)
             aerialTricks.TryStart(Vector2.up, true);
         rightBWas = buttonB;
-        if(ls&&!leftSecondaryWas){var suits=GetComponent<VRSuitSelector>();if(suits)suits.Cycle();}
+        if(ls&&!leftSecondaryWas){leftSecondaryDownAt=Time.time;leftSecondaryLongHandled=false;}\n        if(ls&&!leftSecondaryLongHandled&&Time.time-leftSecondaryDownAt>=.85f){leftSecondaryLongHandled=true;var identity=GetComponent<SpiderVRIdentityAndMap>();if(identity)identity.ToggleMask();}\n        if(!ls&&leftSecondaryWas&&!leftSecondaryLongHandled){var suits=GetComponent<VRSuitSelector>();if(suits)suits.Cycle();}
         if(rs&&!rightSecondaryWas && !tricksEnabled){var ui=FindObjectOfType<PrototypeBossFightUI>();if(ui)ui.TryPrimaryInteraction();}
         if(leftStickClick&&!leftStickClickWas){var symbiote=GetComponent<SymbioteVRAbility>();if(symbiote)symbiote.Activate();}
         leftSecondaryWas=ls;rightSecondaryWas=rs;leftStickClickWas=leftStickClick;
