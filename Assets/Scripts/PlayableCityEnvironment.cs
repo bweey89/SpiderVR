@@ -126,8 +126,27 @@ public class PlayableCityEnvironment : MonoBehaviour
     void ConfigureDaylightAtmosphere()
     {
         // Soft blue distance haze gives the skyline depth while remaining inexpensive on Quest.
-        RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+        RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+        RenderSettings.ambientSkyColor = new Color(.48f,.62f,.82f);
+        RenderSettings.ambientEquatorColor = new Color(.68f,.70f,.72f);
+        RenderSettings.ambientGroundColor = new Color(.28f,.30f,.34f);
         RenderSettings.ambientLight = new Color(.62f,.68f,.76f);
+        Light sun = RenderSettings.sun;
+        if (!sun)
+        {
+            GameObject sunObject = GameObject.Find("SpiderVR_Daylight");
+            if (!sunObject) sunObject = new GameObject("SpiderVR_Daylight");
+            sun = sunObject.GetComponent<Light>();
+            if (!sun) sun = sunObject.AddComponent<Light>();
+            sun.type = LightType.Directional;
+            sunObject.transform.rotation = Quaternion.Euler(42f,-32f,0f);
+            sunObject.transform.position = new Vector3(0f,80f,0f);
+            sun.shadows = LightShadows.Soft;
+            sun.shadowStrength = .72f;
+            sun.intensity = 1.05f;
+            sun.color = new Color(1f,.93f,.82f);
+            RenderSettings.sun = sun;
+        }
         RenderSettings.fog = true;
         RenderSettings.fogMode = FogMode.Exponential;
         RenderSettings.fogColor = daylightFog;
