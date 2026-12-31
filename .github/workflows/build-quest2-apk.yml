@@ -20,10 +20,29 @@ jobs:
         with:
           lfs: true
 
+      - name: Decode stored Unity license
+        shell: bash
+        env:
+          UNITY_LICENSE_B64: ${{ secrets.UNITY_LICENSE }}
+        run: |
+          set -euo pipefail
+          if [ -z "${UNITY_LICENSE_B64}" ]; then
+            echo "UNITY_LICENSE secret is empty."
+            exit 1
+          fi
+          printf '%s' "${UNITY_LICENSE_B64}" | base64 --decode > "${RUNNER_TEMP}/Unity_lic.ulf"
+          test -s "${RUNNER_TEMP}/Unity_lic.ulf"
+          {
+            echo 'UNITY_LICENSE<<UNITY_LICENSE_EOF'
+            cat "${RUNNER_TEMP}/Unity_lic.ulf"
+            echo
+            echo 'UNITY_LICENSE_EOF'
+          } >> "${GITHUB_ENV}"
+          rm -f "${RUNNER_TEMP}/Unity_lic.ulf"
+
       - name: Build with Unity 2022.3.62f3
         uses: game-ci/unity-builder@v4
         env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
