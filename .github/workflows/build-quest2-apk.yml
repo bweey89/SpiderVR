@@ -24,12 +24,13 @@ jobs:
         uses: game-ci/unity-builder@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
           projectPath: .
           unityVersion: 2022.3.62f3
           targetPlatform: Android
           buildMethod: Quest2BuildSetup.BuildApk
-          buildsPath: Builds
           customParameters: -quit
 
       - name: Upload Quest 2 APK
