@@ -104,7 +104,7 @@ public class AmbientTrafficVehicle : MonoBehaviour
     {
         if(!IsThrown)return;
         foreach(Collider c in Physics.OverlapBox(transform.position+Vector3.down*.45f,new Vector3(1f,.65f,1.9f),transform.rotation))
-        {CityAmbientActor npc=c.GetComponentInParent<CityAmbientActor>();if(npc&&!pinned.Contains(npc)){pinned.Add(npc);npc.SetTrapped(true);}}
+        {CityAmbientActor npc=c.GetComponentInParent<CityAmbientActor>();if(npc&&!pinned.Contains(npc)){pinned.Add(npc);npc.SetTrapped(true);trappedUntil=Time.time+8f;}}
     }
     public void ReleasePinnedPedestrians(){foreach(CityAmbientActor npc in pinned)if(npc)npc.SetTrapped(false);pinned.Clear();}
     void OnDestroy(){ReleasePinnedPedestrians();}
