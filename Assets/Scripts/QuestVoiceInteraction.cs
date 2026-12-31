@@ -10,10 +10,35 @@ public sealed class QuestVoiceInteraction : MonoBehaviour
     public float conversationRange = 14f;
     string status = "";
     float statusUntil;
+    string nearbyPrompt = "";
+    float nextPromptScan;
 
     void Start()
     {
         ShowStatus("Hold B to speak to nearby people or bosses. Short-tap B for an aerial trick.");
+    }
+
+    void Update()
+    {
+        if (Time.time < nextPromptScan) return;
+        nextPromptScan = Time.time + .2f;
+        nearbyPrompt = "";
+        float best = conversationRange;
+        foreach (BossCombatant boss in FindObjectsOfType<BossCombatant>())
+        {
+            if (!boss || boss.Defeated) continue;
+            float distance = Vector3.Distance(Origin, boss.transform.position);
+            if (distance < best) { best = distance; nearbyPrompt = "BOSS  •  HOLD B TO TALK"; }
+        }
+        if (string.IsNullOrEmpty(nearbyPrompt))
+        {
+            foreach (CityAmbientActor pedestrian in FindObjectsOfType<CityAmbientActor>())
+            {
+                if (!pedestrian) continue;
+                float distance = Vector3.Distance(Origin, pedestrian.transform.position);
+                if (distance < best) { best = distance; nearbyPrompt = "PEDESTRIAN  •  HOLD B TO TALK"; }
+            }
+        }
     }
 
     public void StartListening()
@@ -115,6 +140,14 @@ public sealed class QuestVoiceInteraction : MonoBehaviour
         style.alignment = TextAnchor.MiddleCenter;
         style.wordWrap = true;
         GUI.Box(new Rect(Screen.width * .16f, Screen.height * .68f, Screen.width * .68f, 54f), status, style);
+        if (!string.IsNullOrEmpty(nearbyPrompt))
+        {
+            GUIStyle promptStyle = new GUIStyle(GUI.skin.box);
+            promptStyle.fontSize = 17;
+            promptStyle.fontStyle = FontStyle.Bold;
+            promptStyle.alignment = TextAnchor.MiddleCenter;
+            GUI.Box(new Rect(Screen.width * .25f, Screen.height * .88f, Screen.width * .5f, 38f), nearbyPrompt, promptStyle);
+        }
     }
 
     void OnDestroy() { StopListening(); }
