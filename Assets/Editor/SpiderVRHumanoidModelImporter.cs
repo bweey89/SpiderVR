@@ -69,6 +69,12 @@ public sealed class SpiderVRHumanoidModelImporter : AssetPostprocessor
         foreach (UnityEngine.Object item in subAssets)
             if (item is Avatar) { avatar = (Avatar)item; break; }
 
+        if (avatar == null || !avatar.isValid || !avatar.isHuman)
+        {
+            Debug.LogError("Spider VR: " + modelName + " did not produce a valid Humanoid Avatar. Prefab was not generated.");
+            return;
+        }
+
         GameObject root = new GameObject(prefabName);
         GameObject visual = (GameObject)PrefabUtility.InstantiatePrefab(model);
         visual.name = modelName + "_Visual";
