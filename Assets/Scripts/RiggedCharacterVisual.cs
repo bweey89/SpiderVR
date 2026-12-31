@@ -90,7 +90,7 @@ public sealed class RiggedCharacterVisual : MonoBehaviour
         GameObject go=GameObject.CreatePrimitive(type); go.name=name; go.transform.SetParent(parent,false);
         go.transform.localPosition=pos; go.transform.localScale=scale;
         Renderer r=go.GetComponent<Renderer>(); r.material=MakeMaterial(color);
-        Collider c=go.GetComponent<Collider>(); if(c) Destroy(c);
+        Collider c=go.GetComponent<Collider>(); if(c) { if(Application.isPlaying) Destroy(c); else DestroyImmediate(c); }
     }
     static void MakeLine(Transform parent,Vector3 a,Vector3 b,Color color,float width)
     {
