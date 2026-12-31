@@ -27,7 +27,13 @@ public class BossDialogueCue : MonoBehaviour
         voice.dopplerLevel = 0f;
         voice.volume = voiceVolume;
     }
-    void Start() { if (playIntroOnStart) PlayIntro(); }
+    void Start()
+    {
+        BossCombatant combatant = GetComponent<BossCombatant>();
+        if ((string.IsNullOrEmpty(bossName) || bossName == "Boss") && combatant)
+            bossName = combatant.bossType.ToString();
+        if (playIntroOnStart) PlayIntro();
+    }
     void OnGUI()
     {
         if (Time.time > subtitleUntil || string.IsNullOrEmpty(currentSubtitle)) return;
@@ -41,15 +47,27 @@ public class BossDialogueCue : MonoBehaviour
 
     void Play(string clipKey, string[] lines, int index)
     {
-        if (lines == null || lines.Length == 0) return;
-        string line = lines[Mathf.Abs(index) % lines.Length];
+        // Voice playback is independent of optional manually authored subtitle arrays.
+        string line = lines != null && lines.Length > 0
+            ? lines[Mathf.Abs(index) % lines.Length]
+            : DefaultLine(clipKey);
         currentSubtitle = bossName + ": " + line;
         subtitleUntil = Time.time + subtitleDuration;
-        onSubtitle.Invoke(currentSubtitle);
+        onSubtitle?.Invoke(currentSubtitle);
         AudioClip clip = Resources.Load<AudioClip>("BossVoices/" + bossName + "_" + clipKey);
         if (clip && voice)
         {
-            voice.Stop(); voice.clip = clip; voice.volume = voiceVolume; voice.Play();
+            voice.Stop();
+            voice.clip = clip;
+            voice.volume = voiceVolume;
+            voice.Play();
         }
+    }
+
+    string DefaultLine(string clipKey)
+    {
+        if (clipKey == "defeat") return "You have won this time...";
+        if (clipKey.StartsWith("taunt")) return "You cannot stop me, Spider-Man!";
+        return "You should not have come here, Spider-Man!";
     }
 }
