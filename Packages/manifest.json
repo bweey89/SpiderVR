@@ -1,3 +1,4 @@
+
 {
   "dependencies": {
     "com.unity.ai.navigation": "1.1.5",
@@ -9,10 +10,10 @@
     "com.unity.modules.physics": "1.0.0",
     "com.unity.modules.ui": "1.0.0",
     "com.unity.modules.animation": "1.0.0",
-    "com.unity.modules.imgui": "1.0.0",
+    "com.unity.modules.imgui": "
+    1.0.0",
     "com.unity.modules.jsonserialize": "1.0.0",
     "com.unity.modules.particlesystem": "1.0.0",
-    "com.unity.modules.textrendering": "1.0.0",
     "com.unity.modules.xr": "1.0.0",
     "com.unity.ugui": "1.0.0"
   }
