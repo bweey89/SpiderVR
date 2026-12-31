@@ -32,12 +32,25 @@ public class BossVisualBuilder : MonoBehaviour
                 break;
         }
         Material ma = MakeMat(primary,a), mb = MakeMat(secondary,b), mc = MakeMat(accent,c);
-        Part("Torso",PrimitiveType.Capsule,new Vector3(0,1.25f,0),new Vector3(.85f,1.25f,.48f),ma);
-        Part("Head",PrimitiveType.Sphere,new Vector3(0,2.25f,0),new Vector3(.55f,.62f,.52f),mb);
-        Part("LeftArm",PrimitiveType.Capsule,new Vector3(-.62f,1.35f,0),new Vector3(.28f,.85f,.3f),ma);
-        Part("RightArm",PrimitiveType.Capsule,new Vector3(.62f,1.35f,0),new Vector3(.28f,.85f,.3f),ma);
-        Part("LeftLeg",PrimitiveType.Capsule,new Vector3(-.25f,.35f,0),new Vector3(.3f,.8f,.35f),mb);
-        Part("RightLeg",PrimitiveType.Capsule,new Vector3(.25f,.35f,0),new Vector3(.3f,.8f,.35f),mb);
+        // Prefer a real skinned Humanoid mesh; retain the primitive body as a safe fallback.
+        RiggedCharacterVisual rigged = gameObject.AddComponent<RiggedCharacterVisual>();
+        bool hasRiggedBody = rigged.BuildNow("CharacterModels/QuaterniusMale", a, b, 1.25f, false);
+        if (!hasRiggedBody)
+        {
+            Destroy(rigged);
+            Part("Torso",PrimitiveType.Capsule,new Vector3(0,1.25f,0),new Vector3(.85f,1.25f,.48f),ma);
+            Part("Head",PrimitiveType.Sphere,new Vector3(0,2.25f,0),new Vector3(.55f,.62f,.52f),mb);
+            Part("LeftArm",PrimitiveType.Capsule,new Vector3(-.62f,1.35f,0),new Vector3(.28f,.85f,.3f),ma);
+            Part("RightArm",PrimitiveType.Capsule,new Vector3(.62f,1.35f,0),new Vector3(.28f,.85f,.3f),ma);
+            Part("LeftLeg",PrimitiveType.Capsule,new Vector3(-.25f,.35f,0),new Vector3(.3f,.8f,.35f),mb);
+            Part("RightLeg",PrimitiveType.Capsule,new Vector3(.25f,.35f,0),new Vector3(.3f,.8f,.35f),mb);
+        }
+        else
+        {
+            Animator rigAnimator = GetComponentInChildren<Animator>();
+            BossCombatant combatant = GetComponent<BossCombatant>();
+            if (combatant && rigAnimator) combatant.animator = rigAnimator;
+        }
         if (type == SpiderBossType.GreenGoblin) { Part("GoblinGlider",PrimitiveType.Cube,new Vector3(0,.45f,-1.25f),new Vector3(2.2f,.18f,.65f),mc); Part("GliderFin",PrimitiveType.Cube,new Vector3(0,.8f,-1.45f),new Vector3(.18f,.8f,.35f),mc); }
         if (type == SpiderBossType.DoctorOctopus)
         {
