@@ -98,7 +98,8 @@ public static class SpiderVRSceneBuilder
         var rightHand=new GameObject("RightControllerAnchor"); rightHand.transform.SetParent(camera.transform,false); rightHand.transform.localPosition=new Vector3(.28f,1.15f,.35f);
         var arms=new GameObject("FirstPersonArmsBuilder").AddComponent<FirstPersonArmsBuilder>();
         arms.leftAnchor=leftHand.transform; arms.rightAnchor=rightHand.transform;
-        camera.AddComponent<ProceduralSpiderSuitBuilder>();
+        var blockoutSuit=camera.AddComponent<ProceduralSpiderSuitBuilder>(); blockoutSuit.buildOnStart=false;
+        var riggedSuit=camera.AddComponent<RiggedCharacterVisual>(); riggedSuit.resourcesPath="CharacterModels/QuaterniusMale"; riggedSuit.addSpiderInsignia=true;
         var suitSelector=camera.AddComponent<VRSuitSelector>(); suitSelector.progression=progression; suitSelector.suitRenderers=arms.GetComponentsInChildren<Renderer>(true);
         var symbiote=camera.AddComponent<SymbioteVRAbility>(); symbiote.progression=progression;
         var desktop=camera.AddComponent<PrototypePlayerController>(); desktop.view=head.transform;
@@ -136,7 +137,8 @@ public static class SpiderVRSceneBuilder
         var right=new GameObject("RightControllerAnchor").transform; right.SetParent(player.transform,false); right.localPosition=new Vector3(.28f,1.15f,.35f);
         var arms=new GameObject("FirstPersonArmsBuilder").AddComponent<FirstPersonArmsBuilder>();
         arms.leftAnchor=left; arms.rightAnchor=right;
-        player.AddComponent<ProceduralSpiderSuitBuilder>();
+        var blockoutSuit=player.AddComponent<ProceduralSpiderSuitBuilder>(); blockoutSuit.buildOnStart=false;
+        var riggedSuit=player.AddComponent<RiggedCharacterVisual>(); riggedSuit.resourcesPath="CharacterModels/QuaterniusMale"; riggedSuit.addSpiderInsignia=true;
         var suitSelector=player.AddComponent<VRSuitSelector>(); suitSelector.progression=progression;
         var symbiote=player.AddComponent<SymbioteVRAbility>(); symbiote.progression=progression;
         var fall=player.AddComponent<PlayerFallRecovery>(); fall.rigRoot=player.transform; fall.head=head.transform; fall.checkpoint=checkpoint.transform; fall.fallHeight=-8f;
