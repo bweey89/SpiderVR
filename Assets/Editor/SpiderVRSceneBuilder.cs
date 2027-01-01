@@ -45,9 +45,18 @@ public static class SpiderVRSceneBuilder
         RenderSettings.ambientMode=UnityEngine.Rendering.AmbientMode.Flat;
         RenderSettings.ambientLight=new Color(.48f,.52f,.58f);
         var light=new GameObject("Sun",typeof(Light));
-        light.GetComponent<Light>().type=LightType.Directional;
-        light.transform.rotation=Quaternion.Euler(48,-32,0);
-        light.GetComponent<Light>().intensity=1.15f;
+        var sun=light.GetComponent<Light>();
+        sun.type=LightType.Directional;
+        sun.color=new Color(1f,.91f,.78f);
+        sun.intensity=1.25f;
+        sun.shadows=LightShadows.Soft;
+        sun.shadowStrength=.78f;
+        light.transform.rotation=Quaternion.Euler(42,-28,0);
+        RenderSettings.sun=sun;
+        RenderSettings.ambientMode=UnityEngine.Rendering.AmbientMode.Trilight;
+        RenderSettings.ambientSkyColor=new Color(.48f,.66f,.9f);
+        RenderSettings.ambientEquatorColor=new Color(.72f,.74f,.76f);
+        RenderSettings.ambientGroundColor=new Color(.30f,.32f,.36f);
     }
     static Material MakeCityMaterial(string materialName, Color color, float metallic = 0f)
     {
@@ -196,10 +205,9 @@ public static class SpiderVRSceneBuilder
         var head=new GameObject("TrackedHead"); head.transform.SetParent(player.transform,false); head.transform.localPosition=new Vector3(0,1.65f,0); var cam=head.AddComponent<Camera>(); cam.tag="MainCamera"; head.AddComponent<AudioListener>();
         var left=new GameObject("LeftControllerAnchor").transform; left.SetParent(player.transform,false); left.localPosition=new Vector3(-.28f,1.15f,.35f);
         var right=new GameObject("RightControllerAnchor").transform; right.SetParent(player.transform,false); right.localPosition=new Vector3(.28f,1.15f,.35f);
-        var arms=new GameObject("FirstPersonArmsBuilder").AddComponent<FirstPersonArmsBuilder>();
-        arms.leftAnchor=left; arms.rightAnchor=right;
+        // Use one coherent tracked suit rig in the arena; don't stack the old weapon-like arm builder.
         var blockoutSuit=player.AddComponent<ProceduralSpiderSuitBuilder>(); blockoutSuit.buildOnStart=true; blockoutSuit.leftAnchor=left; blockoutSuit.rightAnchor=right; blockoutSuit.playerCamera=cam;
-        var suitSelector=player.AddComponent<VRSuitSelector>(); suitSelector.progression=progression; suitSelector.suitRenderers=arms.GetComponentsInChildren<Renderer>(true);
+        var suitSelector=player.AddComponent<VRSuitSelector>(); suitSelector.progression=progression;
         var symbiote=player.AddComponent<SymbioteVRAbility>(); symbiote.progression=progression;
         var fall=player.AddComponent<PlayerFallRecovery>(); fall.rigRoot=player.transform; fall.head=head.transform; fall.checkpoint=checkpoint.transform; fall.fallHeight=-8f;
         var desktop=player.AddComponent<PrototypePlayerController>(); desktop.view=head.transform;
