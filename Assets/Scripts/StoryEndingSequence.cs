@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.XR;
 
 /// <summary>
 /// Plays a short, skippable campaign epilogue and credits when the saved main story ends.
@@ -10,6 +11,8 @@ public class StoryEndingSequence : MonoBehaviour
     public float creditsDuration = 42f;
     float startedAt = -1f;
     bool finished;
+    InputDevice leftController, rightController;
+    bool leftWasPressed, rightWasPressed;
 
     void Awake()
     {
@@ -43,8 +46,17 @@ public class StoryEndingSequence : MonoBehaviour
     {
         if (startedAt < 0f || finished) return;
         if (Time.unscaledTime - startedAt >= creditsDuration) finished = true;
-        if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return))
+        if (!leftController.isValid) leftController = InputDevices.GetDeviceAtXRNode(XRNode.LeftHand);
+        if (!rightController.isValid) rightController = InputDevices.GetDeviceAtXRNode(XRNode.RightHand);
+        bool leftPressed = false, rightPressed = false;
+        if (leftController.isValid) leftController.TryGetFeatureValue(CommonUsages.primaryButton, out leftPressed);
+        if (rightController.isValid) rightController.TryGetFeatureValue(CommonUsages.primaryButton, out rightPressed);
+        // Any controller's primary button skips the credits; no legacy keyboard input is used
+        // because the Quest build intentionally enables the new Input System only.
+        if ((leftPressed && !leftWasPressed) || (rightPressed && !rightWasPressed))
             finished = true;
+        leftWasPressed = leftPressed;
+        rightWasPressed = rightPressed;
     }
 
     void OnGUI()
@@ -55,7 +67,7 @@ public class StoryEndingSequence : MonoBehaviour
         Color previous = GUI.color;
         GUI.color = new Color(0.015f, 0.025f, 0.055f, finished ? .92f : .88f);
         GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
-        GUI.color = new Color(1f, 1f, 1f, Mathf.Clamp01(fade));
+        GUI.color = new Color(1f, 1f, 1f, finished ? 1f : Mathf.Clamp01(fade));
         GUIStyle title = new GUIStyle(GUI.skin.label);
         title.alignment = TextAnchor.MiddleCenter;
         title.fontSize = Mathf.Clamp(Screen.height / 19, 26, 54);
