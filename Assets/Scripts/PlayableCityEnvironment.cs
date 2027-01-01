@@ -130,6 +130,78 @@ public class PlayableCityEnvironment : MonoBehaviour
             playerSpawn.position = new Vector3(0f, 0f, 0f);
     }
 
+    // Combined road paint keeps the extra city detail to one renderer on Quest.
+    void BuildRoadPaint(float totalX,float totalZ)
+    {
+        var vertices=new List<Vector3>(); var triangles=new List<int>();
+        float halfX=totalX*.5f, halfZ=totalZ*.5f;
+        for(int x=0;x<=blocksX;x++)
+        {
+            float px=-halfX+roadWidth*.5f+x*(blockSize+roadWidth);
+            for(int z=0;z<=blocksZ;z++)
+            {
+                float pz=-halfZ+roadWidth*.5f+z*(blockSize+roadWidth);
+                for(int side=-1;side<=1;side+=2)
+                for(int stripe=-3;stripe<=3;stripe++)
+                {
+                    float offset=stripe*.82f;
+                    float center=pz+side*(roadWidth*.5f+1.9f)+offset;
+                    AddPaintQuad(vertices,triangles,new Vector3(px-roadWidth*.36f,.018f,center),new Vector3(px+roadWidth*.36f,.018f,center),new Vector3(px+roadWidth*.36f,.018f,center+side*.38f),new Vector3(px-roadWidth*.36f,.018f,center+side*.38f));
+                    center=px+side*(roadWidth*.5f+1.9f)+offset;
+                    AddPaintQuad(vertices,triangles,new Vector3(center,.018f,pz-roadWidth*.36f),new Vector3(center+side*.38f,.018f,pz-roadWidth*.36f),new Vector3(center+side*.38f,.018f,pz+roadWidth*.36f),new Vector3(center,.018f,pz+roadWidth*.36f));
+                }
+            }
+        }
+        for(int x=0;x<=blocksX;x++)
+        {
+            float px=-halfX+roadWidth*.5f+x*(blockSize+roadWidth);
+            for(float z=-halfZ+4f;z<halfZ-2f;z+=9f)
+                AddPaintQuad(vertices,triangles,new Vector3(px-.07f,.019f,z),new Vector3(px+.07f,.019f,z),new Vector3(px+.07f,.019f,z+3.8f),new Vector3(px-.07f,.019f,z+3.8f));
+        }
+        for(int z=0;z<=blocksZ;z++)
+        {
+            float pz=-halfZ+roadWidth*.5f+z*(blockSize+roadWidth);
+            for(float x=-halfX+4f;x<halfX-2f;x+=9f)
+                AddPaintQuad(vertices,triangles,new Vector3(x,.019f,pz-.07f),new Vector3(x+3.8f,.019f,pz-.07f),new Vector3(x+3.8f,.019f,pz+.07f),new Vector3(x,.019f,pz+.07f));
+        }
+        if(vertices.Count==0)return;
+        GameObject paint=new GameObject("UnifiedRoadMarkings"); paint.transform.SetParent(transform,false);
+        Mesh mesh=new Mesh(); mesh.name="CityRoadPaint";
+        mesh.indexFormat=vertices.Count>65000?UnityEngine.Rendering.IndexFormat.UInt32:UnityEngine.Rendering.IndexFormat.UInt16;
+        mesh.SetVertices(vertices); mesh.SetTriangles(triangles,0); mesh.RecalculateNormals();
+        paint.AddComponent<MeshFilter>().sharedMesh=mesh;
+        MeshRenderer renderer=paint.AddComponent<MeshRenderer>(); renderer.sharedMaterial=roadMarking;
+        renderer.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off; renderer.receiveShadows=false;
+        generated.Add(paint);
+    }
+
+    static void AddPaintQuad(List<Vector3> vertices,List<int> triangles,Vector3 a,Vector3 b,Vector3 c,Vector3 d)
+    {
+        int i=vertices.Count; vertices.Add(a);vertices.Add(b);vertices.Add(c);vertices.Add(d);
+        triangles.Add(i);triangles.Add(i+2);triangles.Add(i+1);triangles.Add(i);triangles.Add(i+3);triangles.Add(i+2);
+    }
+
+    void AddArchitecturalDetails(Transform building,float width,float height,float depth,Material shell)
+    {
+        Material trim=concrete!=null?concrete:shell;
+        MakeChildCube(building,"FacadePlinth",new Vector3(0,-height*.5f+.42f,0),new Vector3(width+.16f,.84f,depth+.16f),trim);
+        MakeChildCube(building,"FacadeCrown",new Vector3(0,height*.5f-.42f,0),new Vector3(width+.28f,.34f,depth+.28f),trim);
+        for(int side=-1;side<=1;side+=2)
+            MakeChildCube(building,"VerticalFacadeRib",new Vector3(side*(width*.5f-.48f),0,depth*.505f),new Vector3(.16f,height-.9f,.16f),trim);
+        if(height>34f && Random.value>.38f)
+        {
+            int floors=Mathf.Min(5,Mathf.FloorToInt(height/13f));
+            for(int floor=1;floor<=floors;floor++)
+            {
+                float y=-height*.5f+floor*11.5f;
+                MakeChildCube(building,"BalconySlab",new Vector3(0,y,depth*.5f+.32f),new Vector3(width*.62f,.12f,.72f),trim);
+                MakeChildCube(building,"BalconyRail",new Vector3(0,y+.42f,depth*.5f+.62f),new Vector3(width*.62f,.055f,.055f),windowMaterial!=null?windowMaterial:trim);
+            }
+        }
+        if(Random.value>.62f)
+            MakeChildCube(building,"StorefrontSignBand",new Vector3(0,-height*.5f+4.5f,depth*.505f),new Vector3(width*.72f,.72f,.16f),roadMarking!=null?roadMarking:trim);
+    }
+
     void ConfigureDaylightAtmosphere()
     {
         // Soft blue distance haze gives the skyline depth while remaining inexpensive on Quest.
