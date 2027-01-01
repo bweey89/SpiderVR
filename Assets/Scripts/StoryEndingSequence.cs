@@ -11,6 +11,7 @@ public class StoryEndingSequence : MonoBehaviour
     public float creditsDuration = 42f;
     float startedAt = -1f;
     bool finished;
+    float finishedAt = -1f;
     InputDevice leftController, rightController;
     bool leftWasPressed, rightWasPressed;
 
@@ -45,8 +46,13 @@ public class StoryEndingSequence : MonoBehaviour
 
     void Update()
     {
-        if (startedAt < 0f || finished) return;
-        if (Time.unscaledTime - startedAt >= creditsDuration) finished = true;
+        if (startedAt < 0f) return;
+        if (finished)
+        {
+            if (Time.unscaledTime - finishedAt >= 6f) enabled = false;
+            return;
+        }
+        if (Time.unscaledTime - startedAt >= creditsDuration) FinishCredits();
         if (!leftController.isValid) leftController = InputDevices.GetDeviceAtXRNode(XRNode.LeftHand);
         if (!rightController.isValid) rightController = InputDevices.GetDeviceAtXRNode(XRNode.RightHand);
         bool leftPressed = false, rightPressed = false;
@@ -55,9 +61,16 @@ public class StoryEndingSequence : MonoBehaviour
         // Any controller's primary button skips the credits; no legacy keyboard input is used
         // because the Quest build intentionally enables the new Input System only.
         if ((leftPressed && !leftWasPressed) || (rightPressed && !rightWasPressed))
-            finished = true;
+            FinishCredits();
         leftWasPressed = leftPressed;
         rightWasPressed = rightPressed;
+    }
+
+    void FinishCredits()
+    {
+        if (finished) return;
+        finished = true;
+        finishedAt = Time.unscaledTime;
     }
 
     void OnGUI()
