@@ -101,9 +101,8 @@ public class TrainStopSequence : MonoBehaviour
         status = "PULL! " + presses + " / " + pressesRequired;
         if (presses % 5 == 0)
         {
-            Handheld.Vibrate();
-            var driver=GetComponent<Quest2NativeXRDriver>();
-            if (driver) driver.SendMessage("TrainStopHaptic", SendMessageOptions.DontRequireReceiver);
+            if (left.isValid) left.SendHapticImpulse(0u, .55f, .08f);
+            if (right.isValid) right.SendHapticImpulse(0u, .55f, .08f);
         }
     }
 
