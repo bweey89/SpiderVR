@@ -15,7 +15,7 @@ public class TrainStopSequence : MonoBehaviour
     InputDevice left, right;
     Transform trainRoot;
     int presses;
-    bool leftWas, rightWas, active, completed;
+    bool leftWas, rightWas, active, completed, wasTrainMission;
     float trainDistance;
     string status = " ";
 
@@ -33,15 +33,24 @@ public class TrainStopSequence : MonoBehaviour
 
     void Update()
     {
-        if (completed) return;
         if (!left.isValid || !right.isValid) RefreshDevices();
         if (!campaign) campaign = FindObjectOfType<StoryCampaignDirector>();
-        if (!campaign || !campaign.MissionActive || campaign.CurrentMission == null ||
-            campaign.CurrentMission.id != "epilogue_14_train")
+        bool trainMission = campaign && campaign.MissionActive && campaign.CurrentMission != null &&
+            campaign.CurrentMission.id == "epilogue_14_train";
+        if (!trainMission)
         {
             if (active) CleanupTrain();
+            wasTrainMission = false;
+            completed = false;
             return;
         }
+        if (!wasTrainMission)
+        {
+            completed = false;
+            presses = 0;
+            wasTrainMission = true;
+        }
+        if (completed) return;
         if (!active) BeginTrain();
 
         bool l=false, r=false;
