@@ -196,7 +196,7 @@ public class BossCombatant : MonoBehaviour
         Shader shader = Shader.Find("Sprites/Default");
         if (!shader) shader = Shader.Find("Unlit/Color");
         line.material = new Material(shader);
-        Color warningColor = new Color(1f, .12f, .035f, 1f);
+        Color warningColor = BossColor();
         line.startColor = warningColor;
         line.endColor = warningColor;
         float y = .08f;
@@ -206,6 +206,8 @@ public class BossCombatant : MonoBehaviour
             line.SetPosition(i, new Vector3(center.x + Mathf.Cos(angle) * radius, y,
                 center.z + Mathf.Sin(angle) * radius));
         }
+        BossAttackTelegraph pulse = warning.AddComponent<BossAttackTelegraph>();
+        pulse.Initialize(line, warningColor, duration);
         return warning;
     }
 
