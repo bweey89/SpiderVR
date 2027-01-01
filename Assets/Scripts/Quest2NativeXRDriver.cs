@@ -14,9 +14,46 @@ public class Quest2NativeXRDriver : MonoBehaviour
     CharacterController motor; InputDevice hmd,left,right; float nextTurn,lookPitch; Vector3 velocity,leftAnchor,rightAnchor;
     Transform leftArmVisual,rightArmVisual;
     Quaternion leftArmBaseRotation,rightArmBaseRotation;
+    AudioSource feedbackAudio;
+    AudioClip webShotClip, swingLoopClip, landingClip, punchClip;
+    bool swingAudioPlaying;
     bool leftArmBaseCached,rightArmBaseCached;
     float leftWebShotAt=-10f,rightWebShotAt=-10f,landingAt=-10f,takeoffAt=-10f; bool leftAttached,rightAttached,leftGripWas,rightGripWas,leftTriggerWas,rightTriggerWas,leftShotValid,rightShotValid,leftPrimaryWas,rightPrimaryWas,leftSecondaryWas,rightSecondaryWas,leftStickClickWas,rightBWas; float leftSecondaryDownAt; bool leftSecondaryLongHandled; float rightBDownAt; bool rightBLongHandled; VRInteractableProp heldProp; Vector3 previousPropTarget;
-    void Awake(){motor=GetComponent<CharacterController>();if(!aerialTricks)aerialTricks=GetComponent<AerialTrickController>();var identity=GetComponent<SpiderVRIdentityAndMap>();if(!identity)identity=gameObject.AddComponent<SpiderVRIdentityAndMap>();if(!identity.playerHead)identity.playerHead=head;if(!GetComponent<TrainStopSequence>())gameObject.AddComponent<TrainStopSequence>();RefreshDevices();}
+    void Awake()
+    {
+        motor=GetComponent<CharacterController>();
+        if(!aerialTricks)aerialTricks=GetComponent<AerialTrickController>();
+        var identity=GetComponent<SpiderVRIdentityAndMap>();
+        if(!identity)identity=gameObject.AddComponent<SpiderVRIdentityAndMap>();
+        if(!identity.playerHead)identity.playerHead=head;
+        if(!GetComponent<TrainStopSequence>())gameObject.AddComponent<TrainStopSequence>();
+        RefreshDevices();
+        feedbackAudio=GetComponent<AudioSource>();
+        if(!feedbackAudio)feedbackAudio=gameObject.AddComponent<AudioSource>();
+        feedbackAudio.playOnAwake=false; feedbackAudio.loop=false; feedbackAudio.spatialBlend=0f; feedbackAudio.volume=.42f;
+        webShotClip=MakeFeedbackClip("SpiderVR_WebShot",.22f,720f,260f,true);
+        swingLoopClip=MakeFeedbackClip("SpiderVR_SwingAir",.55f,105f,105f,false);
+        landingClip=MakeFeedbackClip("SpiderVR_Landing",.18f,145f,65f,true);
+        punchClip=MakeFeedbackClip("SpiderVR_Punch",.13f,190f,70f,true);
+    }
+    static AudioClip MakeFeedbackClip(string clipName,float duration,float startFrequency,float endFrequency,bool decay)
+    {
+        const int rate=22050;
+        int count=Mathf.Max(64,Mathf.RoundToInt(rate*duration));
+        float[] samples=new float[count];
+        for(int i=0;i<count;i++)
+        {
+            float t=i/(float)rate;
+            float progress=i/(float)count;
+            float frequency=Mathf.Lerp(startFrequency,endFrequency,progress);
+            float wave=Mathf.Sin(2f*Mathf.PI*frequency*t)+.28f*Mathf.Sin(2f*Mathf.PI*frequency*2.03f*t);
+            float envelope=decay?Mathf.Exp(-progress*7f):Mathf.Min(1f,Mathf.Min(i/180f,(count-i)/180f));
+            samples[i]=wave*envelope*.22f;
+        }
+        AudioClip clip=AudioClip.Create(clipName,count,1,rate,false);
+        clip.SetData(samples,0);
+        return clip;
+    }
     void OnEnable(){RefreshDevices();Application.onBeforeRender+=TrackPoses;}
     void OnDisable(){Application.onBeforeRender-=TrackPoses;}
     void LateUpdate()
@@ -85,7 +122,11 @@ public class Quest2NativeXRDriver : MonoBehaviour
         if(!groundedBeforeMove && (moveFlags&CollisionFlags.Below)!=0)
         {
             float impact = Mathf.Clamp01(Mathf.Abs(velocity.y)/18f);
-            if(impact > .18f) ProceduralCombatVFX.Burst(transform.position + Vector3.up*.08f, new Color(.72f,.78f,.86f), .25f + impact*.55f);
+            if(impact > .18f)
+            {
+                ProceduralCombatVFX.Burst(transform.position + Vector3.up*.08f, new Color(.72f,.78f,.86f), .25f + impact*.55f);
+                if(feedbackAudio&&landingClip)feedbackAudio.PlayOneShot(landingClip,.55f);
+            }
             if(impact > .28f) { PulseHaptics(left,.22f,.07f); PulseHaptics(right,.22f,.07f); }
             landingAt = Time.time;
             velocity.y = -1.5f;
@@ -93,6 +134,18 @@ public class Quest2NativeXRDriver : MonoBehaviour
         bool wasSwinging=leftAttached||rightAttached;
         HandleGrip(left,leftHand,ref leftAttached,ref leftAnchor,ref leftGripWas,leftWeb);
         HandleGrip(right,rightHand,ref rightAttached,ref rightAnchor,ref rightGripWas,rightWeb);
+        bool swingingNow=leftAttached||rightAttached;
+        if(feedbackAudio)
+        {
+            if(swingingNow&&!swingAudioPlaying)
+            {
+                feedbackAudio.clip=swingLoopClip; feedbackAudio.loop=true; feedbackAudio.Play(); swingAudioPlaying=true;
+            }
+            else if(!swingingNow&&swingAudioPlaying)
+            {
+                feedbackAudio.Stop(); feedbackAudio.loop=false; swingAudioPlaying=false;
+            }
+        }
         HandleThrowableProps();
         bool lt=false,rt=false;if(left.isValid)left.TryGetFeatureValue(CommonUsages.triggerButton,out lt);if(right.isValid)right.TryGetFeatureValue(CommonUsages.triggerButton,out rt);
         if(lt&&!leftTriggerWas)ShootWeb(leftHand,ref leftShotValid,ref leftAnchor,left);
@@ -146,6 +199,7 @@ public class Quest2NativeXRDriver : MonoBehaviour
         if(Physics.Raycast(hand.position,hand.forward,out RaycastHit hit,webRange,webAnchorMask,QueryTriggerInteraction.Ignore)){
             anchor=hit.point;shotValid=true;
             ProceduralCombatVFX.Burst(hand.position + hand.forward*.22f, Color.white, .2f);
+            if(feedbackAudio&&webShotClip)feedbackAudio.PlayOneShot(webShotClip,.72f);
             if (hand == leftHand) leftWebShotAt = Time.time; else rightWebShotAt = Time.time;
             PulseHaptics(device,.58f,.09f);bool grip=false;if(device.isValid)device.TryGetFeatureValue(CommonUsages.gripButton,out grip);if(grip){if(hand==leftHand)leftAttached=true;else rightAttached=true;}}
     }
@@ -203,6 +257,7 @@ public class Quest2NativeXRDriver : MonoBehaviour
     void Punch(Transform hand)
     {
         if(!hand)return;
+        if(feedbackAudio&&punchClip)feedbackAudio.PlayOneShot(punchClip,.6f);
         BossCombatant boss=null;
         foreach(var c in Physics.OverlapSphere(hand.position,.3f,~0,QueryTriggerInteraction.Ignore)){boss=c.GetComponentInParent<BossCombatant>();if(boss)break;}
         if(!boss&&Physics.SphereCast(hand.position,.22f,hand.forward,out RaycastHit hit,2.5f,~0,QueryTriggerInteraction.Ignore))boss=hit.collider.GetComponentInParent<BossCombatant>();
