@@ -94,19 +94,19 @@ public static class SpiderVRSceneBuilder
     static void BuildCity()
     {
         BaseScene("CityPrototype");
-        Material cityAsphalt = MakeCityMaterial("City_Asphalt", new Color(.12f,.15f,.19f));
-        Material citySidewalk = MakeCityMaterial("City_Sidewalk", new Color(.42f,.44f,.46f));
-        Material cityGlass = MakeCityMaterial("City_Glass", new Color(.10f,.24f,.34f), .25f);
-        Material cityBrick = MakeCityMaterial("City_Brick", new Color(.40f,.22f,.18f));
-        Material cityConcrete = MakeCityMaterial("City_Concrete", new Color(.43f,.46f,.49f));
-        Material cityWindows = MakeCityMaterial("City_Windows", new Color(.16f,.48f,.66f), .18f);
+        Material cityAsphalt = MakeCityMaterial("City_Asphalt", new Color(.065f,.082f,.105f), .12f);
+        Material citySidewalk = MakeCityMaterial("City_Sidewalk", new Color(.34f,.37f,.40f));
+        Material cityGlass = MakeCityMaterial("City_Glass", new Color(.045f,.105f,.17f), .42f);
+        Material cityBrick = MakeCityMaterial("City_Brick", new Color(.31f,.135f,.115f));
+        Material cityConcrete = MakeCityMaterial("City_Concrete", new Color(.31f,.35f,.40f));
+        Material cityWindows = MakeCityMaterial("City_Windows", new Color(.075f,.23f,.34f), .28f);
         if (cityWindows.HasProperty("_EmissionColor"))
         {
             cityWindows.EnableKeyword("_EMISSION");
-            cityWindows.SetColor("_EmissionColor", new Color(.035f,.11f,.16f));
+            cityWindows.SetColor("_EmissionColor", new Color(.08f,.19f,.28f));
         }
-        Material cityMarkings = MakeCityMaterial("City_RoadMarkings", new Color(.92f,.78f,.42f));
-        Material cityProps = MakeCityMaterial("City_StreetProps", new Color(.24f,.29f,.32f));
+        Material cityMarkings = MakeCityMaterial("City_RoadMarkings", new Color(.86f,.88f,.84f));
+        Material cityProps = MakeCityMaterial("City_StreetProps", new Color(.14f,.18f,.22f));
         var ground=GameObject.CreatePrimitive(PrimitiveType.Cube); ground.name="CityGround"; ground.transform.position=new Vector3(0,-.55f,0); ground.transform.localScale=new Vector3(540,1,540); ground.GetComponent<Renderer>().sharedMaterial=citySidewalk;
         var gen=new GameObject("CityGenerator");
         var city=gen.AddComponent<PlayableCityEnvironment>();
@@ -157,7 +157,7 @@ public static class SpiderVRSceneBuilder
         camera.AddComponent<PlayerCombatHealth>();
         var defeat=camera.AddComponent<PlayerDefeatHandler>(); defeat.health=camera.GetComponent<PlayerCombatHealth>(); defeat.checkpoint=checkpoint.transform;
         var head=new GameObject("TrackedHead"); head.transform.SetParent(camera.transform,false); head.transform.localPosition=new Vector3(0,1.65f,0);
-        var hmdCamera=head.AddComponent<Camera>(); hmdCamera.tag="MainCamera"; hmdCamera.nearClipPlane=.06f; hmdCamera.fieldOfView=78f; head.AddComponent<AudioListener>();
+        var hmdCamera=head.AddComponent<Camera>(); hmdCamera.tag="MainCamera"; hmdCamera.nearClipPlane=.06f; hmdCamera.farClipPlane=450f; hmdCamera.fieldOfView=78f; hmdCamera.allowHDR=false; hmdCamera.allowMSAA=true; head.AddComponent<AudioListener>();
         var recovery=camera.AddComponent<PlayerFallRecovery>(); recovery.rigRoot=camera.transform; recovery.head=head.transform; recovery.checkpoint=checkpoint.transform;
         var leftHand=new GameObject("LeftControllerAnchor"); leftHand.transform.SetParent(camera.transform,false); leftHand.transform.localPosition=new Vector3(-.28f,1.15f,.35f);
         var rightHand=new GameObject("RightControllerAnchor"); rightHand.transform.SetParent(camera.transform,false); rightHand.transform.localPosition=new Vector3(.28f,1.15f,.35f);
