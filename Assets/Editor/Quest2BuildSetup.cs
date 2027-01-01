@@ -76,6 +76,7 @@ public static class Quest2BuildSetup
     /// <summary>Unity Build Automation "Pre-Export Method": Quest2BuildSetup.PreExport</summary>
     public static void PreExport()
     {
+        HomecomingTechSuitImport.Prepare();
         SpiderVRHumanoidModelImporter.RebuildCharacterPrefabs();
         SpiderVRSceneBuilder.BuildScenes();
         Configure();
