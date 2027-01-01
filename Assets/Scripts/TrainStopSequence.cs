@@ -17,6 +17,8 @@ public class TrainStopSequence : MonoBehaviour
     int presses;
     bool leftWas, rightWas, active, completed, wasTrainMission;
     float trainDistance;
+    Vector3 trainStartPosition, trainDirection;
+    float finishMessageUntil;
     string status = " ";
 
     void Awake()
@@ -65,8 +67,10 @@ public class TrainStopSequence : MonoBehaviour
         leftWas=l; rightWas=r;
 
         trainDistance -= trainSpeed * Time.deltaTime * (1f - Mathf.Clamp01((float)presses / pressesRequired) * .92f);
-        trainRoot.position = transform.position + transform.forward * Mathf.Max(3f, trainDistance) + Vector3.down * 1.2f;
-        trainRoot.rotation = Quaternion.LookRotation(-transform.forward, Vector3.up);
+        trainDistance = Mathf.Max(3.1f, trainDistance);
+        // Keep the train on a fixed world-space track instead of making it follow the player's head.
+        trainRoot.position = trainStartPosition + trainDirection * (trainStartDistance - trainDistance);
+        trainRoot.rotation = Quaternion.LookRotation(-trainDirection, Vector3.up);
         if (trainDistance <= 3.1f && presses < pressesRequired)
         {
             status = "The train is too close! Keep pulling the triggers!";
@@ -79,9 +83,14 @@ public class TrainStopSequence : MonoBehaviour
     {
         active=true; presses=0; trainDistance=trainStartDistance;
         leftWas=rightWas=false;
+        trainDirection = -transform.forward;
+        trainDirection.y = 0f;
+        if (trainDirection.sqrMagnitude < .01f) trainDirection = Vector3.back;
+        trainDirection.Normalize();
+        trainStartPosition = transform.position - trainDirection * trainStartDistance + Vector3.down * 1.2f;
         trainRoot = new GameObject("SpiderVR_RescueTrain").transform;
-        trainRoot.position = transform.position + transform.forward * trainStartDistance + Vector3.down * 1.2f;
-        trainRoot.rotation = Quaternion.LookRotation(-transform.forward, Vector3.up);
+        trainRoot.position = trainStartPosition;
+        trainRoot.rotation = Quaternion.LookRotation(-trainDirection, Vector3.up);
         BuildTrain(trainRoot);
         status = "A runaway train! SPAM LEFT OR RIGHT TRIGGER!";
     }
@@ -101,6 +110,7 @@ public class TrainStopSequence : MonoBehaviour
     void FinishTrain()
     {
         completed=true;
+        finishMessageUntil = Time.unscaledTime + 5f;
         status="TRAIN STOPPED! Everyone is safe.";
         if (campaign) campaign.CompleteCurrentMission();
         if (trainRoot) trainRoot.localScale *= .98f;
@@ -135,6 +145,17 @@ public class TrainStopSequence : MonoBehaviour
 
     void OnGUI()
     {
+        if (Time.unscaledTime < finishMessageUntil)
+        {
+            GUIStyle success = new GUIStyle(GUI.skin.box);
+            success.fontSize = 26;
+            success.fontStyle = FontStyle.Bold;
+            success.alignment = TextAnchor.MiddleCenter;
+            success.normal.textColor = new Color(.35f, 1f, .55f);
+            GUI.Box(new Rect(Screen.width * .5f - 240f, Screen.height - 170f, 480f, 110f),
+                "TRAIN STOPPED!\nEveryone is safe. Mission complete!", success);
+            return;
+        }
         if(!active || completed) return;
         GUIStyle style=new GUIStyle(GUI.skin.box);
         style.fontSize=24; style.alignment=TextAnchor.MiddleCenter;
