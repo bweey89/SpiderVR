@@ -163,7 +163,8 @@ public static class SpiderVRSceneBuilder
         var rightHand=new GameObject("RightControllerAnchor"); rightHand.transform.SetParent(camera.transform,false); rightHand.transform.localPosition=new Vector3(.28f,1.15f,.35f);
         // One coherent first-person suit rig only. The old scene stacked three separate
         // arm/wrist builders, which made the hands look like bulky guns and duplicated cuffs.
-        var blockoutSuit=camera.AddComponent<ProceduralSpiderSuitBuilder>(); blockoutSuit.buildOnStart=true; blockoutSuit.leftAnchor=leftHand.transform; blockoutSuit.rightAnchor=rightHand.transform; blockoutSuit.playerCamera=hmdCamera;
+        var blockoutSuit=camera.AddComponent<ProceduralSpiderSuitBuilder>(); blockoutSuit.buildOnStart=true; blockoutSuit.buildTrackedArms=false; blockoutSuit.leftAnchor=leftHand.transform; blockoutSuit.rightAnchor=rightHand.transform; blockoutSuit.playerCamera=hmdCamera;
+        var gloveBuilder=camera.AddComponent<TrackedSpiderGloveBuilder>(); gloveBuilder.leftAnchor=leftHand.transform; gloveBuilder.rightAnchor=rightHand.transform;
         var suitSelector=camera.AddComponent<VRSuitSelector>(); suitSelector.progression=progression;
         var symbiote=camera.AddComponent<SymbioteVRAbility>(); symbiote.progression=progression;
         var desktop=camera.AddComponent<PrototypePlayerController>(); desktop.view=head.transform;
@@ -206,7 +207,8 @@ public static class SpiderVRSceneBuilder
         var left=new GameObject("LeftControllerAnchor").transform; left.SetParent(player.transform,false); left.localPosition=new Vector3(-.28f,1.15f,.35f);
         var right=new GameObject("RightControllerAnchor").transform; right.SetParent(player.transform,false); right.localPosition=new Vector3(.28f,1.15f,.35f);
         // Use one coherent tracked suit rig in the arena; don't stack the old weapon-like arm builder.
-        var blockoutSuit=player.AddComponent<ProceduralSpiderSuitBuilder>(); blockoutSuit.buildOnStart=true; blockoutSuit.leftAnchor=left; blockoutSuit.rightAnchor=right; blockoutSuit.playerCamera=cam;
+        var blockoutSuit=player.AddComponent<ProceduralSpiderSuitBuilder>(); blockoutSuit.buildOnStart=true; blockoutSuit.buildTrackedArms=false; blockoutSuit.leftAnchor=left; blockoutSuit.rightAnchor=right; blockoutSuit.playerCamera=cam;
+        var gloveBuilder=player.AddComponent<TrackedSpiderGloveBuilder>(); gloveBuilder.leftAnchor=left; gloveBuilder.rightAnchor=right;
         var suitSelector=player.AddComponent<VRSuitSelector>(); suitSelector.progression=progression;
         var symbiote=player.AddComponent<SymbioteVRAbility>(); symbiote.progression=progression;
         var fall=player.AddComponent<PlayerFallRecovery>(); fall.rigRoot=player.transform; fall.head=head.transform; fall.checkpoint=checkpoint.transform; fall.fallHeight=-8f;
