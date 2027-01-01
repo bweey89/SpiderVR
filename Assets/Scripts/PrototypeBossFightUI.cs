@@ -52,6 +52,7 @@ public class PrototypeBossFightUI : MonoBehaviour
             return;
         }
 
+        selectedOptionalIndex = campaign.OptionalIndex;
         if (campaign.onMissionCompleted != null) campaign.onMissionCompleted.AddListener(OnMissionCompleted);
         Vector3 point = player.position + player.forward * 9f;
         point.y = 0f;
@@ -111,7 +112,7 @@ public class PrototypeBossFightUI : MonoBehaviour
         if (!activeWasOptional) return;
         activeWasOptional = false;
         if (campaign && campaign.optionalMissions != null && campaign.optionalMissions.Length > 0)
-            selectedOptionalIndex = (selectedOptionalIndex + 1) % campaign.optionalMissions.Length;
+            selectedOptionalIndex = campaign.OptionalIndex;
     }
 
     void OnDestroy()
