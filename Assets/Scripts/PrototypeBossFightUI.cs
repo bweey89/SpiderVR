@@ -372,13 +372,13 @@ public class PrototypeBossFightUI : MonoBehaviour
     void OnGUI()
     {
         GUI.color = Color.white;
-        GUI.Box(new Rect(16, 16, 410, showHelp ? 300 : 190), "SPIDER-MAN VR // CITY" );
+        GUI.Box(new Rect(16, 16, 410, showHelp ? 350 : 190), "SPIDER-MAN VR // CITY" );
         GUI.Label(new Rect(30, 46, 370, 22), "MODE: " + (campaign && campaign.MissionActive ? "STORY MISSION" : "FREE ROAM"));
         if (campaign && campaign.CurrentMission != null)
             GUI.Label(new Rect(30, 70, 370, 22), "NEXT: " + campaign.CurrentMission.title);
         else GUI.Label(new Rect(30, 70, 370, 22), "STORY CAMPAIGN COMPLETE");
         GUI.Label(new Rect(30, 96, 375, 70), notice);
-        if (arenaPortal && player) GUI.Label(new Rect(30, 315, 375, 20), "BOSS ARENA GATE: " + Mathf.CeilToInt(Vector3.Distance(player.position, arenaMarker.transform.position)) + "m — press right Y near the red beacon.");
+        if (arenaPortal && player) GUI.Label(new Rect(30, 315, 375, 20), "BOSS ARENA GATE: " + Mathf.CeilToInt(Vector3.Distance(player.position, arenaMarker.transform.position)) + "m — press B near the red beacon.");
 
         if (campaign && player && storyPoint && !campaign.MissionActive && campaign.CurrentMission != null)
         {
@@ -397,10 +397,12 @@ public class PrototypeBossFightUI : MonoBehaviour
 
         if (showHelp)
         {
-            GUI.Label(new Rect(30, 238, 375, 18), "WASD move • Mouse look • Space jump • F/Q punch");
-            GUI.Label(new Rect(30, 256, 375, 18), "Shift sprint • E interact / talk • R tease • Tab help");
-            GUI.Label(new Rect(30, 274, 375, 18), "Free Roam is always available; story missions are optional.");
-            GUI.Label(new Rect(30, 292, 375, 18), "Left Y: change unlocked suit • Left stick click: Symbiote burst.");
+            GUI.Label(new Rect(30, 238, 375, 18), "QUEST: Sticks move/turn • Triggers shoot webs • Grip reels");
+            GUI.Label(new Rect(30, 256, 375, 18), "A/X punch • B tap interact • Hold B for voice");
+            GUI.Label(new Rect(30, 274, 375, 18), "Left Y: cycle suit • Hold Y: toggle mask • Left stick click: Symbiote");
+            GUI.Label(new Rect(30, 292, 375, 18), "Right stick click: aerial trick • B near blue beacon: start mission");
+            GUI.Label(new Rect(30, 310, 375, 18), "PC: WASD/mouse • Space jump • E interact • Shift sprint • Tab help");
+            GUI.Label(new Rect(30, 328, 375, 18), "Free Roam is always available; story missions are optional.");
         }
     }
 }
