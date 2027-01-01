@@ -16,8 +16,10 @@ public class PrototypeBossFightUI : MonoBehaviour
 
     BossCombatant boss;
     Transform storyPoint;
+    Transform optionalPoint;
     Transform objectivePoint;
     GameObject storyMarker;
+    GameObject optionalMarker;
     GameObject objectiveMarker;
     GameObject arenaMarker;
     BossArenaPortal arenaPortal;
@@ -25,6 +27,8 @@ public class PrototypeBossFightUI : MonoBehaviour
     bool showHelp = true;
     bool missionCleared;
     bool objectiveActive;
+    int selectedOptionalIndex;
+    bool activeWasOptional;
 
     bool InArena => SceneManager.GetActiveScene().name == "BossArena";
 
@@ -48,10 +52,15 @@ public class PrototypeBossFightUI : MonoBehaviour
             return;
         }
 
+        if (campaign.onMissionCompleted != null) campaign.onMissionCompleted.AddListener(OnMissionCompleted);
         Vector3 point = player.position + player.forward * 9f;
         point.y = 0f;
         storyMarker = CreateBeacon("STORY MODE — MISSION START", point, new Color(.15f,.65f,1f));
         storyPoint = storyMarker.transform;
+        Vector3 sidePoint = point + player.right * 13f;
+        sidePoint.y = 0f;
+        optionalMarker = CreateBeacon("OPTIONAL VILLAIN CASE FILES", sidePoint, new Color(.72f,.28f,1f));
+        optionalPoint = optionalMarker.transform;
         if (!InArena)
         {
         Vector3 arenaPos = player.position + new Vector3(5f, 0f, -10f); arenaPos.y = 0f;
@@ -65,6 +74,7 @@ public class PrototypeBossFightUI : MonoBehaviour
     void Update()
     {
         if (storyMarker) storyMarker.transform.Rotate(0f, 35f * Time.deltaTime, 0f, Space.World);
+        if (optionalMarker) optionalMarker.transform.Rotate(0f, 42f * Time.deltaTime, 0f, Space.World);
         if (objectiveMarker) objectiveMarker.transform.Rotate(0f, 55f * Time.deltaTime, 0f, Space.World);
         if (arenaMarker) arenaMarker.transform.Rotate(0f, 45f * Time.deltaTime, 0f, Space.World);
 
@@ -89,15 +99,39 @@ public class PrototypeBossFightUI : MonoBehaviour
                Vector3.Distance(player.position, storyPoint.position) <= interactionRadius;
     }
 
+    bool CanStartOptionalAtBeacon()
+    {
+        return campaign && player && optionalPoint && !campaign.MissionActive && !boss &&
+               campaign.optionalMissions != null && campaign.optionalMissions.Length > 0 &&
+               Vector3.Distance(player.position, optionalPoint.position) <= interactionRadius;
+    }
+
+    void OnMissionCompleted(string message)
+    {
+        if (!activeWasOptional) return;
+        activeWasOptional = false;
+        if (campaign && campaign.optionalMissions != null && campaign.optionalMissions.Length > 0)
+            selectedOptionalIndex = (selectedOptionalIndex + 1) % campaign.optionalMissions.Length;
+    }
+
+    void OnDestroy()
+    {
+        if (campaign && campaign.onMissionCompleted != null)
+            campaign.onMissionCompleted.RemoveListener(OnMissionCompleted);
+    }
+
     public void StartMission()
     {
-        if (!CanStartAtBeacon())
+        bool optionalStart = CanStartOptionalAtBeacon();
+        if (!CanStartAtBeacon() && !optionalStart)
         {
-            notice = "Visit the blue STORY MODE beacon and press INTERACT to begin the next mission.";
+            notice = "Visit the blue STORY MODE beacon or purple OPTIONAL CASE FILES beacon and press B to interact.";
             return;
         }
 
-        StoryCampaignDirector.MissionEntry mission = campaign.CurrentMission;
+        StoryCampaignDirector.MissionEntry mission = optionalStart
+            ? campaign.optionalMissions[selectedOptionalIndex]
+            : campaign.CurrentMission;
         if (mission == null) return;
         missionCleared = false;
         if (InArena && !mission.hasBoss)
@@ -105,7 +139,9 @@ public class PrototypeBossFightUI : MonoBehaviour
             notice = "This chapter takes place in the city. Use the green EXIT TO CITY portal.";
             return;
         }
-        campaign.StartCurrentMission();
+        activeWasOptional = optionalStart;
+        if (optionalStart) campaign.StartOptionalMission(selectedOptionalIndex);
+        else campaign.StartCurrentMission();
 
         if (!mission.hasBoss)
         {
@@ -127,7 +163,7 @@ public class PrototypeBossFightUI : MonoBehaviour
         Vector3 spawn = (optionalStart ? optionalPoint.position : storyPoint.position) + Vector3.forward * (InArena ? 9f : spawnDistance);
         spawn.y = 0f;
         GameObject root = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-        root.name = "CHAPTER_" + (campaign.CurrentIndex + 1) + "_" + mission.boss + "_Boss";
+        root.name = (optionalStart ? "OPTIONAL_CASE_" + (selectedOptionalIndex + 1) : "CHAPTER_" + (campaign.CurrentIndex + 1)) + "_" + mission.boss + "_Boss";
         root.transform.position = spawn;
         root.transform.localScale = new Vector3(1.25f, 1.15f, 1.25f);
         Renderer renderer = root.GetComponent<Renderer>();
@@ -139,7 +175,7 @@ public class PrototypeBossFightUI : MonoBehaviour
         boss.bossType = mission.boss;
         boss.target = player;
         // The later campaign bosses become tougher, more aggressive and less predictable.
-        int chapter = campaign.CurrentIndex;
+        int chapter = optionalStart ? selectedOptionalIndex : campaign.CurrentIndex;
         float difficulty = Mathf.Clamp(chapter * .018f, 0f, 1.15f);
         boss.ConfigureEncounter(560f + chapter * 17f,
             17f + chapter * .42f,
@@ -172,7 +208,8 @@ public class PrototypeBossFightUI : MonoBehaviour
         Destroy(boss.gameObject);
         boss = null;
         if (campaign) campaign.AbortMission();
-        notice = "You were defeated. Return to the blue STORY MODE beacon to retry the fight.";
+        activeWasOptional = false;
+        notice = "You were defeated. Return to the blue STORY MODE beacon or purple OPTIONAL CASE FILES beacon to retry.";
     }
 
     void CompleteStreetMission()
@@ -256,7 +293,7 @@ public class PrototypeBossFightUI : MonoBehaviour
             if (d < best) { best = d; nearest = p; }
         }
         if (nearest != null && nearest.CanEnter) { SaveProgress(); nearest.Enter(); return; }
-        if (CanStartAtBeacon())
+        if (CanStartAtBeacon() || CanStartOptionalAtBeacon())
         {
             StartMission();
             return;
@@ -378,7 +415,7 @@ public class PrototypeBossFightUI : MonoBehaviour
     void OnGUI()
     {
         GUI.color = Color.white;
-        GUI.Box(new Rect(16, 16, 410, showHelp ? 350 : 190), "SPIDER-MAN VR // CITY" );
+        GUI.Box(new Rect(16, 16, 410, showHelp ? 410 : 190), "SPIDER-MAN VR // CITY" );
         GUI.Label(new Rect(30, 46, 370, 22), "MODE: " + (campaign && campaign.MissionActive ? "STORY MISSION" : "FREE ROAM"));
         if (campaign && campaign.CurrentMission != null)
             GUI.Label(new Rect(30, 70, 370, 22), "NEXT: " + campaign.CurrentMission.title);
@@ -401,14 +438,26 @@ public class PrototypeBossFightUI : MonoBehaviour
         else if (boss)
             GUI.Label(new Rect(30, 170, 375, 20), boss.bossType + " HP: " + Mathf.CeilToInt(boss.CurrentHealth) + " / " + boss.maxHealth + "  PHASE " + boss.Phase);
 
+        if (campaign && player && optionalPoint && !campaign.MissionActive && campaign.optionalMissions != null && campaign.optionalMissions.Length > 0)
+        {
+            float sideDistance = Vector3.Distance(player.position, optionalPoint.position);
+            string sideTitle = campaign.optionalMissions[selectedOptionalIndex].title;
+            GUI.Label(new Rect(30, 218, 375, 20), "OPTIONAL CASE FILES: " + Mathf.CeilToInt(sideDistance) + "m away");
+            if (sideDistance <= interactionRadius)
+            {
+                if (GUI.Button(new Rect(30, 240, 250, 28), "START: " + sideTitle)) StartMission();
+            }
+            else GUI.Label(new Rect(30, 240, 375, 20), "Purple beacon: " + sideTitle);
+        }
+
         if (showHelp)
         {
-            GUI.Label(new Rect(30, 238, 375, 18), "QUEST: Sticks move/turn • Triggers shoot webs • Grip reels");
-            GUI.Label(new Rect(30, 256, 375, 18), "A/X punch • B tap interact • Hold B for voice");
-            GUI.Label(new Rect(30, 274, 375, 18), "Left Y: cycle suit • Hold Y: toggle mask • Left stick click: Symbiote");
-            GUI.Label(new Rect(30, 292, 375, 18), "Right stick click: aerial trick • B near blue beacon: start mission");
-            GUI.Label(new Rect(30, 310, 375, 18), "PC: WASD/mouse • Space jump • E interact • Shift sprint • Tab help");
-            GUI.Label(new Rect(30, 328, 375, 18), "Free Roam is always available; story missions are optional.");
+            GUI.Label(new Rect(30, 278, 375, 18), "QUEST: Sticks move/turn • Triggers shoot webs • Grip reels");
+            GUI.Label(new Rect(30, 296, 375, 18), "A/X punch • B tap interact • Hold B for voice");
+            GUI.Label(new Rect(30, 314, 375, 18), "Left Y: cycle suit • Hold Y: toggle mask • Left stick click: Symbiote");
+            GUI.Label(new Rect(30, 332, 375, 18), "Right stick click: aerial trick • B near a beacon: interact");
+            GUI.Label(new Rect(30, 350, 375, 18), "PC: WASD/mouse • Space jump • E interact • Shift sprint • Tab help");
+            GUI.Label(new Rect(30, 368, 375, 18), "Free Roam is always available; main story saves automatically.");
         }
     }
 }
