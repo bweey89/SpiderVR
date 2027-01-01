@@ -137,6 +137,7 @@ public static class SpiderVRSceneBuilder
         game.AddComponent<StoryCampaignDirector>();
         game.AddComponent<Quest2XRInputBootstrap>();
         game.AddComponent<CityWorldDetailSpawner>();
+        game.AddComponent<CityStreetLifeSpawner>();
         var evt=new GameObject("SampleCivilianDanger"); evt.transform.position=new Vector3(8,0,8);
         var danger=evt.AddComponent<CityDangerEvent>(); danger.activateOnStart=false;
         var camera=new GameObject("XR_Player_Rig"); camera.transform.position=Vector3.zero;
