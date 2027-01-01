@@ -19,19 +19,20 @@ public class StoryEndingSequence : MonoBehaviour
         if (!campaign) campaign = FindObjectOfType<StoryCampaignDirector>();
     }
 
-    void OnEnable()
-    {
-        if (!campaign) campaign = FindObjectOfType<StoryCampaignDirector>();
-        if (campaign) campaign.onCampaignCompleted.AddListener(BeginEnding);
-    }
+    void OnEnable() { }
 
     void OnDisable()
     {
-        if (campaign) campaign.onCampaignCompleted.RemoveListener(BeginEnding);
+        if (campaign && campaign.onCampaignCompleted != null)
+            campaign.onCampaignCompleted.RemoveListener(BeginEnding);
     }
 
     void Start()
     {
+        if (!campaign) campaign = FindObjectOfType<StoryCampaignDirector>();
+        // Subscribe after the campaign's Awake has created its UnityEvent instances.
+        if (campaign && campaign.onCampaignCompleted != null)
+            campaign.onCampaignCompleted.AddListener(BeginEnding);
         if (campaign && campaign.CampaignComplete) BeginEnding();
     }
 
