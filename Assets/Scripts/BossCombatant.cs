@@ -107,7 +107,7 @@ public class BossCombatant : MonoBehaviour
     IEnumerator AttackRoutine(float distance)
     {
         attacking = true; nextAttack = Time.time + attackCooldown * (Phase == 3 ? .72f : 1f);
-        if(proceduralAnimator)proceduralAnimator.PlayAttack(); if(dialogueCue && Random.value<.28f)dialogueCue.PlayTaunt();
+        if(proceduralAnimator)proceduralAnimator.PlayAttack(.85f * (Phase == 3 ? .68f : Phase == 2 ? .82f : 1f)); if(dialogueCue && Random.value<.28f)dialogueCue.PlayTaunt();
         if (agent && agent.enabled && agent.isOnNavMesh) agent.ResetPath();
         string attack = AttackName(distance);
         if (animator) animator.SetTrigger(attack);
