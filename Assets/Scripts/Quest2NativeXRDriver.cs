@@ -173,13 +173,18 @@ public class Quest2NativeXRDriver : MonoBehaviour
             rightBLongHandled=true;
             if(voiceInteraction) voiceInteraction.StartListening();
         }
-        if(!buttonB && rightBWas && !rightBLongHandled && tricksEnabled && aerialTricks)
-            aerialTricks.TryStart(Vector2.up, true);
+        if(!buttonB && rightBWas && !rightBLongHandled)
+        {
+            // A short B press is the universal interact button for story beacons,
+            // portals, mission objectives and nearby civilians. Hold B for voice.
+            var storyUI = FindObjectOfType<PrototypeBossFightUI>();
+            if (storyUI) storyUI.TryPrimaryInteraction();
+            else if (tricksEnabled && aerialTricks) aerialTricks.TryStart(Vector2.up, true);
+        }
         rightBWas = buttonB;
         if(ls&&!leftSecondaryWas){leftSecondaryDownAt=Time.time;leftSecondaryLongHandled=false;}
         if(ls&&!leftSecondaryLongHandled&&Time.time-leftSecondaryDownAt>=.85f){leftSecondaryLongHandled=true;var identity=GetComponent<SpiderVRIdentityAndMap>();if(identity)identity.ToggleMask();}
         if(!ls&&leftSecondaryWas&&!leftSecondaryLongHandled){var suits=GetComponent<VRSuitSelector>();if(suits)suits.Cycle();}
-        if(rs&&!rightSecondaryWas && !tricksEnabled){var ui=FindObjectOfType<PrototypeBossFightUI>();if(ui)ui.TryPrimaryInteraction();}
         if(leftStickClick&&!leftStickClickWas){var symbiote=GetComponent<SymbioteVRAbility>();if(symbiote)symbiote.Activate();}
         leftSecondaryWas=ls;rightSecondaryWas=rs;leftStickClickWas=leftStickClick;
         Draw(leftWeb,leftHand,leftAttached||leftShotValid,leftAnchor);Draw(rightWeb,rightHand,rightAttached||rightShotValid,rightAnchor);
