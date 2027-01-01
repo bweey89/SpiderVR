@@ -158,6 +158,7 @@ public static class SpiderVRSceneBuilder
         var suitSelector=camera.AddComponent<VRSuitSelector>(); suitSelector.progression=progression; suitSelector.suitRenderers=arms.GetComponentsInChildren<Renderer>(true);
         var symbiote=camera.AddComponent<SymbioteVRAbility>(); symbiote.progression=progression;
         var desktop=camera.AddComponent<PrototypePlayerController>(); desktop.view=head.transform;
+        camera.AddComponent<TrainStopSequence>();
         var xr=camera.AddComponent<Quest2NativeXRDriver>(); xr.head=head.transform; xr.leftHand=leftHand.transform; xr.rightHand=rightHand.transform; xr.webAnchorMask=LayerMask.GetMask("WebAnchor");
         var wristGear=camera.AddComponent<SpiderVRWristGear>(); wristGear.leftAnchor=leftHand.transform; wristGear.rightAnchor=rightHand.transform;
         var voice=camera.AddComponent<QuestVoiceInteraction>(); voice.playerHead=head.transform; xr.voiceInteraction=voice;
