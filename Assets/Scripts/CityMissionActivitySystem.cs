@@ -152,7 +152,7 @@ public class CityMissionActivitySystem : MonoBehaviour
         style.alignment = TextAnchor.MiddleLeft;
         style.normal.textColor = Color.white;
         GUI.Box(new Rect(20, 155, 390, 68),
-            activityName + "\\n" + (nextObjective + 1) + "/" + labels.Length + "  " + labels[nextObjective], style);
+            activityName + "\n" + (nextObjective + 1) + "/" + labels.Length + "  " + labels[nextObjective], style);
     }
 }
 
