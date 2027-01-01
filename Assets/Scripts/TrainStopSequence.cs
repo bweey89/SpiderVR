@@ -14,6 +14,9 @@ public class TrainStopSequence : MonoBehaviour
     StoryCampaignDirector campaign;
     InputDevice left, right;
     Transform trainRoot;
+    Transform leftHand, rightHand;
+    LineRenderer leftWeb, rightWeb;
+    float leftWebUntil, rightWebUntil;
     int presses;
     bool leftWas, rightWas, active, completed, wasTrainMission;
     float trainDistance;
@@ -24,6 +27,8 @@ public class TrainStopSequence : MonoBehaviour
     void Awake()
     {
         campaign = FindObjectOfType<StoryCampaignDirector>();
+        var driver = GetComponent<Quest2NativeXRDriver>();
+        if (driver) { leftHand = driver.leftHand; rightHand = driver.rightHand; }
         RefreshDevices();
     }
 
@@ -61,8 +66,8 @@ public class TrainStopSequence : MonoBehaviour
         bool inRange = Vector3.Distance(transform.position, trainRoot.position) <= interactionDistance;
         if (inRange)
         {
-            if (l && !leftWas) RegisterPress();
-            if (r && !rightWas) RegisterPress();
+            if (l && !leftWas) RegisterPress(true);
+            if (r && !rightWas) RegisterPress(false);
         }
         leftWas=l; rightWas=r;
 
@@ -76,6 +81,8 @@ public class TrainStopSequence : MonoBehaviour
             status = "The train is too close! Keep pulling the triggers!";
             trainDistance = 3.1f;
         }
+        UpdateWebLine(leftWeb, leftHand, true);
+        UpdateWebLine(rightWeb, rightHand, false);
         if (presses >= pressesRequired) FinishTrain();
     }
 
@@ -92,18 +99,56 @@ public class TrainStopSequence : MonoBehaviour
         trainRoot.position = trainStartPosition;
         trainRoot.rotation = Quaternion.LookRotation(-trainDirection, Vector3.up);
         BuildTrain(trainRoot);
+        leftWeb = CreateWebLine("LeftTrainWeb");
+        rightWeb = CreateWebLine("RightTrainWeb");
         status = "A runaway train! SPAM LEFT OR RIGHT TRIGGER!";
     }
 
-    void RegisterPress()
+    void RegisterPress(bool fromLeft)
     {
         presses = Mathf.Min(presses + 1, pressesRequired);
+        if (fromLeft) leftWebUntil = Time.time + .32f;
+        else rightWebUntil = Time.time + .32f;
         status = "PULL! " + presses + " / " + pressesRequired;
         if (presses % 5 == 0)
         {
-            if (left.isValid) left.SendHapticImpulse(0u, .55f, .08f);
-            if (right.isValid) right.SendHapticImpulse(0u, .55f, .08f);
+            InputDevice source = fromLeft ? left : right;
+            if (source.isValid) source.SendHapticImpulse(0u, .65f, .12f);
         }
+    }
+
+    LineRenderer CreateWebLine(string objectName)
+    {
+        GameObject go = new GameObject(objectName);
+        go.transform.SetParent(transform, false);
+        LineRenderer line = go.AddComponent<LineRenderer>();
+        line.useWorldSpace = true;
+        line.positionCount = 2;
+        line.startWidth = .045f;
+        line.endWidth = .018f;
+        Shader shader = Shader.Find("Sprites/Default");
+        if (!shader) shader = Shader.Find("Unlit/Color");
+        line.material = new Material(shader);
+        line.startColor = Color.white;
+        line.endColor = new Color(.75f, .9f, 1f, .85f);
+        line.enabled = false;
+        return line;
+    }
+
+    void UpdateWebLine(LineRenderer line, Transform hand, bool isLeft)
+    {
+        if (!line) return;
+        float until = isLeft ? leftWebUntil : rightWebUntil;
+        bool visible = active && Time.time < until && trainRoot;
+        line.enabled = visible;
+        if (!visible) return;
+        Vector3 origin = hand ? hand.position : transform.position + (isLeft ? -transform.right : transform.right) * .28f + Vector3.up * 1.35f;
+        Vector3 anchor = trainRoot.TransformPoint(0f, 1.55f, -4.58f);
+        line.SetPosition(0, origin);
+        line.SetPosition(1, anchor);
+        float pulse = .5f + .5f * Mathf.Sin(Time.time * 28f);
+        line.startWidth = Mathf.Lerp(.025f, .065f, pulse);
+        line.endWidth = line.startWidth * .55f;
     }
 
     void FinishTrain()
@@ -139,7 +184,9 @@ public class TrainStopSequence : MonoBehaviour
     void CleanupTrain()
     {
         if(trainRoot) Destroy(trainRoot.gameObject);
-        trainRoot=null; active=false;
+        if(leftWeb) Destroy(leftWeb.gameObject);
+        if(rightWeb) Destroy(rightWeb.gameObject);
+        leftWeb=null; rightWeb=null; trainRoot=null; active=false;
     }
 
     void OnGUI()
