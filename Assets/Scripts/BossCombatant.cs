@@ -113,7 +113,10 @@ public class BossCombatant : MonoBehaviour
         if (animator) animator.SetTrigger(attack);
         onTelegraph?.Invoke(); onBossEvent?.Invoke(bossType);
         Vector3 aim = target.position;
-        yield return new WaitForSeconds(Mathf.Max(.1f, attackWindup * (Phase == 3 ? .8f : 1f)));
+        float windup = Mathf.Max(.1f, attackWindup * (Phase == 3 ? .8f : 1f));
+        GameObject telegraph = CreateAttackTelegraph(aim, GetAttackRadius(), windup);
+        yield return new WaitForSeconds(windup);
+        if (telegraph) Destroy(telegraph);
         if (!Defeated && target && Vector3.Distance(transform.position, target.position) <= GetPreferredRange() + 1.5f)
         {
             ApplyAttack(aim);
@@ -157,6 +160,53 @@ public class BossCombatant : MonoBehaviour
             case SpiderBossType.JackOLantern: return distance > attackRange ? "PumpkinVolley" : "FlameBurst";
             default: return distance > attackRange ? "SignatureProjectile" : "SignatureCombo";
         }
+    }
+
+    float GetAttackRadius()
+    {
+        switch (bossType)
+        {
+            case SpiderBossType.GreenGoblin: return 3.1f;
+            case SpiderBossType.DoctorOctopus: return 3.8f;
+            case SpiderBossType.Venom: return 4.5f;
+            case SpiderBossType.Electro: return 5f;
+            case SpiderBossType.Rhino: return 2.8f;
+            case SpiderBossType.Vulture: return 3.4f;
+            case SpiderBossType.Scorpion: return 4f;
+            case SpiderBossType.Kingpin: return 3.2f;
+            case SpiderBossType.Mysterio: return 4.2f;
+            case SpiderBossType.Carnage: return 4.8f;
+            case SpiderBossType.Sandman: case SpiderBossType.HydroMan: case SpiderBossType.MoltenMan: return 5.2f;
+            case SpiderBossType.Kraven: case SpiderBossType.Taskmaster: case SpiderBossType.Morlun: return 2.8f;
+            case SpiderBossType.Shocker: return 5.4f;
+            case SpiderBossType.Tombstone: case SpiderBossType.Hammerhead: case SpiderBossType.Silvermane: return 3.4f;
+            default: return 2.2f;
+        }
+    }
+
+    GameObject CreateAttackTelegraph(Vector3 center, float radius, float duration)
+    {
+        GameObject warning = new GameObject(bossType + "_AttackWarning");
+        LineRenderer line = warning.AddComponent<LineRenderer>();
+        line.useWorldSpace = true;
+        line.loop = true;
+        line.positionCount = 48;
+        line.startWidth = .075f;
+        line.endWidth = .075f;
+        Shader shader = Shader.Find("Sprites/Default");
+        if (!shader) shader = Shader.Find("Unlit/Color");
+        line.material = new Material(shader);
+        Color warningColor = new Color(1f, .12f, .035f, 1f);
+        line.startColor = warningColor;
+        line.endColor = warningColor;
+        float y = .08f;
+        for (int i = 0; i < 48; i++)
+        {
+            float angle = i * Mathf.PI * 2f / 48f;
+            line.SetPosition(i, new Vector3(center.x + Mathf.Cos(angle) * radius, y,
+                center.z + Mathf.Sin(angle) * radius));
+        }
+        return warning;
     }
 
     void ApplyAttack(Vector3 center)
