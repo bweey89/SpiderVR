@@ -7,6 +7,8 @@ public class ProceduralSpiderSuitBuilder : MonoBehaviour
     public Transform leftAnchor, rightAnchor;
     public Camera playerCamera;
     public bool hideHeadFromPlayerCamera = true;
+    [Tooltip("Disable the floating procedural arm segments when using controller-mounted glove visuals.")]
+    public bool buildTrackedArms = true;
     Transform suitRoot, torso, leftArm, rightArm, leftElbow, rightElbow, leftLeg, rightLeg, leftKnee, rightKnee, mask;
     Material primary, secondary, web, lens;
     Vector3 lastPosition;
@@ -49,8 +51,11 @@ public class ProceduralSpiderSuitBuilder : MonoBehaviour
             Part(suitRoot,"HipPanel_"+side,PrimitiveType.Sphere,new Vector3(side*.19f,.65f,-.005f),new Vector3(.14f,.22f,.19f),secondary);
             Line(suitRoot,new Vector3(side*.12f,.86f,.19f),new Vector3(side*.2f,1.48f,.16f),web,.009f);
         }
-        leftArm=BuildArm("SuitArm_L",-.34f,primary,secondary,out leftElbow);
-        rightArm=BuildArm("SuitArm_R",.34f,primary,secondary,out rightElbow);
+        if(buildTrackedArms)
+        {
+            leftArm=BuildArm("SuitArm_L",-.34f,primary,secondary,out leftElbow);
+            rightArm=BuildArm("SuitArm_R",.34f,primary,secondary,out rightElbow);
+        }
         leftLeg=BuildLeg("SuitLeg_L",-.14f,primary,secondary,out leftKnee);
         rightLeg=BuildLeg("SuitLeg_R",.14f,primary,secondary,out rightKnee);
         for(int i=0;i<5;i++)
@@ -73,8 +78,24 @@ public class ProceduralSpiderSuitBuilder : MonoBehaviour
         Part(pivot,"UpperSleeve",PrimitiveType.Capsule,new Vector3(0,-.19f,0),new Vector3(.13f,.3f,.13f),blue);
         elbow=new GameObject("ElbowJoint").transform; elbow.SetParent(pivot,false); elbow.localPosition=new Vector3(0,-.38f,.005f);
         Part(elbow,"Forearm",PrimitiveType.Capsule,new Vector3(0,-.15f,.015f),new Vector3(.115f,.27f,.12f),red);
-        Part(elbow,"Glove",PrimitiveType.Sphere,new Vector3(0,-.34f,.04f),new Vector3(.12f,.13f,.13f),red);
-        Part(elbow,"WristCuff",PrimitiveType.Cylinder,new Vector3(0,-.26f,.025f),new Vector3(.12f,.035f,.12f),blue);
+        Part(elbow,"GlovePalm",PrimitiveType.Sphere,new Vector3(0,-.34f,.04f),new Vector3(.12f,.13f,.13f),red);
+        // Four short tapered finger segments and a thumb make the tracked hands read as
+        // gloved Spider-Man hands instead of featureless weapon grips.
+        for(int finger=0;finger<4;finger++)
+        {
+            float fx=(finger-1.5f)*.047f;
+            float length=finger==0||finger==3?.075f:.095f;
+            Part(elbow,"GloveFinger_"+finger,PrimitiveType.Capsule,
+                new Vector3(fx,-.405f,.085f),new Vector3(.025f,length,.025f),red);
+        }
+        Part(elbow,"GloveThumb",PrimitiveType.Capsule,new Vector3(.105f,-.36f,.045f),
+            new Vector3(.028f,.075f,.03f),red).localRotation=Quaternion.Euler(0,0,-38f);
+        // Low-profile wrist web-shooter: a single flush emitter on a narrow cuff,
+        // with no protruding barrels, twin muzzles, or gun-shaped silhouette.
+        Part(elbow,"WristWebShooterCuff",PrimitiveType.Cylinder,
+            new Vector3(0,-.265f,.025f),new Vector3(.125f,.028f,.125f),blue);
+        Part(elbow,"WebShooterEmitter",PrimitiveType.Sphere,
+            new Vector3(0,-.255f,.12f),new Vector3(.026f,.012f,.018f),web);
         return pivot;
     }
 
@@ -101,10 +122,13 @@ public class ProceduralSpiderSuitBuilder : MonoBehaviour
         leftKnee.localRotation=Quaternion.Euler(Mathf.Max(0,gait)*24f,0,0);
         rightKnee.localRotation=Quaternion.Euler(Mathf.Max(0,-gait)*24f,0,0);
         torso.localPosition=new Vector3(0,1.05f+Mathf.Abs(gait)*.018f,0);
-        if(leftAnchor) TrackArm(leftArm,leftElbow,leftAnchor);
-        else leftArm.localRotation=Quaternion.Euler(gait*18f,0,0);
-        if(rightAnchor) TrackArm(rightArm,rightElbow,rightAnchor);
-        else rightArm.localRotation=Quaternion.Euler(-gait*18f,0,0);
+        if(buildTrackedArms)
+        {
+            if(leftAnchor) TrackArm(leftArm,leftElbow,leftAnchor);
+            else leftArm.localRotation=Quaternion.Euler(gait*18f,0,0);
+            if(rightAnchor) TrackArm(rightArm,rightElbow,rightAnchor);
+            else rightArm.localRotation=Quaternion.Euler(-gait*18f,0,0);
+        }
     }
 
     void TrackArm(Transform shoulder,Transform elbow,Transform hand)

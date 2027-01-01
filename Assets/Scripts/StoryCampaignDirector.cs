@@ -21,7 +21,11 @@ public class StoryCampaignDirector : MonoBehaviour
     public MissionEntry[] campaign = BuildCampaign();
     public MissionEntry[] optionalMissions = BuildOptionalMissions();
     public UnityEvent<string> onMissionStarted, onMissionCompleted;
+    public UnityEvent onCampaignCompleted;
+    public bool CampaignComplete => campaign != null && campaign.Length > 0 && CurrentIndex >= campaign.Length;
     public int CurrentIndex { get; private set; }
+    public int OptionalIndex { get; private set; }
+    const string OptionalSaveKey = "SpiderVR_OptionalIndex_v1";
     public bool MissionActive { get; private set; }
     public MissionEntry ActiveMission { get; private set; }
     public MissionEntry CurrentMission => ActiveMission != null ? ActiveMission : (CurrentIndex < campaign.Length ? campaign[CurrentIndex] : null);
@@ -153,8 +157,11 @@ public class StoryCampaignDirector : MonoBehaviour
     {
         if (campaign == null) campaign = BuildCampaign();
         CurrentIndex = Mathf.Clamp(PlayerPrefs.GetInt(SaveKey, 0), 0, campaign.Length);
+        OptionalIndex = optionalMissions != null && optionalMissions.Length > 0
+            ? Mathf.Clamp(PlayerPrefs.GetInt(OptionalSaveKey, 0), 0, optionalMissions.Length - 1) : 0;
         if (onMissionStarted == null) onMissionStarted = new UnityEvent<string>();
         if (onMissionCompleted == null) onMissionCompleted = new UnityEvent<string>();
+        if (onCampaignCompleted == null) onCampaignCompleted = new UnityEvent();
     }
     public void StartCurrentMission()
     {
@@ -194,15 +201,34 @@ public class StoryCampaignDirector : MonoBehaviour
         }
         if(activeBoss) activeBoss.onDefeated.RemoveListener(CompleteCurrentMission);
         activeBoss=null;
+        if (wasOptional && optionalMissions != null && optionalMissions.Length > 0)
+        {
+            OptionalIndex = (OptionalIndex + 1) % optionalMissions.Length;
+            PlayerPrefs.SetInt(OptionalSaveKey, OptionalIndex);
+            PlayerPrefs.Save();
+        }
         onMissionCompleted?.Invoke(mission.title+" complete! +"+mission.rewardXP+" XP");
         if (!wasOptional)
         {
             CurrentIndex=Mathf.Min(CurrentIndex+1,campaign.Length);
             PlayerPrefs.SetInt(SaveKey,CurrentIndex); PlayerPrefs.Save();
+            if (CampaignComplete)
+            {
+                onCampaignCompleted?.Invoke();
+                Debug.Log("SPIDERVR STORY COMPLETE: The city is safe for now. Campaign progress has been saved.");
+            }
         }
     }
     void OnGUI()
     {
+        if (CampaignComplete && !MissionActive)
+        {
+            GUIStyle ending = new GUIStyle(GUI.skin.box);
+            ending.fontSize = 24; ending.alignment = TextAnchor.MiddleCenter;
+            ending.wordWrap = true; ending.normal.textColor = Color.white;
+            GUI.Box(new Rect(Screen.width * .5f - 260f, 24f, 520f, 110f),
+                "STORY MODE COMPLETE\\nThe city is safe for now. Your progress is saved. Optional villain investigations remain available.", ending);
+        }
         if (!MissionActive || CurrentMission == null) return;
 
         const float panelWidth = 430f;
@@ -218,5 +244,9 @@ public class StoryCampaignDirector : MonoBehaviour
     }
 
     public void ResetCampaign()
-    { CurrentIndex=0; MissionActive=false; ActiveMission=null; activeMissionIsOptional=false; activeBoss=null; PlayerPrefs.SetInt(SaveKey,0); PlayerPrefs.Save(); }
+    {
+        CurrentIndex=0; OptionalIndex=0; MissionActive=false; ActiveMission=null;
+        activeMissionIsOptional=false; activeBoss=null;
+        PlayerPrefs.SetInt(SaveKey,0); PlayerPrefs.SetInt(OptionalSaveKey,0); PlayerPrefs.Save();
+    }
 }

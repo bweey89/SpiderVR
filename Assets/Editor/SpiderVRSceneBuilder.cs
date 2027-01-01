@@ -20,10 +20,13 @@ public static class SpiderVRSceneBuilder
         BuildMenu();
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
+        // Boot directly into the Quest-ready city. The prototype menu uses a desktop
+        // camera and OnGUI, so it is not a reliable first scene for a tracked VR headset.
+        // Keep the menu in the build as an optional scene, but make CityPrototype index 0.
         EditorBuildSettings.scenes = new[]{
-            new EditorBuildSettingsScene("Assets/Scenes/MainMenu.unity",true),
             new EditorBuildSettingsScene("Assets/Scenes/CityPrototype.unity",true),
-            new EditorBuildSettingsScene("Assets/Scenes/BossArena.unity",true)
+            new EditorBuildSettingsScene("Assets/Scenes/BossArena.unity",true),
+            new EditorBuildSettingsScene("Assets/Scenes/MainMenu.unity",true)
         };
         Debug.Log("Spider VR scenes generated. Editor keyboard playtest is ready; enable OpenXR Android/Quest loader to use native headset tracking and controllers.");
     }
@@ -42,9 +45,18 @@ public static class SpiderVRSceneBuilder
         RenderSettings.ambientMode=UnityEngine.Rendering.AmbientMode.Flat;
         RenderSettings.ambientLight=new Color(.48f,.52f,.58f);
         var light=new GameObject("Sun",typeof(Light));
-        light.GetComponent<Light>().type=LightType.Directional;
-        light.transform.rotation=Quaternion.Euler(48,-32,0);
-        light.GetComponent<Light>().intensity=1.15f;
+        var sun=light.GetComponent<Light>();
+        sun.type=LightType.Directional;
+        sun.color=new Color(1f,.91f,.78f);
+        sun.intensity=1.25f;
+        sun.shadows=LightShadows.Soft;
+        sun.shadowStrength=.78f;
+        light.transform.rotation=Quaternion.Euler(42,-28,0);
+        RenderSettings.sun=sun;
+        RenderSettings.ambientMode=UnityEngine.Rendering.AmbientMode.Trilight;
+        RenderSettings.ambientSkyColor=new Color(.48f,.66f,.9f);
+        RenderSettings.ambientEquatorColor=new Color(.72f,.74f,.76f);
+        RenderSettings.ambientGroundColor=new Color(.30f,.32f,.36f);
     }
     static Material MakeCityMaterial(string materialName, Color color, float metallic = 0f)
     {
@@ -82,19 +94,19 @@ public static class SpiderVRSceneBuilder
     static void BuildCity()
     {
         BaseScene("CityPrototype");
-        Material cityAsphalt = MakeCityMaterial("City_Asphalt", new Color(.12f,.15f,.19f));
-        Material citySidewalk = MakeCityMaterial("City_Sidewalk", new Color(.42f,.44f,.46f));
-        Material cityGlass = MakeCityMaterial("City_Glass", new Color(.10f,.24f,.34f), .25f);
-        Material cityBrick = MakeCityMaterial("City_Brick", new Color(.40f,.22f,.18f));
-        Material cityConcrete = MakeCityMaterial("City_Concrete", new Color(.43f,.46f,.49f));
-        Material cityWindows = MakeCityMaterial("City_Windows", new Color(.16f,.48f,.66f), .18f);
+        Material cityAsphalt = MakeCityMaterial("City_Asphalt", new Color(.065f,.082f,.105f), .12f);
+        Material citySidewalk = MakeCityMaterial("City_Sidewalk", new Color(.34f,.37f,.40f));
+        Material cityGlass = MakeCityMaterial("City_Glass", new Color(.045f,.105f,.17f), .42f);
+        Material cityBrick = MakeCityMaterial("City_Brick", new Color(.31f,.135f,.115f));
+        Material cityConcrete = MakeCityMaterial("City_Concrete", new Color(.31f,.35f,.40f));
+        Material cityWindows = MakeCityMaterial("City_Windows", new Color(.075f,.23f,.34f), .28f);
         if (cityWindows.HasProperty("_EmissionColor"))
         {
             cityWindows.EnableKeyword("_EMISSION");
-            cityWindows.SetColor("_EmissionColor", new Color(.035f,.11f,.16f));
+            cityWindows.SetColor("_EmissionColor", new Color(.08f,.19f,.28f));
         }
-        Material cityMarkings = MakeCityMaterial("City_RoadMarkings", new Color(.92f,.78f,.42f));
-        Material cityProps = MakeCityMaterial("City_StreetProps", new Color(.24f,.29f,.32f));
+        Material cityMarkings = MakeCityMaterial("City_RoadMarkings", new Color(.86f,.88f,.84f));
+        Material cityProps = MakeCityMaterial("City_StreetProps", new Color(.14f,.18f,.22f));
         var ground=GameObject.CreatePrimitive(PrimitiveType.Cube); ground.name="CityGround"; ground.transform.position=new Vector3(0,-.55f,0); ground.transform.localScale=new Vector3(540,1,540); ground.GetComponent<Renderer>().sharedMaterial=citySidewalk;
         var gen=new GameObject("CityGenerator");
         var city=gen.AddComponent<PlayableCityEnvironment>();
@@ -115,7 +127,9 @@ public static class SpiderVRSceneBuilder
         district.blocksPerSide=3;
         district.blockSpacing=126f;
         district.seed=127;
-        new GameObject("CityAmbientPopulation").AddComponent<CityAmbientSpawner>();
+        var population = new GameObject("CityAmbientPopulation").AddComponent<CityAmbientSpawner>();
+        population.pedestrianCount = 20;
+        population.vehicleCount = 16;
         var props=new GameObject("StreetProps"); var propSpawner=props.AddComponent<CityPropSpawner>();
         propSpawner.trashCanCount=48;
         propSpawner.sewerLidCount=30;
@@ -130,7 +144,10 @@ public static class SpiderVRSceneBuilder
         game.AddComponent<Quest2PerformanceBootstrap>();
         game.AddComponent<ProceduralCombatVFX>();
         game.AddComponent<StoryCampaignDirector>();
+        var ending = game.AddComponent<StoryEndingSequence>(); ending.campaign = game.GetComponent<StoryCampaignDirector>();
         game.AddComponent<Quest2XRInputBootstrap>();
+        game.AddComponent<CityWorldDetailSpawner>();
+        game.AddComponent<CityStreetLifeSpawner>();
         var evt=new GameObject("SampleCivilianDanger"); evt.transform.position=new Vector3(8,0,8);
         var danger=evt.AddComponent<CityDangerEvent>(); danger.activateOnStart=false;
         var camera=new GameObject("XR_Player_Rig"); camera.transform.position=Vector3.zero;
@@ -140,16 +157,18 @@ public static class SpiderVRSceneBuilder
         camera.AddComponent<PlayerCombatHealth>();
         var defeat=camera.AddComponent<PlayerDefeatHandler>(); defeat.health=camera.GetComponent<PlayerCombatHealth>(); defeat.checkpoint=checkpoint.transform;
         var head=new GameObject("TrackedHead"); head.transform.SetParent(camera.transform,false); head.transform.localPosition=new Vector3(0,1.65f,0);
-        var hmdCamera=head.AddComponent<Camera>(); hmdCamera.tag="MainCamera"; hmdCamera.nearClipPlane=.06f; hmdCamera.fieldOfView=78f; head.AddComponent<AudioListener>();
+        var hmdCamera=head.AddComponent<Camera>(); hmdCamera.tag="MainCamera"; hmdCamera.nearClipPlane=.06f; hmdCamera.farClipPlane=450f; hmdCamera.fieldOfView=78f; hmdCamera.allowHDR=false; hmdCamera.allowMSAA=true; head.AddComponent<AudioListener>();
         var recovery=camera.AddComponent<PlayerFallRecovery>(); recovery.rigRoot=camera.transform; recovery.head=head.transform; recovery.checkpoint=checkpoint.transform;
         var leftHand=new GameObject("LeftControllerAnchor"); leftHand.transform.SetParent(camera.transform,false); leftHand.transform.localPosition=new Vector3(-.28f,1.15f,.35f);
         var rightHand=new GameObject("RightControllerAnchor"); rightHand.transform.SetParent(camera.transform,false); rightHand.transform.localPosition=new Vector3(.28f,1.15f,.35f);
-        var arms=new GameObject("FirstPersonArmsBuilder").AddComponent<FirstPersonArmsBuilder>();
-        arms.leftAnchor=leftHand.transform; arms.rightAnchor=rightHand.transform;
-        var blockoutSuit=camera.AddComponent<ProceduralSpiderSuitBuilder>(); blockoutSuit.buildOnStart=true; blockoutSuit.leftAnchor=leftHand.transform; blockoutSuit.rightAnchor=rightHand.transform; blockoutSuit.playerCamera=hmdCamera;
-        var suitSelector=camera.AddComponent<VRSuitSelector>(); suitSelector.progression=progression; suitSelector.suitRenderers=arms.GetComponentsInChildren<Renderer>(true);
+        // One coherent first-person suit rig only. The old scene stacked three separate
+        // arm/wrist builders, which made the hands look like bulky guns and duplicated cuffs.
+        var blockoutSuit=camera.AddComponent<ProceduralSpiderSuitBuilder>(); blockoutSuit.buildOnStart=true; blockoutSuit.buildTrackedArms=false; blockoutSuit.leftAnchor=leftHand.transform; blockoutSuit.rightAnchor=rightHand.transform; blockoutSuit.playerCamera=hmdCamera;
+        var gloveBuilder=camera.AddComponent<TrackedSpiderGloveBuilder>(); gloveBuilder.leftAnchor=leftHand.transform; gloveBuilder.rightAnchor=rightHand.transform;
+        var suitSelector=camera.AddComponent<VRSuitSelector>(); suitSelector.progression=progression;
         var symbiote=camera.AddComponent<SymbioteVRAbility>(); symbiote.progression=progression;
         var desktop=camera.AddComponent<PrototypePlayerController>(); desktop.view=head.transform;
+        camera.AddComponent<TrainStopSequence>();
         var xr=camera.AddComponent<Quest2NativeXRDriver>(); xr.head=head.transform; xr.leftHand=leftHand.transform; xr.rightHand=rightHand.transform; xr.webAnchorMask=LayerMask.GetMask("WebAnchor");
         var voice=camera.AddComponent<QuestVoiceInteraction>(); voice.playerHead=head.transform; xr.voiceInteraction=voice;
         var tricks=camera.AddComponent<AerialTrickController>(); tricks.motor=motor; tricks.head=head.transform; tricks.leftHand=leftHand.transform; tricks.rightHand=rightHand.transform; xr.aerialTricks=tricks;
@@ -187,10 +206,10 @@ public static class SpiderVRSceneBuilder
         var head=new GameObject("TrackedHead"); head.transform.SetParent(player.transform,false); head.transform.localPosition=new Vector3(0,1.65f,0); var cam=head.AddComponent<Camera>(); cam.tag="MainCamera"; head.AddComponent<AudioListener>();
         var left=new GameObject("LeftControllerAnchor").transform; left.SetParent(player.transform,false); left.localPosition=new Vector3(-.28f,1.15f,.35f);
         var right=new GameObject("RightControllerAnchor").transform; right.SetParent(player.transform,false); right.localPosition=new Vector3(.28f,1.15f,.35f);
-        var arms=new GameObject("FirstPersonArmsBuilder").AddComponent<FirstPersonArmsBuilder>();
-        arms.leftAnchor=left; arms.rightAnchor=right;
-        var blockoutSuit=player.AddComponent<ProceduralSpiderSuitBuilder>(); blockoutSuit.buildOnStart=true; blockoutSuit.leftAnchor=left; blockoutSuit.rightAnchor=right; blockoutSuit.playerCamera=cam;
-        var suitSelector=player.AddComponent<VRSuitSelector>(); suitSelector.progression=progression; suitSelector.suitRenderers=arms.GetComponentsInChildren<Renderer>(true);
+        // Use one coherent tracked suit rig in the arena; don't stack the old weapon-like arm builder.
+        var blockoutSuit=player.AddComponent<ProceduralSpiderSuitBuilder>(); blockoutSuit.buildOnStart=true; blockoutSuit.buildTrackedArms=false; blockoutSuit.leftAnchor=left; blockoutSuit.rightAnchor=right; blockoutSuit.playerCamera=cam;
+        var gloveBuilder=player.AddComponent<TrackedSpiderGloveBuilder>(); gloveBuilder.leftAnchor=left; gloveBuilder.rightAnchor=right;
+        var suitSelector=player.AddComponent<VRSuitSelector>(); suitSelector.progression=progression;
         var symbiote=player.AddComponent<SymbioteVRAbility>(); symbiote.progression=progression;
         var fall=player.AddComponent<PlayerFallRecovery>(); fall.rigRoot=player.transform; fall.head=head.transform; fall.checkpoint=checkpoint.transform; fall.fallHeight=-8f;
         var desktop=player.AddComponent<PrototypePlayerController>(); desktop.view=head.transform;
@@ -223,7 +242,7 @@ public static class SpiderVRSceneBuilder
             root.GetComponent<Renderer>().enabled=false;
             BossCombatant combat=root.AddComponent<BossCombatant>(); combat.bossType=type;
             BossVisualBuilder visual=root.AddComponent<BossVisualBuilder>(); visual.type=type; visual.buildOnStart=true;
-            root.AddComponent<ProceduralBossAnimator>(); root.AddComponent<ProceduralBossPresentation>(); root.AddComponent<BossDialogueCue>();
+            root.AddComponent<ProceduralBossAnimator>(); root.AddComponent<ProceduralBossPresentation>(); root.AddComponent<BossSignatureMotion>(); root.AddComponent<BossDialogueCue>();
             PrefabUtility.SaveAsPrefabAsset(root,path); Object.DestroyImmediate(root);
         }
     }

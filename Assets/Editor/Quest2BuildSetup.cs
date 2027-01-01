@@ -168,4 +168,17 @@ public static class Quest2BuildSetup
         }
     }
 }
+
+/// <summary>
+/// Prepares generated scenes and Quest XR settings for cloud/CI builds too.
+/// </summary>
+public sealed class SpiderVRBuildPreprocessor : IPreprocessBuildWithReport
+{
+    public int callbackOrder { get { return -1000; } }
+
+    public void OnPreprocessBuild(BuildReport report)
+    {
+        Quest2BuildSetup.PreExport();
+    }
+}
 #endif

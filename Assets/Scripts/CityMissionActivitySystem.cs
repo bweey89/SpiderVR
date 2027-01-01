@@ -16,6 +16,7 @@ public class CityMissionActivitySystem : MonoBehaviour
     int nextObjective;
     string[] labels;
     string activityName = "CITY ACTIVITY";
+    string missionId = "";
     bool listening;
 
     void Awake()
@@ -28,16 +29,7 @@ public class CityMissionActivitySystem : MonoBehaviour
         }
     }
 
-    void OnEnable()
-    {
-        if (campaign == null) campaign = FindObjectOfType<StoryCampaignDirector>();
-        if (campaign != null)
-        {
-            campaign.onMissionStarted.AddListener(OnMissionStarted);
-            campaign.onMissionCompleted.AddListener(OnMissionCompleted);
-            listening = true;
-        }
-    }
+    void OnEnable() { }
 
     void OnDisable()
     {
@@ -52,6 +44,13 @@ public class CityMissionActivitySystem : MonoBehaviour
     void Start()
     {
         if (campaign == null) campaign = FindObjectOfType<StoryCampaignDirector>();
+        // Subscribe in Start, after every scene object's Awake has initialized its events.
+        if (campaign != null && campaign.onMissionStarted != null && campaign.onMissionCompleted != null)
+        {
+            campaign.onMissionStarted.AddListener(OnMissionStarted);
+            campaign.onMissionCompleted.AddListener(OnMissionCompleted);
+            listening = true;
+        }
         if (campaign != null && campaign.MissionActive && campaign.CurrentMission != null)
             BuildObjectives(campaign.CurrentMission);
     }
@@ -72,6 +71,7 @@ public class CityMissionActivitySystem : MonoBehaviour
         if (!player) return;
 
         string id = mission.id.ToLowerInvariant();
+        missionId = id;
         if (id.Contains("train")) { activityName = "RUNAWAY TRAIN"; return; }
         if (id.Contains("stealth")) { activityName = "STEALTH INFILTRATION"; labels = new[] { "Reach the lookout post", "Avoid the marked patrol zone", "Disable the rooftop relay" }; }
         else if (id.Contains("chase") || id.Contains("convoy")) { activityName = "CITY CHASE"; labels = new[] { "Catch up to the vehicle", "Reach the next intercept point", "Secure the stolen cargo" }; }
@@ -121,7 +121,24 @@ public class CityMissionActivitySystem : MonoBehaviour
         beam.transform.localScale = new Vector3(0.08f, 1.2f, 0.08f);
         beam.GetComponent<Collider>().enabled = false;
         beam.GetComponent<Renderer>().sharedMaterial = renderer.sharedMaterial;
+        MissionObjectiveSetPiece setPiece = root.AddComponent<MissionObjectiveSetPiece>();
+        setPiece.objectiveIndex = index;
+        setPiece.missionId = missionId;
+        setPiece.missionType = activityName.Contains("RESCUE") ? "RESCUE" :
+            activityName.Contains("INVESTIGATION") ? "INVESTIGATION" :
+            activityName.Contains("STEALTH") ? "STEALTH" : "CHASE";
+        setPiece.Build();
         spawned.Add(root);
+    }
+
+    public bool TryInteract()
+    {
+        if (labels == null || nextObjective >= labels.Length || nextObjective >= spawned.Count) return false;
+        GameObject current = spawned[nextObjective];
+        if (!current || !player || Vector3.Distance(player.position, current.transform.position) > objectiveRadius + 2f)
+            return false;
+        ReachObjective(nextObjective);
+        return true;
     }
 
     public void ReachObjective(int index)
@@ -151,8 +168,11 @@ public class CityMissionActivitySystem : MonoBehaviour
         style.fontSize = 18;
         style.alignment = TextAnchor.MiddleLeft;
         style.normal.textColor = Color.white;
-        GUI.Box(new Rect(20, 155, 390, 68),
-            activityName + "\\n" + (nextObjective + 1) + "/" + labels.Length + "  " + labels[nextObjective], style);
+        float distance = player && nextObjective < spawned.Count && spawned[nextObjective]
+            ? Vector3.Distance(player.position, spawned[nextObjective].transform.position) : 0f;
+        GUI.Box(new Rect(20, 155, 420, 88),
+            activityName + "\n" + (nextObjective + 1) + "/" + labels.Length + "  " + labels[nextObjective] +
+            "\n" + Mathf.CeilToInt(distance) + "m — reach the prop and press B to interact.", style);
     }
 }
 
@@ -160,11 +180,7 @@ public class CityMissionObjectiveTrigger : MonoBehaviour
 {
     public CityMissionActivitySystem owner;
     public int index;
-    void OnTriggerEnter(Collider other)
-    {
-        if (owner == null) return;
-        if (other.GetComponentInParent<Quest2NativeXRDriver>() != null ||
-            other.GetComponentInParent<CharacterController>() != null)
-            owner.ReachObjective(index);
-    }
+    // Objectives are deliberately not auto-completed by walking through them.
+    // The player must reach the physical set-piece and press the Quest interact button.
+    void OnTriggerEnter(Collider other) { }
 }

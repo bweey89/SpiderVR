@@ -7,15 +7,41 @@ public class CityAmbientActor : MonoBehaviour
     public string residentName="New Yorker"; public string[] greetings={"Hey, Spider-Man!","Stay safe out there!","Nice landing!"};
     public string[] teases={"You call that a swing?","Friendly neighborhood show-off!","Try not to break another window!"};
     int index; float nextBossScan; BossCombatant threat; bool panicking; float panicUntil; bool trapped;
+    Transform player; float nextPlayerScan; float reactionUntil; bool reacting;
+    public float playerNoticeRadius = 6f, playerPersonalSpace = 1.8f;
     string currentSubtitle = ""; float subtitleUntil;
     public void StartAt(int waypoint){index=waypoint;}
     public void SetTrapped(bool value){trapped=value; if(!value) panicUntil=Time.time+1f;}
     void Update()
     {
         if(trapped)return;
+        if(Time.time>=nextPlayerScan)
+        {
+            nextPlayerScan=Time.time+.45f;
+            if(!player){GameObject p=GameObject.FindGameObjectWithTag("Player");if(p)player=p.transform;}
+            if(player)
+            {
+                Vector3 toPlayer=player.position-transform.position;toPlayer.y=0f;
+                float distance=toPlayer.magnitude;
+                if(distance<playerPersonalSpace){panicking=true;panicUntil=Time.time+1.6f;reacting=false;}
+                else if(distance<playerNoticeRadius&&!panicking){reacting=true;reactionUntil=Time.time+.7f;}
+            }
+        }
+        if(reacting && player && Time.time<reactionUntil)
+        {
+            Vector3 face=player.position-transform.position;face.y=0f;
+            if(face.sqrMagnitude>.01f)transform.rotation=Quaternion.Slerp(transform.rotation,Quaternion.LookRotation(face),turnSpeed*Time.deltaTime);
+            return;
+        }
+        if(Time.time>=reactionUntil)reacting=false;
         if(Time.time>=nextBossScan){nextBossScan=Time.time+1f;threat=FindObjectOfType<BossCombatant>();if(threat&&!threat.Defeated&&Vector3.Distance(transform.position,threat.transform.position)<panicRadius){panicking=true;panicUntil=Time.time+5f;}else if(Time.time>panicUntil)panicking=false;}
         Vector3 destination;
-        if(panicking&&threat){Vector3 away=transform.position-threat.transform.position;away.y=0;destination=transform.position+(away.sqrMagnitude>.01f?away.normalized:transform.forward)*10f;}
+        if(panicking&&(threat || player))
+        {
+            Transform danger = threat ? threat.transform : player;
+            Vector3 away=transform.position-danger.position;away.y=0;
+            destination=transform.position+(away.sqrMagnitude>.01f?away.normalized:transform.forward)*10f;
+        }
         else if(route!=null&&route.Length>0&&route[index])destination=route[index].position;
         else return;
         Vector3 delta=destination-transform.position;delta.y=0;
