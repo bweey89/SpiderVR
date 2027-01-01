@@ -7,6 +7,8 @@ public class ProceduralSpiderSuitBuilder : MonoBehaviour
     public Transform leftAnchor, rightAnchor;
     public Camera playerCamera;
     public bool hideHeadFromPlayerCamera = true;
+    [Tooltip("Disable the floating procedural arm segments when using controller-mounted glove visuals.")]
+    public bool buildTrackedArms = true;
     Transform suitRoot, torso, leftArm, rightArm, leftElbow, rightElbow, leftLeg, rightLeg, leftKnee, rightKnee, mask;
     Material primary, secondary, web, lens;
     Vector3 lastPosition;
@@ -49,8 +51,11 @@ public class ProceduralSpiderSuitBuilder : MonoBehaviour
             Part(suitRoot,"HipPanel_"+side,PrimitiveType.Sphere,new Vector3(side*.19f,.65f,-.005f),new Vector3(.14f,.22f,.19f),secondary);
             Line(suitRoot,new Vector3(side*.12f,.86f,.19f),new Vector3(side*.2f,1.48f,.16f),web,.009f);
         }
-        leftArm=BuildArm("SuitArm_L",-.34f,primary,secondary,out leftElbow);
-        rightArm=BuildArm("SuitArm_R",.34f,primary,secondary,out rightElbow);
+        if(buildTrackedArms)
+        {
+            leftArm=BuildArm("SuitArm_L",-.34f,primary,secondary,out leftElbow);
+            rightArm=BuildArm("SuitArm_R",.34f,primary,secondary,out rightElbow);
+        }
         leftLeg=BuildLeg("SuitLeg_L",-.14f,primary,secondary,out leftKnee);
         rightLeg=BuildLeg("SuitLeg_R",.14f,primary,secondary,out rightKnee);
         for(int i=0;i<5;i++)
@@ -117,10 +122,13 @@ public class ProceduralSpiderSuitBuilder : MonoBehaviour
         leftKnee.localRotation=Quaternion.Euler(Mathf.Max(0,gait)*24f,0,0);
         rightKnee.localRotation=Quaternion.Euler(Mathf.Max(0,-gait)*24f,0,0);
         torso.localPosition=new Vector3(0,1.05f+Mathf.Abs(gait)*.018f,0);
-        if(leftAnchor) TrackArm(leftArm,leftElbow,leftAnchor);
-        else leftArm.localRotation=Quaternion.Euler(gait*18f,0,0);
-        if(rightAnchor) TrackArm(rightArm,rightElbow,rightAnchor);
-        else rightArm.localRotation=Quaternion.Euler(-gait*18f,0,0);
+        if(buildTrackedArms)
+        {
+            if(leftAnchor) TrackArm(leftArm,leftElbow,leftAnchor);
+            else leftArm.localRotation=Quaternion.Euler(gait*18f,0,0);
+            if(rightAnchor) TrackArm(rightArm,rightElbow,rightAnchor);
+            else rightArm.localRotation=Quaternion.Euler(-gait*18f,0,0);
+        }
     }
 
     void TrackArm(Transform shoulder,Transform elbow,Transform hand)
