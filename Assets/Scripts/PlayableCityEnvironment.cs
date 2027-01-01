@@ -146,9 +146,9 @@ public class PlayableCityEnvironment : MonoBehaviour
                 {
                     float offset=stripe*.82f;
                     float center=pz+side*(roadWidth*.5f+1.9f)+offset;
-                    AddPaintQuad(vertices,triangles,new Vector3(px-roadWidth*.36f,.018f,center),new Vector3(px+roadWidth*.36f,.018f,center),new Vector3(px+roadWidth*.36f,.018f,center+side*.38f),new Vector3(px-roadWidth*.36f,.018f,center+side*.38f));
+                    AddPaintQuad(vertices,triangles,new Vector3(px-roadWidth*.36f,.018f,center),new Vector3(px+roadWidth*.36f,.018f,center),new Vector3(px+roadWidth*.36f,.018f,center+.38f),new Vector3(px-roadWidth*.36f,.018f,center+.38f));
                     center=px+side*(roadWidth*.5f+1.9f)+offset;
-                    AddPaintQuad(vertices,triangles,new Vector3(center,.018f,pz-roadWidth*.36f),new Vector3(center+side*.38f,.018f,pz-roadWidth*.36f),new Vector3(center+side*.38f,.018f,pz+roadWidth*.36f),new Vector3(center,.018f,pz+roadWidth*.36f));
+                    AddPaintQuad(vertices,triangles,new Vector3(center,.018f,pz-roadWidth*.36f),new Vector3(center+.38f,.018f,pz-roadWidth*.36f),new Vector3(center+.38f,.018f,pz+roadWidth*.36f),new Vector3(center,.018f,pz+roadWidth*.36f));
                 }
             }
         }
@@ -188,15 +188,11 @@ public class PlayableCityEnvironment : MonoBehaviour
         MakeChildCube(building,"FacadeCrown",new Vector3(0,height*.5f-.42f,0),new Vector3(width+.28f,.34f,depth+.28f),trim);
         for(int side=-1;side<=1;side+=2)
             MakeChildCube(building,"VerticalFacadeRib",new Vector3(side*(width*.5f-.48f),0,depth*.505f),new Vector3(.16f,height-.9f,.16f),trim);
-        if(height>34f && Random.value>.38f)
+        if(height>34f && Random.value>.48f)
         {
-            int floors=Mathf.Min(5,Mathf.FloorToInt(height/13f));
-            for(int floor=1;floor<=floors;floor++)
-            {
-                float y=-height*.5f+floor*11.5f;
-                MakeChildCube(building,"BalconySlab",new Vector3(0,y,depth*.5f+.32f),new Vector3(width*.62f,.12f,.72f),trim);
-                MakeChildCube(building,"BalconyRail",new Vector3(0,y+.42f,depth*.5f+.62f),new Vector3(width*.62f,.055f,.055f),windowMaterial!=null?windowMaterial:trim);
-            }
+            float y=-height*.5f+height*.42f;
+            MakeChildCube(building,"BalconySlab",new Vector3(0,y,depth*.5f+.32f),new Vector3(width*.62f,.12f,.72f),trim);
+            MakeChildCube(building,"BalconyRail",new Vector3(0,y+.42f,depth*.5f+.62f),new Vector3(width*.62f,.055f,.055f),windowMaterial!=null?windowMaterial:trim);
         }
         if(Random.value>.62f)
             MakeChildCube(building,"StorefrontSignBand",new Vector3(0,-height*.5f+4.5f,depth*.505f),new Vector3(width*.72f,.72f,.16f),roadMarking!=null?roadMarking:trim);
