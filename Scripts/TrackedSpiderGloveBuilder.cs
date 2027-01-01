@@ -60,7 +60,7 @@ public sealed class TrackedSpiderGloveBuilder : MonoBehaviour
 
         // Forearm sleeve and a narrow cuff make the hand read as part of a suit.
         Part(root, "BlueForearmSleeve", PrimitiveType.Capsule,
-            new Vector3(0f, 0f, -.135f), new Vector3(.105f,.12f,.205f), blue);
+            new Vector3(0f, 0f, -.135f), new Vector3(.105f,.12f,.205f), blue, Quaternion.Euler(90f,0f,0f));
         Part(root, "RedWristTransition", PrimitiveType.Sphere,
             new Vector3(0f, 0f, -.035f), new Vector3(.112f,.105f,.095f), red);
         Part(root, "WristCuff", PrimitiveType.Cylinder,
@@ -84,7 +84,7 @@ public sealed class TrackedSpiderGloveBuilder : MonoBehaviour
             float length = lengths[i];
             float z = .135f + (i == 1 || i == 2 ? .006f : 0f);
             Part(root, "Finger_" + i + "_Base", PrimitiveType.Capsule,
-                new Vector3(x, -.002f, z), new Vector3(.023f,.025f,length*.62f), red,
+                new Vector3(x, -.002f, z), new Vector3(.023f,length*.62f,.025f), red,
                 Quaternion.Euler(90f, (i-1.5f)*-4f, 0f));
             Part(root, "Finger_" + i + "_Tip", PrimitiveType.Sphere,
                 new Vector3(x, -.002f, z + length*.53f), new Vector3(.022f,.023f,.032f), red);
