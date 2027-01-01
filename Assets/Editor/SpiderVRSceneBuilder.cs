@@ -118,7 +118,9 @@ public static class SpiderVRSceneBuilder
         district.blocksPerSide=3;
         district.blockSpacing=126f;
         district.seed=127;
-        new GameObject("CityAmbientPopulation").AddComponent<CityAmbientSpawner>();
+        var population = new GameObject("CityAmbientPopulation").AddComponent<CityAmbientSpawner>();
+        population.pedestrianCount = 20;
+        population.vehicleCount = 16;
         var props=new GameObject("StreetProps"); var propSpawner=props.AddComponent<CityPropSpawner>();
         propSpawner.trashCanCount=48;
         propSpawner.sewerLidCount=30;
@@ -134,6 +136,7 @@ public static class SpiderVRSceneBuilder
         game.AddComponent<ProceduralCombatVFX>();
         game.AddComponent<StoryCampaignDirector>();
         game.AddComponent<Quest2XRInputBootstrap>();
+        game.AddComponent<CityWorldDetailSpawner>();
         var evt=new GameObject("SampleCivilianDanger"); evt.transform.position=new Vector3(8,0,8);
         var danger=evt.AddComponent<CityDangerEvent>(); danger.activateOnStart=false;
         var camera=new GameObject("XR_Player_Rig"); camera.transform.position=Vector3.zero;
@@ -154,6 +157,7 @@ public static class SpiderVRSceneBuilder
         var symbiote=camera.AddComponent<SymbioteVRAbility>(); symbiote.progression=progression;
         var desktop=camera.AddComponent<PrototypePlayerController>(); desktop.view=head.transform;
         var xr=camera.AddComponent<Quest2NativeXRDriver>(); xr.head=head.transform; xr.leftHand=leftHand.transform; xr.rightHand=rightHand.transform; xr.webAnchorMask=LayerMask.GetMask("WebAnchor");
+        var wristGear=camera.AddComponent<SpiderVRWristGear>(); wristGear.leftAnchor=leftHand.transform; wristGear.rightAnchor=rightHand.transform;
         var voice=camera.AddComponent<QuestVoiceInteraction>(); voice.playerHead=head.transform; xr.voiceInteraction=voice;
         var tricks=camera.AddComponent<AerialTrickController>(); tricks.motor=motor; tricks.head=head.transform; tricks.leftHand=leftHand.transform; tricks.rightHand=rightHand.transform; xr.aerialTricks=tricks;
         var leftWeb=new GameObject("LeftWebLine").AddComponent<LineRenderer>(); leftWeb.transform.SetParent(camera.transform,false); leftWeb.useWorldSpace=true; leftWeb.positionCount=2; leftWeb.startWidth=.012f; leftWeb.endWidth=.006f; leftWeb.material=new Material(Shader.Find("Sprites/Default")); leftWeb.startColor=Color.white; leftWeb.endColor=Color.white; leftWeb.enabled=false; leftWeb.gameObject.AddComponent<BraidedWebRenderer>();
@@ -226,7 +230,7 @@ public static class SpiderVRSceneBuilder
             root.GetComponent<Renderer>().enabled=false;
             BossCombatant combat=root.AddComponent<BossCombatant>(); combat.bossType=type;
             BossVisualBuilder visual=root.AddComponent<BossVisualBuilder>(); visual.type=type; visual.buildOnStart=true;
-            root.AddComponent<ProceduralBossAnimator>(); root.AddComponent<ProceduralBossPresentation>(); root.AddComponent<BossDialogueCue>();
+            root.AddComponent<ProceduralBossAnimator>(); root.AddComponent<ProceduralBossPresentation>(); root.AddComponent<BossSignatureMotion>(); root.AddComponent<BossDialogueCue>();
             PrefabUtility.SaveAsPrefabAsset(root,path); Object.DestroyImmediate(root);
         }
     }
