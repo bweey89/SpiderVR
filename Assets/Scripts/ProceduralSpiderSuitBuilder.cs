@@ -73,8 +73,24 @@ public class ProceduralSpiderSuitBuilder : MonoBehaviour
         Part(pivot,"UpperSleeve",PrimitiveType.Capsule,new Vector3(0,-.19f,0),new Vector3(.13f,.3f,.13f),blue);
         elbow=new GameObject("ElbowJoint").transform; elbow.SetParent(pivot,false); elbow.localPosition=new Vector3(0,-.38f,.005f);
         Part(elbow,"Forearm",PrimitiveType.Capsule,new Vector3(0,-.15f,.015f),new Vector3(.115f,.27f,.12f),red);
-        Part(elbow,"Glove",PrimitiveType.Sphere,new Vector3(0,-.34f,.04f),new Vector3(.12f,.13f,.13f),red);
-        Part(elbow,"WristCuff",PrimitiveType.Cylinder,new Vector3(0,-.26f,.025f),new Vector3(.12f,.035f,.12f),blue);
+        Part(elbow,"GlovePalm",PrimitiveType.Sphere,new Vector3(0,-.34f,.04f),new Vector3(.12f,.13f,.13f),red);
+        // Four short tapered finger segments and a thumb make the tracked hands read as
+        // gloved Spider-Man hands instead of featureless weapon grips.
+        for(int finger=0;finger<4;finger++)
+        {
+            float fx=(finger-1.5f)*.047f;
+            float length=finger==0||finger==3?.075f:.095f;
+            Part(elbow,"GloveFinger_"+finger,PrimitiveType.Capsule,
+                new Vector3(fx,-.405f,.085f),new Vector3(.025f,length,.025f),red);
+        }
+        Part(elbow,"GloveThumb",PrimitiveType.Capsule,new Vector3(.105f,-.36f,.045f),
+            new Vector3(.028f,.075f,.03f),red).localRotation=Quaternion.Euler(0,0,-38f);
+        // Low-profile wrist web-shooter: a single flush emitter on a narrow cuff,
+        // with no protruding barrels, twin muzzles, or gun-shaped silhouette.
+        Part(elbow,"WristWebShooterCuff",PrimitiveType.Cylinder,
+            new Vector3(0,-.265f,.025f),new Vector3(.125f,.028f,.125f),blue);
+        Part(elbow,"WebShooterEmitter",PrimitiveType.Sphere,
+            new Vector3(0,-.255f,.12f),new Vector3(.026f,.012f,.018f),web);
         return pivot;
     }
 
