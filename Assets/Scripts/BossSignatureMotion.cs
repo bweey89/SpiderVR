@@ -33,7 +33,7 @@ public class BossSignatureMotion : MonoBehaviour
             baseScales[i] = movingParts[i].localScale;
             partNames[i] = movingParts[i].name;
         }
-        cached = true;
+        cached = movingParts.Length > 0;
     }
 
     void Update()
