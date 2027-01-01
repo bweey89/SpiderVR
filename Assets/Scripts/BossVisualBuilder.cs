@@ -34,7 +34,9 @@ public class BossVisualBuilder : MonoBehaviour
         Material ma = MakeMat(primary,a), mb = MakeMat(secondary,b), mc = MakeMat(accent,c);
         // Prefer a real skinned Humanoid mesh; retain the primitive body as a safe fallback.
         RiggedCharacterVisual rigged = gameObject.AddComponent<RiggedCharacterVisual>();
-        bool hasRiggedBody = rigged.BuildNow("CharacterModels/QuaterniusMale", a, b, 1.25f, false);
+        string characterModel = (type == SpiderBossType.BlackCat || type == SpiderBossType.MadameWeb)
+            ? "CharacterModels/QuaterniusFemale" : "CharacterModels/QuaterniusMale";
+        bool hasRiggedBody = rigged.BuildNow(characterModel, a, b, 1.25f, false);
         if (!hasRiggedBody)
         {
             Destroy(rigged);
