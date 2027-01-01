@@ -36,7 +36,12 @@ public class CityAmbientActor : MonoBehaviour
         if(Time.time>=reactionUntil)reacting=false;
         if(Time.time>=nextBossScan){nextBossScan=Time.time+1f;threat=FindObjectOfType<BossCombatant>();if(threat&&!threat.Defeated&&Vector3.Distance(transform.position,threat.transform.position)<panicRadius){panicking=true;panicUntil=Time.time+5f;}else if(Time.time>panicUntil)panicking=false;}
         Vector3 destination;
-        if(panicking&&threat){Vector3 away=transform.position-threat.transform.position;away.y=0;destination=transform.position+(away.sqrMagnitude>.01f?away.normalized:transform.forward)*10f;}
+        if(panicking&&(threat || player))
+        {
+            Transform danger = threat ? threat.transform : player;
+            Vector3 away=transform.position-danger.position;away.y=0;
+            destination=transform.position+(away.sqrMagnitude>.01f?away.normalized:transform.forward)*10f;
+        }
         else if(route!=null&&route.Length>0&&route[index])destination=route[index].position;
         else return;
         Vector3 delta=destination-transform.position;delta.y=0;
