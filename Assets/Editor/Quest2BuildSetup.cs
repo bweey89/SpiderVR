@@ -22,6 +22,8 @@ public static class Quest2BuildSetup
         PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
         PlayerSettings.Android.minSdkVersion = (AndroidSdkVersions)29;
         PlayerSettings.Android.targetSdkVersion = (AndroidSdkVersions)32;
+        PlayerSettings.productName = "SpiderVR";
+        PlayerSettings.companyName = "SpiderVR";
         PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, "com.prototype.spidervr");
         PlayerSettings.colorSpace = ColorSpace.Linear;
         PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;

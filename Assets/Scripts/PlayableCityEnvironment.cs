@@ -90,7 +90,9 @@ public class PlayableCityEnvironment : MonoBehaviour
         {
             float cx = -totalX * 0.5f + roadWidth + blockSize * 0.5f + x * (blockSize + roadWidth);
             float cz = -totalZ * 0.5f + roadWidth + blockSize * 0.5f + z * (blockSize + roadWidth);
-            int count = Random.Range(1, 3);
+            // Two or three separated towers per block create a fuller skyline without
+            // stacking buildings on top of one another.
+            int count = Random.Range(2, 4);
             for (int b = 0; b < count; b++)
             {
                 float w = Random.Range(buildingWidth.x, buildingWidth.y);
@@ -98,10 +100,12 @@ public class PlayableCityEnvironment : MonoBehaviour
                 float h = Random.Range(buildingHeight.x, buildingHeight.y);
                 if (x == blocksX / 2 && z == blocksZ / 2) h *= 1.35f;
 
+                float slotX = (b == 1 ? 0.22f : -0.22f) * blockSize;
+                float slotZ = (b == 2 ? 0.22f : -0.22f) * blockSize;
                 Vector3 pos = new Vector3(
-                    cx + Random.Range(-blockSize * 0.15f, blockSize * 0.15f),
+                    cx + slotX + Random.Range(-1.8f, 1.8f),
                     h * 0.5f,
-                    cz + Random.Range(-blockSize * 0.15f, blockSize * 0.15f));
+                    cz + slotZ + Random.Range(-1.8f, 1.8f));
 
                 Material shell = h > 58f ? glass : (Random.value > 0.5f ? brick : concrete);
                 GameObject building = MakeCube("Building_" + x + "_" + z + "_" + b,

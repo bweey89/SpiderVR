@@ -36,7 +36,6 @@ jobs:
           fi
           printf '%s' "${UNITY_LICENSE_B64}" | base64 --decode > "${RUNNER_TEMP}/Unity_lic.ulf"
           test -s "${RUNNER_TEMP}/Unity_lic.ulf"
-          # Mask each decoded license line before exposing it to later build steps.
           while IFS= read -r line || [ -n "$line" ]; do
             [ -z "$line" ] || echo "::add-mask::$line"
           done < "${RUNNER_TEMP}/Unity_lic.ulf"
@@ -60,10 +59,32 @@ jobs:
           buildMethod: Quest2BuildSetup.BuildApk
           customParameters: -quit
 
+      - name: Sign APK for Android installation
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          APKSIGNER="$(find "$SDK_ROOT/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          if [ -z "$APKSIGNER" ]; then
+            echo "Android apksigner was not found in $SDK_ROOT/build-tools"
+            exit 1
+          fi
+          keytool -genkeypair -noprompt -keystore "${RUNNER_TEMP}/spidervr-debug.keystore" \
+            -storepass android -keypass android -alias spidervr \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=SpiderVR,O=SpiderVR,C=US"
+          "$APKSIGNER" sign --ks "${RUNNER_TEMP}/spidervr-debug.keystore" \
+            --ks-key-alias spidervr --ks-pass pass:android --key-pass pass:android \
+            --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true \
+            --out "${RUNNER_TEMP}/SpiderVR_Quest2_signed.apk" Builds/SpiderVR_Quest2.apk
+          "$APKSIGNER" verify --verbose "${RUNNER_TEMP}/SpiderVR_Quest2_signed.apk"
+          # Keep the signed APK in runner-owned temp; Unity's Docker output folder may be root-owned.
+          chmod 0644 "${RUNNER_TEMP}/SpiderVR_Quest2_signed.apk"
+
       - name: Upload Quest 2 APK
         uses: actions/upload-artifact@v4
         with:
           name: SpiderVR-Quest2-APK
-          path: Builds/SpiderVR_Quest2.apk
+          path: ${{ runner.temp }}/SpiderVR_Quest2_signed.apk
           if-no-files-found: error
           retention-days: 14
