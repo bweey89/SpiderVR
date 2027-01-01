@@ -3,6 +3,7 @@ using System;
 using System.IO;
 using System.IO.Compression;
 using UnityEditor;
+using UnityEditor.Build;
 using UnityEngine;
 
 /// <summary>
