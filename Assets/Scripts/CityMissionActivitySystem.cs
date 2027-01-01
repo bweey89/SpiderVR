@@ -28,16 +28,7 @@ public class CityMissionActivitySystem : MonoBehaviour
         }
     }
 
-    void OnEnable()
-    {
-        if (campaign == null) campaign = FindObjectOfType<StoryCampaignDirector>();
-        if (campaign != null)
-        {
-            campaign.onMissionStarted.AddListener(OnMissionStarted);
-            campaign.onMissionCompleted.AddListener(OnMissionCompleted);
-            listening = true;
-        }
-    }
+    void OnEnable() { }
 
     void OnDisable()
     {
@@ -52,6 +43,13 @@ public class CityMissionActivitySystem : MonoBehaviour
     void Start()
     {
         if (campaign == null) campaign = FindObjectOfType<StoryCampaignDirector>();
+        // Subscribe in Start, after every scene object's Awake has initialized its events.
+        if (campaign != null && campaign.onMissionStarted != null && campaign.onMissionCompleted != null)
+        {
+            campaign.onMissionStarted.AddListener(OnMissionStarted);
+            campaign.onMissionCompleted.AddListener(OnMissionCompleted);
+            listening = true;
+        }
         if (campaign != null && campaign.MissionActive && campaign.CurrentMission != null)
             BuildObjectives(campaign.CurrentMission);
     }
