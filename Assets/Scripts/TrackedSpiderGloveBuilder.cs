@@ -10,6 +10,7 @@ public sealed class TrackedSpiderGloveBuilder : MonoBehaviour
     public Transform rightAnchor;
     public bool buildOnStart = true;
     Transform leftRoot, rightRoot;
+    Transform leftUpperArm,leftForearm,rightUpperArm,rightForearm;
     Material red, blue, dark, white;
 
     void Start()
@@ -23,6 +24,8 @@ public sealed class TrackedSpiderGloveBuilder : MonoBehaviour
         if (!red) CreateMaterials();
         if (leftAnchor) BuildHand(leftAnchor, true, ref leftRoot);
         if (rightAnchor) BuildHand(rightAnchor, false, ref rightRoot);
+        if (leftAnchor) { leftUpperArm=CreateArmPart("LeftUpperSleeve",blue); leftForearm=CreateArmPart("LeftForearm",red); }
+        if (rightAnchor) { rightUpperArm=CreateArmPart("RightUpperSleeve",blue); rightForearm=CreateArmPart("RightForearm",red); }
     }
 
     void CreateMaterials()
@@ -85,6 +88,39 @@ public sealed class TrackedSpiderGloveBuilder : MonoBehaviour
         // Keep the visual roots at the live controller poses without adding any physics.
         if (leftRoot && leftAnchor && leftRoot.parent != leftAnchor) leftRoot.SetParent(leftAnchor,false);
         if (rightRoot && rightAnchor && rightRoot.parent != rightAnchor) rightRoot.SetParent(rightAnchor,false);
+        UpdateArm(leftAnchor,true,leftUpperArm,leftForearm);
+        UpdateArm(rightAnchor,false,rightUpperArm,rightForearm);
+    }
+
+
+    Transform CreateArmPart(string name,Material material)
+    {
+        GameObject go=GameObject.CreatePrimitive(PrimitiveType.Capsule);
+        go.name=name; go.transform.SetParent(transform,false);
+        Renderer renderer=go.GetComponent<Renderer>();
+        if(renderer) renderer.sharedMaterial=material;
+        Collider collider=go.GetComponent<Collider>();
+        if(collider) Object.Destroy(collider);
+        return go.transform;
+    }
+
+    void UpdateArm(Transform anchor,bool isLeft,Transform upper,Transform forearm)
+    {
+        if(!anchor || !upper || !forearm)return;
+        Vector3 shoulder=transform.TransformPoint(new Vector3(isLeft?-.255f:.255f,1.39f,.005f));
+        Vector3 wrist=anchor.position + anchor.forward*-.035f;
+        Vector3 elbow=Vector3.Lerp(shoulder,wrist,.52f) + transform.forward*-.025f;
+        PlaceCapsule(upper,shoulder,elbow,.105f);
+        PlaceCapsule(forearm,elbow,wrist,.078f);
+    }
+
+    static void PlaceCapsule(Transform capsule,Vector3 a,Vector3 b,float radius)
+    {
+        Vector3 delta=b-a;
+        float length=Mathf.Max(.02f,delta.magnitude);
+        capsule.position=(a+b)*.5f;
+        capsule.rotation=Quaternion.FromToRotation(Vector3.up,delta.normalized);
+        capsule.localScale=new Vector3(radius*2f,length*.5f,radius*2f);
     }
 
     static Transform Part(Transform parent,string name,PrimitiveType type,Vector3 position,
