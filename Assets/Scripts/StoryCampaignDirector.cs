@@ -21,6 +21,8 @@ public class StoryCampaignDirector : MonoBehaviour
     public MissionEntry[] campaign = BuildCampaign();
     public MissionEntry[] optionalMissions = BuildOptionalMissions();
     public UnityEvent<string> onMissionStarted, onMissionCompleted;
+    public UnityEvent onCampaignCompleted;
+    public bool CampaignComplete => campaign != null && campaign.Length > 0 && CurrentIndex >= campaign.Length;
     public int CurrentIndex { get; private set; }
     public bool MissionActive { get; private set; }
     public MissionEntry ActiveMission { get; private set; }
@@ -155,6 +157,7 @@ public class StoryCampaignDirector : MonoBehaviour
         CurrentIndex = Mathf.Clamp(PlayerPrefs.GetInt(SaveKey, 0), 0, campaign.Length);
         if (onMissionStarted == null) onMissionStarted = new UnityEvent<string>();
         if (onMissionCompleted == null) onMissionCompleted = new UnityEvent<string>();
+        if (onCampaignCompleted == null) onCampaignCompleted = new UnityEvent();
     }
     public void StartCurrentMission()
     {
@@ -199,10 +202,23 @@ public class StoryCampaignDirector : MonoBehaviour
         {
             CurrentIndex=Mathf.Min(CurrentIndex+1,campaign.Length);
             PlayerPrefs.SetInt(SaveKey,CurrentIndex); PlayerPrefs.Save();
+            if (CampaignComplete)
+            {
+                onCampaignCompleted?.Invoke();
+                Debug.Log("SPIDERVR STORY COMPLETE: The city is safe for now. Campaign progress has been saved.");
+            }
         }
     }
     void OnGUI()
     {
+        if (CampaignComplete && !MissionActive)
+        {
+            GUIStyle ending = new GUIStyle(GUI.skin.box);
+            ending.fontSize = 24; ending.alignment = TextAnchor.MiddleCenter;
+            ending.wordWrap = true; ending.normal.textColor = Color.white;
+            GUI.Box(new Rect(Screen.width * .5f - 260f, 24f, 520f, 110f),
+                "STORY MODE COMPLETE\\nThe city is safe for now. Your progress is saved. Optional villain investigations remain available.", ending);
+        }
         if (!MissionActive || CurrentMission == null) return;
 
         const float panelWidth = 430f;
