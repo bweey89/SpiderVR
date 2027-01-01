@@ -303,6 +303,8 @@ public class PrototypeBossFightUI : MonoBehaviour
             CompleteStreetMission();
             return;
         }
+        CityMissionActivitySystem cityObjectives = FindObjectOfType<CityMissionActivitySystem>();
+        if (cityObjectives && cityObjectives.TryInteract()) return;
         TryNearbyDialogue(false);
     }
 
