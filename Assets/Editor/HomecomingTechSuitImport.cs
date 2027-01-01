@@ -16,7 +16,8 @@ public static class HomecomingTechSuitImport
 {
     const string Archive = "spider-man-2017-homecoming-tech-suit/source/Homecoming.zip";
     const string ModelRoot = "Assets/Models/HomecomingTechSuit";
-    const string TextureRoot = "spider-man-2017-homecoming-tech-suit/textures";
+    const string TextureSource = "spider-man-2017-homecoming-tech-suit/textures";
+    const string TextureRoot = "Assets/Textures/HomecomingTechSuit";
     const string PrefabPath = "Assets/Resources/CharacterModels/HomecomingTechSuit.prefab";
 
     static HomecomingTechSuitImport()
@@ -30,6 +31,18 @@ public static class HomecomingTechSuitImport
             throw new BuildFailedException("Homecoming suit archive is missing: " + Archive);
 
         Directory.CreateDirectory(ModelRoot);
+        Directory.CreateDirectory(TextureRoot);
+        if (Directory.Exists(TextureSource))
+        {
+            foreach (string source in Directory.GetFiles(TextureSource, "*.png", SearchOption.AllDirectories))
+            {
+                string target = Path.Combine(TextureRoot, Path.GetFileName(source));
+                if (!File.Exists(target) || File.GetLastWriteTimeUtc(source) > File.GetLastWriteTimeUtc(target))
+                    File.Copy(source, target, true);
+            }
+        }
+        else
+            throw new BuildFailedException("Homecoming texture folder is missing: " + TextureSource);
         if (!Directory.GetFiles(ModelRoot, "*.fbx", SearchOption.AllDirectories).Length.Equals(0))
         {
             // Model was extracted by a previous editor/build run.
