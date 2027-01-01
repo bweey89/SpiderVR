@@ -20,10 +20,13 @@ public static class SpiderVRSceneBuilder
         BuildMenu();
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
+        // Boot directly into the Quest-ready city. The prototype menu uses a desktop
+        // camera and OnGUI, so it is not a reliable first scene for a tracked VR headset.
+        // Keep the menu in the build as an optional scene, but make CityPrototype index 0.
         EditorBuildSettings.scenes = new[]{
-            new EditorBuildSettingsScene("Assets/Scenes/MainMenu.unity",true),
             new EditorBuildSettingsScene("Assets/Scenes/CityPrototype.unity",true),
-            new EditorBuildSettingsScene("Assets/Scenes/BossArena.unity",true)
+            new EditorBuildSettingsScene("Assets/Scenes/BossArena.unity",true),
+            new EditorBuildSettingsScene("Assets/Scenes/MainMenu.unity",true)
         };
         Debug.Log("Spider VR scenes generated. Editor keyboard playtest is ready; enable OpenXR Android/Quest loader to use native headset tracking and controllers.");
     }
