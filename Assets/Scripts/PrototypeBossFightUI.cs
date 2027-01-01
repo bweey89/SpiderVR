@@ -76,7 +76,7 @@ public class PrototypeBossFightUI : MonoBehaviour
         if (Keyboard.current.tabKey.wasPressedThisFrame) showHelp = !showHelp;
         if (Keyboard.current.eKey.wasPressedThisFrame)
         {
-            if (CanStartAtBeacon()) StartMission();
+            if (CanStartAtBeacon() || CanStartOptionalAtBeacon()) StartMission();
             else if (objectiveActive && objectivePoint && Vector3.Distance(player.position, objectivePoint.position) <= interactionRadius) CompleteStreetMission();
             else TryNearbyDialogue(false);
         }
@@ -124,7 +124,7 @@ public class PrototypeBossFightUI : MonoBehaviour
         }
 
         // Fixed direction keeps the boss on the street / inside the arena.
-        Vector3 spawn = storyPoint.position + Vector3.forward * (InArena ? 9f : spawnDistance);
+        Vector3 spawn = (optionalStart ? optionalPoint.position : storyPoint.position) + Vector3.forward * (InArena ? 9f : spawnDistance);
         spawn.y = 0f;
         GameObject root = GameObject.CreatePrimitive(PrimitiveType.Capsule);
         root.name = "CHAPTER_" + (campaign.CurrentIndex + 1) + "_" + mission.boss + "_Boss";
@@ -179,6 +179,7 @@ public class PrototypeBossFightUI : MonoBehaviour
     {
         if (!objectiveActive || !campaign || !campaign.MissionActive || campaign.CurrentMission == null) return;
         string title = campaign.CurrentMission.title;
+        bool wasOptional = activeWasOptional;
         objectiveActive = false;
         if (objectiveMarker) Destroy(objectiveMarker);
         objectiveMarker = null;
@@ -187,16 +188,21 @@ public class PrototypeBossFightUI : MonoBehaviour
         var save = FindObjectOfType<ProgressSaveSystem>();
         if (save) save.Save();
         missionCleared = true;
-        notice = "MISSION COMPLETE: " + title + "\nReward earned. Return to the blue STORY MODE beacon when you want the next chapter.";
+        notice = wasOptional
+            ? "OPTIONAL CASE COMPLETE: " + title + "\nReward earned. The next villain case file is ready at the purple beacon."
+            : "MISSION COMPLETE: " + title + "\nReward earned. Return to the blue STORY MODE beacon when you want the next chapter.";
     }
 
     void OnCurrentBossDefeated()
     {
         if (missionCleared) return;
         missionCleared = true;
+        bool wasOptional = activeWasOptional;
         if (campaign) campaign.CompleteCurrentMission();
         int completed = campaign ? campaign.CurrentIndex : 0;
-        notice = "BOSS DEFEATED! Chapter " + completed + " cleared.\nThe next story mission is unlocked.\nReturn to the blue STORY MODE beacon when you're ready.";
+        notice = wasOptional
+            ? "OPTIONAL VILLAIN DEFEATED!\nThe next case file is ready at the purple beacon."
+            : "BOSS DEFEATED! Chapter " + completed + " cleared.\nThe next story mission is unlocked.\nReturn to the blue STORY MODE beacon when you're ready.";
         BossCombatant defeatedBoss = boss;
         boss = null;
         if (defeatedBoss)
