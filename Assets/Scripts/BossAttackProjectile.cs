@@ -8,6 +8,23 @@ public class BossAttackProjectile : MonoBehaviour
     public float damage = 18f;
     public float lifeSeconds = 4f;
     float age;
+    TrailRenderer trail;
+    void Awake()
+    {
+        trail = gameObject.AddComponent<TrailRenderer>();
+        trail.time = .28f;
+        trail.startWidth = transform.localScale.x * .42f;
+        trail.endWidth = .015f;
+        trail.minVertexDistance = .08f;
+        trail.numCapVertices = 3;
+        Shader shader = Shader.Find("Sprites/Default");
+        if (shader) trail.material = new Material(shader);
+        Color tint = Color.white;
+        Renderer body = GetComponent<Renderer>();
+        if (body && body.sharedMaterial && body.sharedMaterial.HasProperty("_Color")) tint = body.sharedMaterial.color;
+        trail.startColor = tint;
+        trail.endColor = new Color(tint.r, tint.g, tint.b, 0f);
+    }
     void Update()
     {
         age += Time.deltaTime;
@@ -24,12 +41,13 @@ public class BossAttackProjectile : MonoBehaviour
     void OnTriggerEnter(Collider other)
     {
         PlayerCombatHealth health=other.GetComponentInParent<PlayerCombatHealth>();
-        if(health) { health.TakeDamage(damage,transform.position); Destroy(gameObject); }
+        if(health) { health.TakeDamage(damage,transform.position); ProceduralCombatVFX.Burst(transform.position, trail ? trail.startColor : Color.white, .8f); Destroy(gameObject); }
     }
     void HitTarget()
     {
         PlayerCombatHealth health=target.GetComponentInParent<PlayerCombatHealth>();
         if(health) health.TakeDamage(damage,transform.position);
+        ProceduralCombatVFX.Burst(transform.position, trail ? trail.startColor : Color.white, .8f);
         Destroy(gameObject);
     }
 }
