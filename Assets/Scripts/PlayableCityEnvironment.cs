@@ -84,6 +84,8 @@ public class PlayableCityEnvironment : MonoBehaviour
                 new Vector3(totalX, 0.32f, sidewalkWidth), sidewalk, true);
         }
 
+        BuildRoadPaint(totalX,totalZ);
+
         // Buildings, rooftop details, street furniture and trees.
         for (int x = 0; x < blocksX; x++)
         for (int z = 0; z < blocksZ; z++)
@@ -114,6 +116,7 @@ public class PlayableCityEnvironment : MonoBehaviour
 
                 AddFacade(building.transform, w, h, d, shell);
                 AddRoofDetails(building.transform, w, h, d);
+                AddArchitecturalDetails(building.transform,w,h,d,shell);
             }
 
             // Trees and lamps on block corners / sidewalks.
