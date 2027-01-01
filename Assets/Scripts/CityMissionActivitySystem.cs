@@ -121,6 +121,12 @@ public class CityMissionActivitySystem : MonoBehaviour
         beam.transform.localScale = new Vector3(0.08f, 1.2f, 0.08f);
         beam.GetComponent<Collider>().enabled = false;
         beam.GetComponent<Renderer>().sharedMaterial = renderer.sharedMaterial;
+        MissionObjectiveSetPiece setPiece = root.AddComponent<MissionObjectiveSetPiece>();
+        setPiece.objectiveIndex = index;
+        setPiece.missionType = activityName.Contains("RESCUE") ? "RESCUE" :
+            activityName.Contains("INVESTIGATION") ? "INVESTIGATION" :
+            activityName.Contains("STEALTH") ? "STEALTH" : "CHASE";
+        setPiece.Build();
         spawned.Add(root);
     }
 
