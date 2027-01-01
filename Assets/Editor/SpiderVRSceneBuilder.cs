@@ -152,15 +152,14 @@ public static class SpiderVRSceneBuilder
         var recovery=camera.AddComponent<PlayerFallRecovery>(); recovery.rigRoot=camera.transform; recovery.head=head.transform; recovery.checkpoint=checkpoint.transform;
         var leftHand=new GameObject("LeftControllerAnchor"); leftHand.transform.SetParent(camera.transform,false); leftHand.transform.localPosition=new Vector3(-.28f,1.15f,.35f);
         var rightHand=new GameObject("RightControllerAnchor"); rightHand.transform.SetParent(camera.transform,false); rightHand.transform.localPosition=new Vector3(.28f,1.15f,.35f);
-        var arms=new GameObject("FirstPersonArmsBuilder").AddComponent<FirstPersonArmsBuilder>();
-        arms.leftAnchor=leftHand.transform; arms.rightAnchor=rightHand.transform;
+        // One coherent first-person suit rig only. The old scene stacked three separate
+        // arm/wrist builders, which made the hands look like bulky guns and duplicated cuffs.
         var blockoutSuit=camera.AddComponent<ProceduralSpiderSuitBuilder>(); blockoutSuit.buildOnStart=true; blockoutSuit.leftAnchor=leftHand.transform; blockoutSuit.rightAnchor=rightHand.transform; blockoutSuit.playerCamera=hmdCamera;
-        var suitSelector=camera.AddComponent<VRSuitSelector>(); suitSelector.progression=progression; suitSelector.suitRenderers=arms.GetComponentsInChildren<Renderer>(true);
+        var suitSelector=camera.AddComponent<VRSuitSelector>(); suitSelector.progression=progression;
         var symbiote=camera.AddComponent<SymbioteVRAbility>(); symbiote.progression=progression;
         var desktop=camera.AddComponent<PrototypePlayerController>(); desktop.view=head.transform;
         camera.AddComponent<TrainStopSequence>();
         var xr=camera.AddComponent<Quest2NativeXRDriver>(); xr.head=head.transform; xr.leftHand=leftHand.transform; xr.rightHand=rightHand.transform; xr.webAnchorMask=LayerMask.GetMask("WebAnchor");
-        var wristGear=camera.AddComponent<SpiderVRWristGear>(); wristGear.leftAnchor=leftHand.transform; wristGear.rightAnchor=rightHand.transform;
         var voice=camera.AddComponent<QuestVoiceInteraction>(); voice.playerHead=head.transform; xr.voiceInteraction=voice;
         var tricks=camera.AddComponent<AerialTrickController>(); tricks.motor=motor; tricks.head=head.transform; tricks.leftHand=leftHand.transform; tricks.rightHand=rightHand.transform; xr.aerialTricks=tricks;
         var leftWeb=new GameObject("LeftWebLine").AddComponent<LineRenderer>(); leftWeb.transform.SetParent(camera.transform,false); leftWeb.useWorldSpace=true; leftWeb.positionCount=2; leftWeb.startWidth=.012f; leftWeb.endWidth=.006f; leftWeb.material=new Material(Shader.Find("Sprites/Default")); leftWeb.startColor=Color.white; leftWeb.endColor=Color.white; leftWeb.enabled=false; leftWeb.gameObject.AddComponent<BraidedWebRenderer>();
