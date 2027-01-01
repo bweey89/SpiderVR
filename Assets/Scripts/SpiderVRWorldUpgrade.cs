@@ -87,9 +87,19 @@ public class CityWorldDetailSpawner : MonoBehaviour
         };
         for(int i=0;i<Mathf.Min(rooftopDetails, roofs.Length);i++)
         {
+            RaycastHit[] hits = Physics.RaycastAll(roofs[i] + Vector3.up * 180f, Vector3.down, 190f);
+            RaycastHit roofHit = new RaycastHit();
+            bool foundRoof = false;
+            float highest = -1f;
+            for(int h=0;h<hits.Length;h++)
+            {
+                if(hits[h].collider && hits[h].collider.gameObject.name.StartsWith("Building_") && hits[h].point.y > highest)
+                { roofHit = hits[h]; highest = hits[h].point.y; foundRoof = true; }
+            }
+            if(!foundRoof) continue;
             GameObject unit = new GameObject("RooftopHVAC_"+i);
             unit.transform.SetParent(transform, true);
-            unit.transform.position = roofs[i] + Vector3.up * 8f;
+            unit.transform.position = roofHit.point + Vector3.up * .18f;
             Part(unit.transform, "HVACBody", PrimitiveType.Cube, Vector3.zero, new Vector3(2.2f,1.25f,1.55f), concrete);
             Part(unit.transform, "VentGrille", PrimitiveType.Cube, new Vector3(0,0,.79f), new Vector3(1.55f,.68f,.06f), darkMetal);
             for(int fan=0;fan<2;fan++)
