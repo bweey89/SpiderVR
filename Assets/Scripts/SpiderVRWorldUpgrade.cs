@@ -175,8 +175,11 @@ public class BossSignatureMotion : MonoBehaviour
     Quaternion[] baseRotations;
     Vector3[] baseScales;
     string[] partNames;
+    bool cached;
 
-    void Start()
+    void Start() { CacheParts(); }
+
+    void CacheParts()
     {
         List<Transform> found = new List<Transform>();
         foreach(Transform t in GetComponentsInChildren<Transform>(true))
@@ -198,10 +201,14 @@ public class BossSignatureMotion : MonoBehaviour
             baseScales[i] = movingParts[i].localScale;
             partNames[i] = movingParts[i].name;
         }
+        cached = true;
     }
 
     void Update()
     {
+        // BossVisualBuilder creates its primitive attachments during Start; cache once on
+        // the first frame if Unity happened to invoke this component's Start first.
+        if (!cached) CacheParts();
         float time = Time.time;
         for(int i=0;i<movingParts.Length;i++)
         {
