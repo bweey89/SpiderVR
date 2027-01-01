@@ -135,6 +135,7 @@ public static class SpiderVRSceneBuilder
         game.AddComponent<Quest2PerformanceBootstrap>();
         game.AddComponent<ProceduralCombatVFX>();
         game.AddComponent<StoryCampaignDirector>();
+        var ending = game.AddComponent<StoryEndingSequence>(); ending.campaign = game.GetComponent<StoryCampaignDirector>();
         game.AddComponent<Quest2XRInputBootstrap>();
         game.AddComponent<CityWorldDetailSpawner>();
         game.AddComponent<CityStreetLifeSpawner>();
