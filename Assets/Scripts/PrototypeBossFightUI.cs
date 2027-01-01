@@ -109,13 +109,17 @@ public class PrototypeBossFightUI : MonoBehaviour
 
         if (!mission.hasBoss)
         {
-            Vector3 destination = storyPoint.position + mission.objectiveOffset;
-            destination.y = 0f;
+            // Street chapters use the three physical objective set-pieces spawned by
+            // CityMissionActivitySystem. The runaway-train chapter has its own timed
+            // trigger-pull rescue sequence on the player rig.
             if (objectiveMarker) Destroy(objectiveMarker);
-            objectiveMarker = CreateBeacon("MISSION OBJECTIVE", destination, new Color(1f,.72f,.12f));
-            objectivePoint = objectiveMarker.transform;
-            objectiveActive = true;
-            notice = "STORY MISSION: " + mission.title + "\n" + mission.briefing + "\nFollow the gold waypoint. No boss fight is required.";
+            objectiveMarker = null;
+            objectivePoint = null;
+            objectiveActive = false;
+            if (mission.id == "epilogue_14_train")
+                notice = "FINAL RESCUE: " + mission.title + "\n" + mission.briefing + "\nGet close to the train and pull either controller trigger repeatedly before it reaches the platform.";
+            else
+                notice = "STORY MISSION: " + mission.title + "\n" + mission.briefing + "\nFollow the three marked mission objectives around the city.";
             return;
         }
 
