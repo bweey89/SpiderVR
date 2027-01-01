@@ -321,5 +321,13 @@ public class PlayableCityEnvironment : MonoBehaviour
         generated.Clear();
     }
 
-    void Start() { if (generateOnStart) Generate(); }
+    void Start()
+    {
+        // Editor-generated city geometry is normally serialized into the scene. If a
+        // cloud/headset build contains only the CityGenerator component, regenerate it
+        // at runtime instead of leaving the player on an empty gray floor.
+        bool hasBakedGeometry = transform.childCount > 0;
+        if (generateOnStart || !hasBakedGeometry)
+            Generate();
+    }
 }
