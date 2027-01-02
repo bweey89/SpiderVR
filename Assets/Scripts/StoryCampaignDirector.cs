@@ -60,21 +60,21 @@ public class StoryCampaignDirector : MonoBehaviour
         // A gradual opening: the player learns traversal, rescue and investigation before the first boss.
         for (int i=0;i<4;i++) list.Add(Street("prologue_"+i, streetTitles[i], streetBriefings[i], 150+i*25, points[i]));
 
+        // Supporting threats build the player's skills and expose the conspiracy first.
+        // The four central antagonists are deliberately held for the final campaign chapters.
         SpiderBossType[] villains = {
-            SpiderBossType.Electro, SpiderBossType.Shocker, SpiderBossType.GreenGoblin, SpiderBossType.Hobgoblin,
-            SpiderBossType.DoctorOctopus, SpiderBossType.Vulture, SpiderBossType.Rhino, SpiderBossType.Scorpion,
-            SpiderBossType.Lizard, SpiderBossType.Kraven, SpiderBossType.Mysterio, SpiderBossType.Sandman,
-            SpiderBossType.Tombstone, SpiderBossType.Hammerhead, SpiderBossType.Silvermane, SpiderBossType.Prowler,
-            SpiderBossType.MisterNegative, SpiderBossType.Carnage, SpiderBossType.Venom, SpiderBossType.HydroMan,
+            SpiderBossType.Electro, SpiderBossType.Shocker, SpiderBossType.Hobgoblin, SpiderBossType.Vulture,
+            SpiderBossType.Rhino, SpiderBossType.Scorpion, SpiderBossType.Lizard, SpiderBossType.Kraven,
+            SpiderBossType.Mysterio, SpiderBossType.Sandman, SpiderBossType.Tombstone, SpiderBossType.Hammerhead,
+            SpiderBossType.Silvermane, SpiderBossType.Prowler, SpiderBossType.Carnage, SpiderBossType.HydroMan,
             SpiderBossType.MoltenMan, SpiderBossType.Beetle, SpiderBossType.Taskmaster, SpiderBossType.Morlun,
-            SpiderBossType.Swarm, SpiderBossType.TheSpot, SpiderBossType.Jackal, SpiderBossType.Kingpin
+            SpiderBossType.Swarm, SpiderBossType.TheSpot, SpiderBossType.Jackal, SpiderBossType.Kingpin,
+            SpiderBossType.GreenGoblin, SpiderBossType.DoctorOctopus, SpiderBossType.MisterNegative, SpiderBossType.Venom
         };
         string[] villainBrief = {
             "A power surge is spreading across the district. Trace the source and stop the attacker.",
             "A series of precision robberies points to a new weapon. Secure the evidence first.",
-            "A glider attack has been reported. Evacuate the rooftops and follow the flight path.",
             "Explosive devices have been planted around the neighborhood. Disarm the traps.",
-            "A laboratory break-in left dangerous machinery active. Shut down the security systems.",
             "An aerial attacker is targeting supply routes. Rescue the stranded workers.",
             "A convoy is trapped in the street. Clear the route before the armored threat arrives.",
             "Residents report a strange mechanical tail and poisoned equipment. Find the source.",
@@ -86,11 +86,7 @@ public class StoryCampaignDirector : MonoBehaviour
             "A series of heavy assaults has left the docks damaged. Identify the gang leader.",
             "The criminal network is moving weapons through the city. Stop the transfer.",
             "A stealth device is disrupting police communications. Find and disable the relay.",
-            "A mysterious thief is leaving clues across the rooftops. Follow the trail carefully.",
-            "People are reporting impostors. Verify the witness reports and uncover the disguise operation.",
-            "A wave of corrupted energy is spreading. Stabilize the affected block.",
             "A violent symbiote-like creature has been seen near the abandoned lab. Secure the perimeter.",
-            "The symbiote threat has grown stronger. Protect the district and prepare for a major encounter.",
             "A water main has ruptured into a dangerous flood. Rescue civilians and close the valves.",
             "A chemical furnace is overheating. Shut down the plant before the fire spreads.",
             "An armored flyer is attacking the transit line. Evacuate passengers and disable the weapons.",
@@ -98,16 +94,12 @@ public class StoryCampaignDirector : MonoBehaviour
             "An unknown energy predator is draining power from the city. Track its feeding sites.",
             "A strange moving cloud is disrupting the streets. Protect civilians and identify its pattern.",
             "Portals are appearing around the district. Place stabilizers at the marked locations.",
-            "A series of nighttime attacks has left unusual evidence. Investigate the rooftops.",
-            "A research facility has been compromised. Recover the samples before they are taken.",
-            "A dangerous vigilante is targeting witnesses. Protect the remaining witnesses.",
-            "Explosive lantern devices have been found on rooftops. Disarm them and trace their maker.",
-            "A masked attacker is using unusual climbing gear. Follow the rooftop route.",
-            "A giant rolling machine is damaging the avenue. Clear civilians from its path.",
-            "Modified vehicles are racing through the district. Stop the illegal street operation.",
             "Multiple lookalike attackers have been reported. Identify the real threat.",
-            "A psychic warning has appeared in the city's emergency network. Investigate the signal.",
-            "The criminal organization behind the attacks is exposed. Follow the money to its leader."
+            "The criminal organization behind the attacks is exposed. Follow the money to its leader.",
+            "A glider attack has escalated into a coordinated assault. Evacuate the rooftops, trace the weapons supply and confront the mastermind.",
+            "A laboratory break-in reveals a dangerous machine network. Disable its defenses, rescue the researchers and face the scientist behind it.",
+            "A wave of corrupted energy is spreading through the city. Stabilize the affected blocks and uncover the force directing the attacks.",
+            "The symbiote threat has grown beyond containment. Protect the district, learn what it wants and survive the final confrontation."
         };
         for (int i=0;i<villains.Length;i++)
         {
@@ -197,7 +189,7 @@ public class StoryCampaignDirector : MonoBehaviour
         {
             progress.AddExperience(mission.rewardXP);
             if(mission.id=="chapter_3_boss") progress.UnlockSuitFromStory("brand_new_day");
-            if(mission.id=="chapter_19_boss") progress.UnlockSymbiote();
+            if(mission.id=="chapter_28_boss") progress.UnlockSymbiote();
         }
         if(activeBoss) activeBoss.onDefeated.RemoveListener(CompleteCurrentMission);
         activeBoss=null;
