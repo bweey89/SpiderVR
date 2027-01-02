@@ -244,9 +244,10 @@ public class PlayableCityEnvironment : MonoBehaviour
         Vector3 p2=center+new Vector3(h.x,-h.y,h.z),p3=center+new Vector3(-h.x,-h.y,h.z);
         Vector3 p4=center+new Vector3(-h.x,h.y,-h.z),p5=center+new Vector3(h.x,h.y,-h.z);
         Vector3 p6=center+new Vector3(h.x,h.y,h.z),p7=center+new Vector3(-h.x,h.y,h.z);
-        AddQuad(vertices,triangles,p0,p1,p5,p4); AddQuad(vertices,triangles,p2,p3,p7,p6);
-        AddQuad(vertices,triangles,p1,p2,p6,p5); AddQuad(vertices,triangles,p3,p0,p4,p7);
-        AddQuad(vertices,triangles,p4,p5,p6,p7); AddQuad(vertices,triangles,p3,p2,p1,p0);
+        // Reverse each face winding so the combined box mesh faces outward.
+        AddQuad(vertices,triangles,p0,p4,p5,p1); AddQuad(vertices,triangles,p2,p6,p7,p3);
+        AddQuad(vertices,triangles,p1,p5,p6,p2); AddQuad(vertices,triangles,p3,p7,p4,p0);
+        AddQuad(vertices,triangles,p4,p7,p6,p5); AddQuad(vertices,triangles,p3,p0,p1,p2);
     }
 
     static void CreateCombinedDetailMesh(Transform parent,string objectName,List<Vector3> vertices,List<int> triangles,Material material)
