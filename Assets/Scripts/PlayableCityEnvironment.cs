@@ -102,8 +102,8 @@ public class PlayableCityEnvironment : MonoBehaviour
                 float h = Random.Range(buildingHeight.x, buildingHeight.y);
                 if (x == blocksX / 2 && z == blocksZ / 2) h *= 1.35f;
 
-                float slotX = (b == 1 ? 0.22f : -0.22f) * blockSize;
-                float slotZ = (b == 2 ? 0.22f : -0.22f) * blockSize;
+                float slotX = (b == 1 ? 0.25f : -0.25f) * blockSize;
+                float slotZ = (b == 2 ? 0.25f : -0.25f) * blockSize;
                 Vector3 pos = new Vector3(
                     cx + slotX + Random.Range(-1.8f, 1.8f),
                     h * 0.5f,
@@ -184,18 +184,73 @@ public class PlayableCityEnvironment : MonoBehaviour
     void AddArchitecturalDetails(Transform building,float width,float height,float depth,Material shell)
     {
         Material trim=concrete!=null?concrete:shell;
-        MakeChildCube(building,"FacadePlinth",new Vector3(0,-height*.5f+.42f,0),new Vector3(width+.16f,.84f,depth+.16f),trim);
-        MakeChildCube(building,"FacadeCrown",new Vector3(0,height*.5f-.42f,0),new Vector3(width+.28f,.34f,depth+.28f),trim);
-        for(int side=-1;side<=1;side+=2)
-            MakeChildCube(building,"VerticalFacadeRib",new Vector3(side*(width*.5f-.48f),0,depth*.505f),new Vector3(.16f,height-.9f,.16f),trim);
-        if(height>34f && Random.value>.48f)
+        Material glazing=windowMaterial!=null?windowMaterial:glass;
+        Material signMat=roadMarking!=null?roadMarking:trim;
+
+        // A substantial street-level podium makes each tower read as a real building,
+        // with a shopfront rhythm rather than a featureless box.
+        float baseY=-height*.5f+3.1f;
+        MakeChildCube(building,"StonePodium",new Vector3(0,-height*.5f+2.9f,0),
+            new Vector3(width+.65f,5.8f,depth+.65f),trim);
+        MakeChildCube(building,"ShopGlazingBand",new Vector3(0,baseY,depth*.505f+.34f),
+            new Vector3(width*.88f,3.55f,.075f),glazing);
+        MakeChildCube(building,"StorefrontHeader",new Vector3(0,-height*.5f+5.15f,depth*.505f+.42f),
+            new Vector3(width*.94f,.42f,.22f),signMat);
+        MakeChildCube(building,"StorefrontBase",new Vector3(0,-height*.5f+.28f,depth*.505f+.36f),
+            new Vector3(width+.35f,.42f,.35f),trim);
+
+        // Recessed-looking piers and sill bands establish individual window bays.
+        int bays=Mathf.Clamp(Mathf.RoundToInt(width/3.2f),4,8);
+        for(int i=0;i<=bays;i++)
         {
-            float y=-height*.5f+height*.42f;
-            MakeChildCube(building,"BalconySlab",new Vector3(0,y,depth*.5f+.32f),new Vector3(width*.62f,.12f,.72f),trim);
-            MakeChildCube(building,"BalconyRail",new Vector3(0,y+.42f,depth*.5f+.62f),new Vector3(width*.62f,.055f,.055f),windowMaterial!=null?windowMaterial:trim);
+            float x=-width*.46f+i*(width*.92f/bays);
+            MakeChildCube(building,"StorefrontMullion_"+i,
+                new Vector3(x,baseY,depth*.505f+.40f),new Vector3(.075f,3.55f,.12f),trim);
         }
-        if(Random.value>.62f)
-            MakeChildCube(building,"StorefrontSignBand",new Vector3(0,-height*.5f+4.5f,depth*.505f),new Vector3(width*.72f,.72f,.16f),roadMarking!=null?roadMarking:trim);
+        for(int side=-1;side<=1;side+=2)
+        {
+            MakeChildCube(building,"SidePodiumGlazing_"+side,
+                new Vector3(side*(width*.505f+.34f),baseY,0),new Vector3(.075f,3.55f,depth*.78f),glazing);
+            MakeChildCube(building,"SideCornerPier_"+side,
+                new Vector3(side*(width*.5f-.22f),0,depth*.505f),new Vector3(.38f,height,.22f),trim);
+            MakeChildCube(building,"SideFacadeRib_"+side,
+                new Vector3(side*(width*.505f),0,0),new Vector3(.18f,height,depth+.12f),trim);
+        }
+
+        // Continuous floor plates and vertical fins give the facade depth at VR scale.
+        int floors=Mathf.Clamp(Mathf.FloorToInt(height/13f),2,10);
+        for(int floor=1;floor<floors;floor++)
+        {
+            float y=-height*.5f+floor*(height/floors);
+            MakeChildCube(building,"FloorBeltFront_"+floor,new Vector3(0,y,depth*.505f),
+                new Vector3(width+.18f,.12f,.22f),trim);
+            MakeChildCube(building,"FloorBeltRear_"+floor,new Vector3(0,y,-depth*.505f),
+                new Vector3(width+.18f,.12f,.22f),trim);
+        }
+        for(int fin=-1;fin<=1;fin++)
+        {
+            float x=fin*width*.29f;
+            MakeChildCube(building,"FrontVerticalFin_"+fin,new Vector3(x,0,depth*.505f+.04f),
+                new Vector3(.13f,height,.18f),trim);
+        }
+
+        // A stepped mechanical crown, parapet and rooftop plant break the skyline.
+        float crownHeight=Mathf.Clamp(height*.055f,2.4f,7f);
+        MakeChildCube(building,"SetbackCrown",new Vector3(0,height*.5f+crownHeight*.35f,0),
+            new Vector3(width*.76f,crownHeight,depth*.76f),shell);
+        MakeChildCube(building,"CrownCap",new Vector3(0,height*.5f+crownHeight*.88f,0),
+            new Vector3(width*.82f,.34f,depth*.82f),trim);
+        MakeChildCube(building,"RoofParapetFront",new Vector3(0,height*.5f+.32f,depth*.48f),
+            new Vector3(width,.64f,.42f),trim);
+        MakeChildCube(building,"RoofParapetSide",new Vector3(width*.48f,height*.5f+.32f,0),
+            new Vector3(.42f,.64f,depth),trim);
+
+        if(height>48f)
+        {
+            float signY=-height*.5f+height*.62f;
+            MakeChildCube(building,"FacadeSignPanel",new Vector3(0,signY,depth*.508f),
+                new Vector3(width*.46f,1.1f,.18f),signMat);
+        }
     }
 
     void ConfigureDaylightAtmosphere()
