@@ -125,9 +125,14 @@ public class PlayableCityEnvironment : MonoBehaviour
             AddStreetLamp(new Vector3(cx + blockSize * 0.34f, 0f, cz - blockSize * 0.34f));
         }
 
-        // Spawn marker at street level in the center of the generated district.
+        // Start on a real avenue intersection, not inside the middle of a building block.
+        // The old origin was surrounded by tower footprints and produced a cramped blue alley.
         if (playerSpawn != null)
-            playerSpawn.position = new Vector3(0f, 0f, 0f);
+        {
+            float avenueX = -totalX * 0.5f + roadWidth * 0.5f + (blocksX / 2) * (blockSize + roadWidth);
+            float avenueZ = -totalZ * 0.5f + roadWidth * 0.5f + (blocksZ / 2) * (blockSize + roadWidth);
+            playerSpawn.position = new Vector3(avenueX, 0f, avenueZ);
+        }
     }
 
     // Combined road paint keeps the extra city detail to one renderer on Quest.
