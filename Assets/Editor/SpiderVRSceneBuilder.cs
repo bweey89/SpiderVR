@@ -114,12 +114,12 @@ public static class SpiderVRSceneBuilder
         // A denser, taller Manhattan-style district with broad avenues and varied skyline.
         city.blocksX=7;
         city.blocksZ=8;
-        city.blockSize=44f;
+        city.blockSize=54f;
         city.roadWidth=14f;
         city.sidewalkWidth=2.8f;
-        city.buildingHeight=new Vector2(30f,118f);
-        city.buildingWidth=new Vector2(13f,19f);
-        city.buildingDepth=new Vector2(13f,19f);
+        city.buildingHeight=new Vector2(34f,132f);
+        city.buildingWidth=new Vector2(17f,24f);
+        city.buildingDepth=new Vector2(17f,24f);
         city.asphalt=cityAsphalt; city.sidewalk=citySidewalk; city.glass=cityGlass; city.brick=cityBrick;
         city.concrete=cityConcrete; city.windowMaterial=cityWindows; city.roadMarking=cityMarkings; city.propMaterial=cityProps;
         var expansion=new GameObject("CityDistrictExpansion"); expansion.transform.SetParent(gen.transform,false);
@@ -172,8 +172,8 @@ public static class SpiderVRSceneBuilder
         var xr=camera.AddComponent<Quest2NativeXRDriver>(); xr.head=head.transform; xr.leftHand=leftHand.transform; xr.rightHand=rightHand.transform; xr.webAnchorMask=LayerMask.GetMask("WebAnchor");
         var voice=camera.AddComponent<QuestVoiceInteraction>(); voice.playerHead=head.transform; xr.voiceInteraction=voice;
         var tricks=camera.AddComponent<AerialTrickController>(); tricks.motor=motor; tricks.head=head.transform; tricks.leftHand=leftHand.transform; tricks.rightHand=rightHand.transform; xr.aerialTricks=tricks;
-        var leftWeb=new GameObject("LeftWebLine").AddComponent<LineRenderer>(); leftWeb.transform.SetParent(camera.transform,false); leftWeb.useWorldSpace=true; leftWeb.positionCount=2; leftWeb.startWidth=.012f; leftWeb.endWidth=.006f; leftWeb.material=new Material(Shader.Find("Sprites/Default")); leftWeb.startColor=Color.white; leftWeb.endColor=Color.white; leftWeb.enabled=false; leftWeb.gameObject.AddComponent<BraidedWebRenderer>();
-        var rightWeb=new GameObject("RightWebLine").AddComponent<LineRenderer>(); rightWeb.transform.SetParent(camera.transform,false); rightWeb.useWorldSpace=true; rightWeb.positionCount=2; rightWeb.startWidth=.012f; rightWeb.endWidth=.006f; rightWeb.material=new Material(Shader.Find("Sprites/Default")); rightWeb.startColor=Color.white; rightWeb.endColor=Color.white; rightWeb.enabled=false; rightWeb.gameObject.AddComponent<BraidedWebRenderer>();
+        var leftWeb=new GameObject("LeftWebLine").AddComponent<LineRenderer>(); leftWeb.transform.SetParent(camera.transform,false); leftWeb.useWorldSpace=true; leftWeb.positionCount=2; leftWeb.startWidth=.004f; leftWeb.endWidth=.0025f; leftWeb.material=new Material(Shader.Find("Sprites/Default")); leftWeb.startColor=Color.white; leftWeb.endColor=Color.white; leftWeb.enabled=false; var leftBraid=leftWeb.gameObject.AddComponent<BraidedWebRenderer>(); leftBraid.braidRadius=.0045f; leftBraid.strandWidth=.0018f; leftBraid.twistsPerMeter=14f;
+        var rightWeb=new GameObject("RightWebLine").AddComponent<LineRenderer>(); rightWeb.transform.SetParent(camera.transform,false); rightWeb.useWorldSpace=true; rightWeb.positionCount=2; rightWeb.startWidth=.004f; rightWeb.endWidth=.0025f; rightWeb.material=new Material(Shader.Find("Sprites/Default")); rightWeb.startColor=Color.white; rightWeb.endColor=Color.white; rightWeb.enabled=false; var rightBraid=rightWeb.gameObject.AddComponent<BraidedWebRenderer>(); rightBraid.braidRadius=.0045f; rightBraid.strandWidth=.0018f; rightBraid.twistsPerMeter=14f;
         xr.leftWeb=leftWeb; xr.rightWeb=rightWeb;
         var combat=camera.GetComponent<SpiderVRCombat>(); if(!combat)combat=camera.AddComponent<SpiderVRCombat>(); combat.leftHand=leftHand.transform; combat.rightHand=rightHand.transform; combat.head=head.transform; combat.enemyMask=~0;
         var propBinder=game.AddComponent<VRPropInputBinder>(); propBinder.leftHand=leftHand.transform; propBinder.rightHand=rightHand.transform;
