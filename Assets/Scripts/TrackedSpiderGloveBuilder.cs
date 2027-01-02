@@ -41,9 +41,9 @@ public sealed class TrackedSpiderGloveBuilder : MonoBehaviour
         if (root) return;
         root = new GameObject(isLeft ? "LeftSpiderGlove" : "RightSpiderGlove").transform;
         root.SetParent(anchor, false);
-        root.localPosition = new Vector3(0f,-.012f,.018f);
+        root.localPosition = new Vector3(0f,-.008f,.012f);
         root.localRotation = Quaternion.identity;
-        root.localScale = Vector3.one;
+        root.localScale = Vector3.one * .86f;
 
         // Low-profile cuff sits at the wrist; the hand itself extends forward from it.
         Part(root,"WristCuff",PrimitiveType.Cylinder,new Vector3(0,0,-.060f),
@@ -132,8 +132,8 @@ public sealed class TrackedSpiderGloveBuilder : MonoBehaviour
         Vector3 shoulder=transform.TransformPoint(new Vector3(isLeft?-.255f:.255f,1.39f,.005f));
         Vector3 wrist=anchor.position + anchor.forward*-.035f;
         Vector3 elbow=Vector3.Lerp(shoulder,wrist,.52f) + transform.forward*-.025f;
-        PlaceCapsule(upper,shoulder,elbow,.105f);
-        PlaceCapsule(forearm,elbow,wrist,.078f);
+        PlaceCapsule(upper,shoulder,elbow,.074f);
+        PlaceCapsule(forearm,elbow,wrist,.058f);
     }
 
     static void PlaceCapsule(Transform capsule,Vector3 a,Vector3 b,float radius)
