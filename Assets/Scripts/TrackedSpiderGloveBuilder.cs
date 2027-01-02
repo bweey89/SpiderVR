@@ -45,42 +45,64 @@ public sealed class TrackedSpiderGloveBuilder : MonoBehaviour
         root.localRotation = Quaternion.identity;
         root.localScale = Vector3.one;
 
-        // Cuff sits behind the palm; the palm and fingers follow the controller's aim.
-        Part(root,"WristCuff",PrimitiveType.Cylinder,new Vector3(0,0,-.065f),
-            new Vector3(.105f,.026f,.105f),blue,Quaternion.Euler(90,0,0));
-        Part(root,"CuffRidge",PrimitiveType.Cylinder,new Vector3(0,0,-.043f),
-            new Vector3(.108f,.009f,.108f),red,Quaternion.Euler(90,0,0));
-        Part(root,"Palm",PrimitiveType.Sphere,new Vector3(0,0,.015f),
-            new Vector3(.096f,.032f,.115f),red,Quaternion.identity);
-        Part(root,"BackhandArmor",PrimitiveType.Sphere,new Vector3(0,.017f,.015f),
-            new Vector3(.078f,.012f,.086f),blue,Quaternion.identity);
-        Part(root,"SpiderMark",PrimitiveType.Sphere,new Vector3(0,.027f,.018f),
-            new Vector3(.018f,.006f,.038f),dark,Quaternion.identity);
+        // Low-profile cuff sits at the wrist; the hand itself extends forward from it.
+        Part(root,"WristCuff",PrimitiveType.Cylinder,new Vector3(0,0,-.060f),
+            new Vector3(.092f,.022f,.092f),blue,Quaternion.Euler(90,0,0));
+        Part(root,"CuffEdge",PrimitiveType.Cylinder,new Vector3(0,0,-.039f),
+            new Vector3(.096f,.008f,.096f),red,Quaternion.Euler(90,0,0));
+        Part(root,"Palm",PrimitiveType.Sphere,new Vector3(0,0,.014f),
+            new Vector3(.094f,.031f,.119f),red,Quaternion.identity);
+        Part(root,"BackhandArmor",PrimitiveType.Sphere,new Vector3(0,.019f,.018f),
+            new Vector3(.079f,.013f,.089f),blue,Quaternion.identity);
+        Part(root,"PalmHeel",PrimitiveType.Sphere,new Vector3(0,.006f,-.026f),
+            new Vector3(.073f,.027f,.045f),red,Quaternion.identity);
 
+        // Four anatomically spaced fingers, each with a visible knuckle and fingertip.
         for (int i=0;i<4;i++)
         {
-            float x=(i-1.5f)*.025f;
-            float length=(i==0 || i==3) ? .052f : .064f;
-            float startZ=.062f + (i==1 || i==2 ? .006f : 0f);
-            Part(root,"Finger_"+i,PrimitiveType.Capsule,new Vector3(x,0,startZ+length*.35f),
-                new Vector3(.018f,length*.5f,.018f),red,Quaternion.Euler(90,0,0));
-            Part(root,"FingerTip_"+i,PrimitiveType.Sphere,new Vector3(x,0,startZ+length*.72f),
-                new Vector3(.018f,.018f,.018f),red,Quaternion.identity);
-            Part(root,"Knuckle_"+i,PrimitiveType.Sphere,new Vector3(x,.017f,.059f),
-                new Vector3(.021f,.012f,.019f),blue,Quaternion.identity);
+            float x=(i-1.5f)*.026f;
+            float length=(i==0 || i==3) ? .055f : .069f;
+            float startZ=.064f + ((i==1 || i==2) ? .004f : 0f);
+            Part(root,"FingerBase_"+i,PrimitiveType.Capsule,
+                new Vector3(x,.001f,startZ+length*.27f),
+                new Vector3(.017f,length*.34f,.017f),red,Quaternion.Euler(90,0,0));
+            Part(root,"FingerTip_"+i,PrimitiveType.Sphere,
+                new Vector3(x,.001f,startZ+length*.70f),
+                new Vector3(.017f,.016f,.019f),red,Quaternion.identity);
+            Part(root,"Knuckle_"+i,PrimitiveType.Sphere,
+                new Vector3(x,.018f,.061f),
+                new Vector3(.020f,.012f,.019f),blue,Quaternion.identity);
+            Seam(root,new Vector3(x-.008f,.014f,startZ+.018f),
+                new Vector3(x+.008f,.014f,startZ+.018f),dark,.0016f);
         }
 
-        Part(root,"Thumb",PrimitiveType.Capsule,new Vector3(isLeft?-.061f:.061f,0,.012f),
-            new Vector3(.02f,.044f,.02f),red,Quaternion.Euler(90,0,isLeft?-32f:32f));
-        Part(root,"ThumbTip",PrimitiveType.Sphere,new Vector3(isLeft?-.077f:.077f,0,.036f),
-            new Vector3(.02f,.02f,.02f),red,Quaternion.identity);
+        // Thumb angles naturally inward rather than forming a rigid weapon grip.
+        Part(root,"ThumbBase",PrimitiveType.Capsule,
+            new Vector3(isLeft?-.060f:.060f,.001f,.006f),
+            new Vector3(.020f,.045f,.020f),red,Quaternion.Euler(90,0,isLeft?-38f:38f));
+        Part(root,"ThumbTip",PrimitiveType.Sphere,
+            new Vector3(isLeft?-.075f:.075f,.006f,.035f),
+            new Vector3(.020f,.019f,.022f),red,Quaternion.identity);
 
-        // Fine web seams are on the back of the glove, never protruding like barrels.
-        Seam(root,new Vector3(-.032f,.025f,-.005f),new Vector3(0,.026f,.058f),dark,.0025f);
-        Seam(root,new Vector3(.032f,.025f,-.005f),new Vector3(0,.026f,.058f),dark,.0025f);
-        Seam(root,new Vector3(-.035f,.024f,.035f),new Vector3(.035f,.024f,.035f),dark,.002f);
-        Part(root,"WebEmitter",PrimitiveType.Sphere,new Vector3(0,.025f,-.039f),
-            new Vector3(.012f,.006f,.012f),white,Quaternion.identity);
+        // Raised web-shooter is mounted on the dorsal hand, just behind the knuckles.
+        // The empty transform is the actual firing origin used by the XR driver.
+        Transform emitter = new GameObject("WebEmitter").transform;
+        emitter.SetParent(root,false);
+        emitter.localPosition = new Vector3(0f,.034f,.047f);
+        emitter.localRotation = Quaternion.identity;
+        Part(emitter,"EmitterHousing",PrimitiveType.Cylinder,new Vector3(0f,-.004f,0f),
+            new Vector3(.027f,.008f,.027f),dark,Quaternion.identity);
+        Part(emitter,"EmitterNozzle",PrimitiveType.Sphere,new Vector3(0f,.006f,.004f),
+            new Vector3(.012f,.006f,.014f),white,Quaternion.identity);
+        Part(emitter,"EmitterSidePin_L",PrimitiveType.Sphere,new Vector3(-.022f,0f,-.004f),
+            new Vector3(.008f,.008f,.008f),white,Quaternion.identity);
+        Part(emitter,"EmitterSidePin_R",PrimitiveType.Sphere,new Vector3(.022f,0f,-.004f),
+            new Vector3(.008f,.008f,.008f),white,Quaternion.identity);
+
+        // Fine raised web seams run over the back of the glove.
+        Seam(root,new Vector3(-.032f,.026f,-.012f),new Vector3(0,.027f,.056f),dark,.0022f);
+        Seam(root,new Vector3(.032f,.026f,-.012f),new Vector3(0,.027f,.056f),dark,.0022f);
+        Seam(root,new Vector3(-.036f,.024f,.030f),new Vector3(.036f,.024f,.030f),dark,.0018f);
     }
 
     void LateUpdate()
