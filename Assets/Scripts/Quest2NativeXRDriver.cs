@@ -198,15 +198,38 @@ public class Quest2NativeXRDriver : MonoBehaviour
         foreach(var i in inputs)if(i.TrySetTrackingOriginMode(TrackingOriginModeFlags.Floor))floorSet=true;
     }
     void UpdateHand(InputDevice d,Transform t){if(!t||!d.isValid)return;if(d.TryGetFeatureValue(CommonUsages.devicePosition,out Vector3 p))t.localPosition=p;if(d.TryGetFeatureValue(CommonUsages.deviceRotation,out Quaternion q))t.localRotation=q;}
+    Transform GetWebEmitter(Transform hand)
+    {
+        if(!hand)return null;
+        for(int i=0;i<hand.childCount;i++)
+        {
+            Transform child=hand.GetChild(i);
+            if(child.name=="LeftSpiderGlove"||child.name=="RightSpiderGlove")
+            {
+                Transform emitter=child.Find("WebEmitter");
+                if(emitter)return emitter;
+            }
+        }
+        return null;
+    }
+
     void ShootWeb(Transform hand,ref bool shotValid,ref Vector3 anchor,InputDevice device)
     {
         if(!hand)return;
-        if(Physics.Raycast(hand.position,hand.forward,out RaycastHit hit,webRange,webAnchorMask,QueryTriggerInteraction.Ignore)){
+        Transform emitter=GetWebEmitter(hand);
+        Vector3 direction=hand.forward;
+        Vector3 origin=emitter?emitter.position:hand.position+direction*.09f;
+        origin+=direction*.018f;
+        if(Physics.Raycast(origin,direction,out RaycastHit hit,webRange,webAnchorMask,QueryTriggerInteraction.Ignore))
+        {
             anchor=hit.point;shotValid=true;
-            ProceduralCombatVFX.Burst(hand.position + hand.forward*.22f, Color.white, .2f);
+            ProceduralCombatVFX.Burst(origin+direction*.045f,Color.white,.2f);
             if(feedbackAudio&&webShotClip)feedbackAudio.PlayOneShot(webShotClip,.72f);
-            if (hand == leftHand) leftWebShotAt = Time.time; else rightWebShotAt = Time.time;
-            PulseHaptics(device,.58f,.09f);bool grip=false;if(device.isValid)device.TryGetFeatureValue(CommonUsages.gripButton,out grip);if(grip){if(hand==leftHand)leftAttached=true;else rightAttached=true;}}
+            if(hand==leftHand)leftWebShotAt=Time.time;else rightWebShotAt=Time.time;
+            PulseHaptics(device,.58f,.09f);
+            bool grip=false;if(device.isValid)device.TryGetFeatureValue(CommonUsages.gripButton,out grip);
+            if(grip){if(hand==leftHand)leftAttached=true;else rightAttached=true;}
+        }
     }
     void HandleGrip(InputDevice d,Transform hand,ref bool attached,ref Vector3 anchor,ref bool was,LineRenderer line)
     {
@@ -214,7 +237,13 @@ public class Quest2NativeXRDriver : MonoBehaviour
         if(pressed&&!was&&!attached&&hand)
         {
             bool shot=hand==leftHand?leftShotValid:rightShotValid;
-            if(!shot&&Physics.Raycast(hand.position,hand.forward,out RaycastHit hit,webRange,webAnchorMask,QueryTriggerInteraction.Ignore)){anchor=hit.point;shot=true;if(hand==leftHand)leftShotValid=true;else rightShotValid=true;}
+            Transform emitter=GetWebEmitter(hand);
+            Vector3 origin=emitter?emitter.position:hand.position+hand.forward*.09f;
+            if(!shot&&Physics.Raycast(origin+hand.forward*.018f,hand.forward,out RaycastHit hit,webRange,webAnchorMask,QueryTriggerInteraction.Ignore))
+            {
+                anchor=hit.point;shot=true;
+                if(hand==leftHand)leftShotValid=true;else rightShotValid=true;
+            }
             if(shot)attached=true;
         }
         if(!pressed&&was){if(attached){attached=false;velocity*=releaseBoost;}if(hand==leftHand)leftShotValid=false;else rightShotValid=false;}
@@ -268,5 +297,5 @@ public class Quest2NativeXRDriver : MonoBehaviour
         if(!boss&&Physics.SphereCast(hand.position,.22f,hand.forward,out RaycastHit hit,2.5f,~0,QueryTriggerInteraction.Ignore))boss=hit.collider.GetComponentInParent<BossCombatant>();
         if(boss)boss.TakeDamage(punchDamage);
     }
-    void Draw(LineRenderer line,Transform hand,bool attached,Vector3 anchor){if(!line||!hand)return;line.enabled=attached;if(attached){line.positionCount=2;line.SetPosition(0,hand.position);line.SetPosition(1,anchor);}}
+    void Draw(LineRenderer line,Transform hand,bool attached,Vector3 anchor){if(!line||!hand)return;line.enabled=attached;if(attached){Transform emitter=GetWebEmitter(hand);Vector3 origin=emitter?emitter.position:hand.position+hand.forward*.09f;line.positionCount=2;line.SetPosition(0,origin+hand.forward*.018f);line.SetPosition(1,anchor);}}
 }
