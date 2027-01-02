@@ -185,6 +185,9 @@ public static class SpiderVRSceneBuilder
         // runtime Start ordering for the entire visible world on Quest standalone builds.
         city.Generate();
         city.generateOnStart=false;
+        // Keep fall recovery and the first street event aligned with the new avenue spawn.
+        checkpoint.transform.position=camera.transform.position;
+        evt.transform.position=camera.transform.position+new Vector3(7f,0f,7f);
         var fightUI=game.AddComponent<PrototypeBossFightUI>(); fightUI.player=camera.transform; fightUI.campaign=game.GetComponent<StoryCampaignDirector>();
         EditorSceneManager.SaveScene(SceneManager.GetActiveScene(),"Assets/Scenes/CityPrototype.unity");
     }
