@@ -185,72 +185,75 @@ public class PlayableCityEnvironment : MonoBehaviour
     {
         Material trim=concrete!=null?concrete:shell;
         Material glazing=windowMaterial!=null?windowMaterial:glass;
-        Material signMat=roadMarking!=null?roadMarking:trim;
+        var trimV=new List<Vector3>(); var trimT=new List<int>();
+        var glassV=new List<Vector3>(); var glassT=new List<int>();
 
-        // A substantial street-level podium makes each tower read as a real building,
-        // with a shopfront rhythm rather than a featureless box.
-        float baseY=-height*.5f+3.1f;
-        MakeChildCube(building,"StonePodium",new Vector3(0,-height*.5f+2.9f,0),
-            new Vector3(width+.65f,5.8f,depth+.65f),trim);
-        MakeChildCube(building,"ShopGlazingBand",new Vector3(0,baseY,depth*.505f+.34f),
-            new Vector3(width*.88f,3.55f,.075f),glazing);
-        MakeChildCube(building,"StorefrontHeader",new Vector3(0,-height*.5f+5.15f,depth*.505f+.42f),
-            new Vector3(width*.94f,.42f,.22f),signMat);
-        MakeChildCube(building,"StorefrontBase",new Vector3(0,-height*.5f+.28f,depth*.505f+.36f),
-            new Vector3(width+.35f,.42f,.35f),trim);
+        // A continuous ground-floor podium and recessed shop glazing.
+        float baseY=-height*.5f+2.9f;
+        AddBoxGeometry(trimV,trimT,new Vector3(0,-height*.5f+2.9f,0),new Vector3(width+.65f,5.8f,depth+.65f));
+        AddBoxGeometry(glassV,glassT,new Vector3(0,baseY,depth*.505f+.34f),new Vector3(width*.88f,3.45f,.055f));
+        AddBoxGeometry(trimV,trimT,new Vector3(0,-height*.5f+5.05f,depth*.505f+.40f),new Vector3(width*.94f,.38f,.18f));
+        AddBoxGeometry(trimV,trimT,new Vector3(0,-height*.5f+.28f,depth*.505f+.34f),new Vector3(width+.3f,.38f,.28f));
 
-        // Recessed-looking piers and sill bands establish individual window bays.
-        int bays=Mathf.Clamp(Mathf.RoundToInt(width/3.2f),4,8);
+        int bays=Mathf.Clamp(Mathf.RoundToInt(width/4.2f),3,5);
         for(int i=0;i<=bays;i++)
         {
-            float x=-width*.46f+i*(width*.92f/bays);
-            MakeChildCube(building,"StorefrontMullion_"+i,
-                new Vector3(x,baseY,depth*.505f+.40f),new Vector3(.075f,3.55f,.12f),trim);
-        }
-        for(int side=-1;side<=1;side+=2)
-        {
-            MakeChildCube(building,"SidePodiumGlazing_"+side,
-                new Vector3(side*(width*.505f+.34f),baseY,0),new Vector3(.075f,3.55f,depth*.78f),glazing);
-            MakeChildCube(building,"SideCornerPier_"+side,
-                new Vector3(side*(width*.5f-.22f),0,depth*.505f),new Vector3(.38f,height,.22f),trim);
-            MakeChildCube(building,"SideFacadeRib_"+side,
-                new Vector3(side*(width*.505f),0,0),new Vector3(.18f,height,depth+.12f),trim);
+            float x=-width*.44f+i*(width*.88f/bays);
+            AddBoxGeometry(trimV,trimT,new Vector3(x,baseY,depth*.505f+.39f),new Vector3(.075f,3.45f,.09f));
         }
 
-        // Continuous floor plates and vertical fins give the facade depth at VR scale.
-        int floors=Mathf.Clamp(Mathf.FloorToInt(height/13f),2,10);
+        // Side shop windows and corner piers.
+        for(int side=-1;side<=1;side+=2)
+        {
+            AddBoxGeometry(glassV,glassT,new Vector3(side*(width*.505f+.34f),baseY,0),new Vector3(.055f,3.45f,depth*.78f));
+            AddBoxGeometry(trimV,trimT,new Vector3(side*(width*.5f-.22f),0,depth*.505f),new Vector3(.36f,height,.18f));
+            AddBoxGeometry(trimV,trimT,new Vector3(side*(width*.505f),0,0),new Vector3(.14f,height,depth+.12f));
+        }
+
+        // Floor bands and fins are combined into one facade mesh, not thousands of objects.
+        int floors=Mathf.Clamp(Mathf.FloorToInt(height/18f),2,7);
         for(int floor=1;floor<floors;floor++)
         {
             float y=-height*.5f+floor*(height/floors);
-            MakeChildCube(building,"FloorBeltFront_"+floor,new Vector3(0,y,depth*.505f),
-                new Vector3(width+.18f,.12f,.22f),trim);
-            MakeChildCube(building,"FloorBeltRear_"+floor,new Vector3(0,y,-depth*.505f),
-                new Vector3(width+.18f,.12f,.22f),trim);
+            AddBoxGeometry(trimV,trimT,new Vector3(0,y,depth*.505f),new Vector3(width+.12f,.10f,.16f));
+            AddBoxGeometry(trimV,trimT,new Vector3(0,y,-depth*.505f),new Vector3(width+.12f,.10f,.16f));
         }
-        for(int fin=-1;fin<=1;fin++)
-        {
-            float x=fin*width*.29f;
-            MakeChildCube(building,"FrontVerticalFin_"+fin,new Vector3(x,0,depth*.505f+.04f),
-                new Vector3(.13f,height,.18f),trim);
-        }
+        for(int fin=-1;fin<=1;fin+=2)
+            AddBoxGeometry(trimV,trimT,new Vector3(fin*width*.30f,0,depth*.505f+.035f),new Vector3(.11f,height,.14f));
 
-        // A stepped mechanical crown, parapet and rooftop plant break the skyline.
+        // Stepped crown and parapet create a recognizable roofline.
         float crownHeight=Mathf.Clamp(height*.055f,2.4f,7f);
-        MakeChildCube(building,"SetbackCrown",new Vector3(0,height*.5f+crownHeight*.35f,0),
-            new Vector3(width*.76f,crownHeight,depth*.76f),shell);
-        MakeChildCube(building,"CrownCap",new Vector3(0,height*.5f+crownHeight*.88f,0),
-            new Vector3(width*.82f,.34f,depth*.82f),trim);
-        MakeChildCube(building,"RoofParapetFront",new Vector3(0,height*.5f+.32f,depth*.48f),
-            new Vector3(width,.64f,.42f),trim);
-        MakeChildCube(building,"RoofParapetSide",new Vector3(width*.48f,height*.5f+.32f,0),
-            new Vector3(.42f,.64f,depth),trim);
+        AddBoxGeometry(trimV,trimT,new Vector3(0,height*.5f+crownHeight*.35f,0),new Vector3(width*.76f,crownHeight,depth*.76f));
+        AddBoxGeometry(trimV,trimT,new Vector3(0,height*.5f+crownHeight*.88f,0),new Vector3(width*.82f,.30f,depth*.82f));
+        AddBoxGeometry(trimV,trimT,new Vector3(0,height*.5f+.30f,depth*.48f),new Vector3(width,.6f,.36f));
+        AddBoxGeometry(trimV,trimT,new Vector3(width*.48f,height*.5f+.30f,0),new Vector3(.36f,.6f,depth));
 
-        if(height>48f)
-        {
-            float signY=-height*.5f+height*.62f;
-            MakeChildCube(building,"FacadeSignPanel",new Vector3(0,signY,depth*.508f),
-                new Vector3(width*.46f,1.1f,.18f),signMat);
-        }
+        CreateCombinedDetailMesh(building,"ArchitecturalTrimMesh",trimV,trimT,trim);
+        CreateCombinedDetailMesh(building,"StorefrontGlassMesh",glassV,glassT,glazing);
+    }
+
+    static void AddBoxGeometry(List<Vector3> vertices,List<int> triangles,Vector3 center,Vector3 size)
+    {
+        Vector3 h=size*.5f;
+        Vector3 p0=center+new Vector3(-h.x,-h.y,-h.z),p1=center+new Vector3(h.x,-h.y,-h.z);
+        Vector3 p2=center+new Vector3(h.x,-h.y,h.z),p3=center+new Vector3(-h.x,-h.y,h.z);
+        Vector3 p4=center+new Vector3(-h.x,h.y,-h.z),p5=center+new Vector3(h.x,h.y,-h.z);
+        Vector3 p6=center+new Vector3(h.x,h.y,h.z),p7=center+new Vector3(-h.x,h.y,h.z);
+        AddQuad(vertices,triangles,p0,p1,p5,p4); AddQuad(vertices,triangles,p2,p3,p7,p6);
+        AddQuad(vertices,triangles,p1,p2,p6,p5); AddQuad(vertices,triangles,p3,p0,p4,p7);
+        AddQuad(vertices,triangles,p4,p5,p6,p7); AddQuad(vertices,triangles,p3,p2,p1,p0);
+    }
+
+    static void CreateCombinedDetailMesh(Transform parent,string objectName,List<Vector3> vertices,List<int> triangles,Material material)
+    {
+        if(vertices.Count==0||material==null)return;
+        GameObject go=new GameObject(objectName); go.transform.SetParent(parent,false);
+        Mesh mesh=new Mesh(); mesh.name=objectName;
+        mesh.indexFormat=vertices.Count>65000?UnityEngine.Rendering.IndexFormat.UInt32:UnityEngine.Rendering.IndexFormat.UInt16;
+        mesh.SetVertices(vertices); mesh.SetTriangles(triangles,0); mesh.RecalculateNormals(); mesh.RecalculateBounds();
+        go.AddComponent<MeshFilter>().sharedMesh=mesh;
+        MeshRenderer renderer=go.AddComponent<MeshRenderer>(); renderer.sharedMaterial=material;
+        renderer.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
     }
 
     void ConfigureDaylightAtmosphere()
