@@ -188,7 +188,7 @@ public class StoryCampaignDirector : MonoBehaviour
         if(progress)
         {
             progress.AddExperience(mission.rewardXP);
-            if(mission.id=="chapter_3_boss") progress.UnlockSuitFromStory("brand_new_day");
+            if(mission.id=="chapter_25_boss") progress.UnlockSuitFromStory("brand_new_day");
             if(mission.id=="chapter_28_boss") progress.UnlockSymbiote();
         }
         if(activeBoss) activeBoss.onDefeated.RemoveListener(CompleteCurrentMission);
