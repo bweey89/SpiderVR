@@ -8,8 +8,8 @@ using UnityEngine;
 public class BraidedWebRenderer : MonoBehaviour
 {
     [Range(4,48)] public int segments = 22;
-    [Range(.002f,.04f)] public float braidRadius = .018f;
-    [Range(.001f,.02f)] public float strandWidth = .0065f;
+    [Range(.002f,.04f)] public float braidRadius = .0045f;
+    [Range(.001f,.02f)] public float strandWidth = .0018f;
     public float twistsPerMeter = 8f;
     public float pulseSpeed = 3.2f;
     public bool webOfShadowsLook = true;
